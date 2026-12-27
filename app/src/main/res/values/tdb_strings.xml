@@ -3,7 +3,7 @@
      file so the upstream strings.xml can be updated from OpenCfMoto without merge conflicts. -->
 <resources>
     <!-- Launcher / system name of this modified version (provisional, same in every language). -->
-    <string name="tdb_app_label" translatable="false">Tableau de bord moto</string>
+    <string name="tdb_app_label" translatable="false">Motiq</string>
 
     <!-- Home screen -->
     <string name="tdb_dashboard_button">Dashboard</string>

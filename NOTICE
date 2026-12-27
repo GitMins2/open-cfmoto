@@ -13,7 +13,7 @@ WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
 PARTICULAR PURPOSE. See the GNU Affero General Public License for more details.
 
 --------------------------------------------------------------------------------
-MODIFIED VERSION: "Tableau de bord moto" (provisional name)
+MODIFIED VERSION: "Motiq" (provisional name; first called "Tableau de bord moto")
 --------------------------------------------------------------------------------
 
 This repository is a MODIFIED VERSION of OpenCfMoto. It is not the original
@@ -41,6 +41,8 @@ complete record):
                 longer point at the original project's servers / releases
                 (both are off unless configured at build time).
   * 2026-12-27  GitHub Actions workflow that builds the test APK.
+  * 2026-12-27  Provisional name "Motiq" and own launcher icon (the original
+                OpenCfMoto icon is no longer shown).
   * 2026-12-27  New home screen and new bike dashboard, both drawn by one web
                 page bundled in the app (app/src/main/assets/tdb/index.html):
                 the phone shows it on top of the original screen, the bike

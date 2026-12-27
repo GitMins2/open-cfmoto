@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Motiq" launcher icon, single-colour layer for themed icons (the bend of a road and its start point). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:pathData="M42.36,73.92C42.36,59.17 66.16,62.54 66.16,48.83C66.16,39.77 55.03,38.48 51.93,33.30"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="5.95"
+        android:strokeLineCap="round" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M37.44,73.92a4.92,4.92 0 1,0 9.83,0a4.92,4.92 0 1,0 -9.83,0z" />
+</vector>
