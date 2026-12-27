@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Textes ajoutés par la version modifiée « Tableau de bord moto » d'OpenCfMoto. -->
+<resources>
+    <!-- Écran d'accueil -->
+    <string name="tdb_dashboard_button">Tableau de bord</string>
+    <string name="tdb_dashboard_on_bike">Afficher sur la moto</string>
+    <string name="tdb_dashboard_on_phone">Aperçu sur ce téléphone</string>
+    <string name="tdb_dashboard_scan_first">Aucune moto enregistrée : scanne le QR code affiché sur l\'écran de la moto.</string>
+    <string name="tdb_preview_hint">Aperçu. Touche la tuile pour changer de fond.</string>
+
+    <!-- Écran de la moto -->
+    <string name="tdb_trip_title">Trajet en cours</string>
+    <string name="tdb_trip_distance">Distance</string>
+    <string name="tdb_trip_time">Temps de roulage</string>
+    <string name="tdb_trip_top_speed">Vitesse max</string>
+    <string name="tdb_trip_source">GPS du téléphone</string>
+    <string name="tdb_trip_waiting_gps">En attente du GPS…</string>
+    <string name="tdb_trip_idle">Démarre quand tu roules</string>
+    <string name="tdb_phone_battery">Téléphone %1$d %%</string>
+    <string name="tdb_phone_charging">Téléphone %1$d %% · en charge</string>
+</resources>

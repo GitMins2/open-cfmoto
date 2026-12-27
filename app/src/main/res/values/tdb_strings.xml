@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings added by the "Tableau de bord moto" modified version of OpenCfMoto. Kept in their own
+     file so the upstream strings.xml can be updated from OpenCfMoto without merge conflicts. -->
+<resources>
+    <!-- Launcher / system name of this modified version (provisional, same in every language). -->
+    <string name="tdb_app_label" translatable="false">Tableau de bord moto</string>
+
+    <!-- Home screen -->
+    <string name="tdb_dashboard_button">Dashboard</string>
+    <string name="tdb_dashboard_on_bike">Show on the bike</string>
+    <string name="tdb_dashboard_on_phone">Preview on this phone</string>
+    <string name="tdb_dashboard_scan_first">No bike saved yet: scan the QR code shown on the bike screen.</string>
+    <string name="tdb_preview_hint">Preview. Tap the tile to change the wallpaper.</string>
+
+    <!-- Bike screen -->
+    <string name="tdb_trip_title">Current ride</string>
+    <string name="tdb_trip_distance">Distance</string>
+    <string name="tdb_trip_time">Riding time</string>
+    <string name="tdb_trip_top_speed">Top speed</string>
+    <string name="tdb_trip_source">Phone GPS</string>
+    <string name="tdb_trip_waiting_gps">Waiting for GPS…</string>
+    <string name="tdb_trip_idle">Starts once you ride</string>
+    <string name="tdb_unit_km" translatable="false">km</string>
+    <string name="tdb_unit_kmh" translatable="false">km/h</string>
+    <string name="tdb_phone_battery">Phone %1$d %%</string>
+    <string name="tdb_phone_charging">Phone %1$d %% · charging</string>
+</resources>

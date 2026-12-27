@@ -925,6 +925,9 @@ class EasyConnProber(
             GpxSession.active && GpxSession.dispatchTouch(action, x, y) -> {
                 if (action != 2) log("[$tag] touch → GPX viewer")
             }
+            DashboardSession.active && DashboardSession.dispatchTouch(action, x, y) -> {
+                if (action != 2) log("[$tag] touch → dashboard")
+            }
             else -> if (action != 2) log("[$tag] touch dropped (no AA / GPX sink)")
         }
         if (action == 1) { pointers.remove(dashId); aaIdOf.remove(dashId) }

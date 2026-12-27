@@ -80,6 +80,8 @@ class VideoPipeline(
     private var mirrorDisplayListener: DisplayManager.DisplayListener? = null
     private var gpxVoice: GpxVoice? = null
     private var gpxDashUi: GpxDashUi? = null
+    /** Custom dashboard on the bike (own-content Presentation). See [setupDashboardPresentation]. */
+    private var dashboardUi: DashboardUi? = null
     private var encoderW = 0
     private var encoderH = 0
     @Volatile private var running = false
@@ -157,6 +159,10 @@ class VideoPipeline(
             // already has map pixels (postponing left the dash on a frozen AA frame).
             if (Looper.myLooper() == Looper.getMainLooper()) setupGpxPresentation()
             else main.post { setupGpxPresentation() }
+        } else if (DashboardSession.active) {
+            log("[VIDEO] dashboard mode (Presentation)")
+            if (Looper.myLooper() == Looper.getMainLooper()) setupDashboardPresentation()
+            else main.post { setupDashboardPresentation() }
         } else {
             log("[VIDEO] own-content mode (Presentation)")
             if (Looper.myLooper() == Looper.getMainLooper()) setupDisplayAndPresentation()
@@ -520,6 +526,46 @@ class VideoPipeline(
         }
     }
 
+    /**
+     * Custom dashboard ("Tableau de bord moto"): our own [DashboardUi] on the same private
+     * VirtualDisplay + Presentation path as the built-in map — no Android Auto, no MediaProjection.
+     * Main thread only. Falls back to the placeholder screen if the dashboard cannot be shown, so
+     * the bike still gets frames and the log says why.
+     */
+    private fun setupDashboardPresentation() {
+        if (!running) return
+        var display: android.view.Display? = null
+        try {
+            display = createOwnVirtualDisplay() ?: return
+            val pres = Presentation(context, display)
+            val ui = DashboardUi(pres.context, width, height, log, isAlive = { running })
+            dashboardUi = ui
+            pres.setContentView(ui.root)
+            try {
+                pres.window?.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            } catch (_: Exception) {
+            }
+            pres.show()
+            presentation = pres
+            ui.start()
+            // Same stay-alive as the map: foreground service + CPU / Wi‑Fi / screen wake, otherwise
+            // the VirtualDisplay stops painting once the phone sleeps.
+            AndroidAutoService.setGpxScreenWake(context, true)
+            log("[DASH] presentation shown → ${width}x${height}")
+        } catch (e: Exception) {
+            val cause = generateSequence(e.cause) { it.cause }.lastOrNull()
+            log("[DASH] presentation failed: $e${cause?.let { " cause=$it" } ?: ""}")
+            try { dashboardUi?.release() } catch (_: Exception) {}
+            dashboardUi = null
+            if (display != null) {
+                // The placeholder creates its own VirtualDisplay on the encoder surface — drop ours.
+                try { virtualDisplay?.release() } catch (_: Exception) {}
+                virtualDisplay = null
+            }
+            setupDisplayAndPresentation()
+        }
+    }
+
     private fun createOwnVirtualDisplay(): android.view.Display? {
         val dm = context.getSystemService(Context.DISPLAY_SERVICE) as DisplayManager
         // Match Ride MO dumpsys: PRIVATE (default without PUBLIC) | PRESENTATION | OWN_CONTENT_ONLY.
@@ -760,6 +806,8 @@ class VideoPipeline(
         main.post {
             try { gpxDashUi?.release() } catch (_: Exception) {}
             gpxDashUi = null
+            try { dashboardUi?.release() } catch (_: Exception) {}
+            dashboardUi = null
             try { presentation?.dismiss() } catch (_: Exception) {}
             presentation = null
             try { virtualDisplay?.release() } catch (_: Exception) {}

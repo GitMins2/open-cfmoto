@@ -138,6 +138,17 @@
                 android:layout_marginTop="16dp"
                 android:text="@string/main_connect" />
 
+            <!-- "Tableau de bord moto": our own dashboard on the bike screen (no Android Auto). -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_dashboard"
+                style="@style/Widget.OpenCfMoto.Button.Tonal"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:text="@string/tdb_dashboard_button" />
+
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

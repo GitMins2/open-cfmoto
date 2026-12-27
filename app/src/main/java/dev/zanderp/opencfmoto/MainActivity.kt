@@ -57,6 +57,8 @@ class MainActivity : AppCompatActivity() {
     private val ts = SimpleDateFormat("HH:mm:ss.SSS", Locale.US)
     /** True when the pending QR scan should kick off the Android Auto flow (vs the mirror path). */
     private var pendingAaStart = false
+    /** True when the pending QR scan should start the custom dashboard (no Android Auto). */
+    private var pendingDashboardStart = false
     /** Guards the "close the official CFMoto app" prompt so it shows once per error, not every redraw. */
     private var rivalPromptShown = false
     /** Guards the VPN kill-switch prompt so it shows once per error, not every redraw. */
@@ -65,6 +67,9 @@ class MainActivity : AppCompatActivity() {
     private val scanLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
+        // Read-and-clear first, so a cancelled / unreadable scan can never leave the flag armed.
+        val dashboardScan = pendingDashboardStart
+        pendingDashboardStart = false
         val raw = result.data?.getStringExtra(QrScanActivity.RESULT_QR)
         if (result.resultCode != RESULT_OK || raw == null) {
             log("QR scan cancelled")
@@ -91,7 +96,10 @@ class MainActivity : AppCompatActivity() {
         BikeMemory.save(this, raw, qr)
         refreshBikeLabel()
 
-        if (pendingAaStart) {
+        if (dashboardScan) {
+            pendingAaStart = false
+            startDashboardOnBike(qr)
+        } else if (pendingAaStart) {
             pendingAaStart = false
             startAaFlow(qr)
         } else {
@@ -176,6 +184,8 @@ class MainActivity : AppCompatActivity() {
             try { GpxSession.clear() } catch (_: Exception) {}
             MapInputBridge.clear()
         }
+        // Any mode switch ends the custom dashboard; its own flow re-arms it after this teardown.
+        DashboardSession.clear()
         BikeLink.beginHandoff(this)
     }
 
@@ -551,6 +561,8 @@ class MainActivity : AppCompatActivity() {
 
         findViewById<Button>(R.id.btn_mirror_start).setOnClickListener { onMirrorPressed() }
         findViewById<View>(R.id.btn_gpx).setOnClickListener { onMapPressed() }
+        // "Tableau de bord moto": our own dashboard on the dash, or its preview on the phone.
+        findViewById<View?>(R.id.btn_dashboard)?.setOnClickListener { onDashboardPressed() }
         findViewById<Button>(R.id.btn_aa_stop).setOnClickListener { stopEverything() }
 
         toggleLogBtn.setOnClickListener {
@@ -923,6 +935,7 @@ class MainActivity : AppCompatActivity() {
         // Map / Mirror stay available while live so the rider can switch dash content.
         setEnabled(R.id.btn_mirror_start, !busy || live)
         setEnabled(R.id.btn_gpx, !busy || live)
+        setEnabled(R.id.btn_dashboard, !busy || live)
         setEnabled(R.id.btn_aa_stop, busy || live)
     }
 
@@ -1466,6 +1479,7 @@ class MainActivity : AppCompatActivity() {
         ProjectionHolder.projection?.let { try { it.stop() } catch (_: Exception) {} }
         ProjectionHolder.projection = null
         try { GpxSession.clear() } catch (_: Exception) {}
+        DashboardSession.clear()
         try { ProjectionService.stop(this) } catch (e: Exception) { log("projection stop: $e") }
         try { DashClockBle.stop() } catch (_: Exception) {}
         try { BikeWifi.releaseSession(this, ::log) } catch (e: Exception) { log("wifi leave: $e") }
@@ -1752,6 +1766,74 @@ class MainActivity : AppCompatActivity() {
         }
         log("→ Map: phone Dash preview (${GpxSession.mode} '${GpxSession.trackName}')")
         HudViewActivity.startGpxPreview(this)
+    }
+
+    // ---- "Tableau de bord moto": custom dashboard (own content, no Android Auto) ----------------
+
+    /** Dashboard button: choose between the bike screen and a preview on this phone. */
+    private fun onDashboardPressed() {
+        val choices = arrayOf(
+            getString(R.string.tdb_dashboard_on_bike),
+            getString(R.string.tdb_dashboard_on_phone),
+        )
+        try {
+            com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.tdb_dashboard_button)
+                .setItems(choices) { _, which ->
+                    if (which == 0) startDashboardOnBikeOrScan() else DashboardPreviewActivity.start(this)
+                }
+                .setNegativeButton(android.R.string.cancel, null)
+                .show()
+        } catch (e: Exception) {
+            log("dashboard dialog failed: $e")
+        }
+    }
+
+    /** Use the saved bike, or scan its QR first (the dashboard needs no Android Auto setup). */
+    private fun startDashboardOnBikeOrScan() {
+        val saved = BikeMemory.lastQr(this)
+        if (saved != null) {
+            startDashboardOnBike(saved)
+            return
+        }
+        log("→ Dashboard: no saved bike — scan the dash QR.")
+        Toast.makeText(this, R.string.tdb_dashboard_scan_first, Toast.LENGTH_LONG).show()
+        pendingDashboardStart = true
+        pendingAaStart = false
+        ProjectionHolder.projection = null
+        ensureLocationPermission()
+        try {
+            scanLauncher.launch(Intent(this, QrScanActivity::class.java))
+        } catch (e: Exception) {
+            log("scan launch failed ($e)")
+            pendingDashboardStart = false
+        }
+    }
+
+    /**
+     * Project the custom dashboard to [qr]'s dash. Same hard switch as the built-in map
+     * ([beginGpxProjection]): stop AA / map / mirror and the old sockets, keep Wi‑Fi, then open a
+     * fresh PXC session whose video source is the dashboard Presentation
+     * ([VideoPipeline] picks it because [DashboardSession] is armed).
+     */
+    private fun startDashboardOnBike(qr: QrData) {
+        try {
+            if (!WifiGate.ensureEnabledOrPrompt(this)) return
+            pendingAaStart = false
+            ensureLocationPermission()
+            val bikeName = BikeMemory.lastBikeName(this) ?: qr.ssid
+            log("→ Dashboard → '$bikeName' (hard switch, no Android Auto)")
+            tearDownForModeSwitch(clearMap = true, clearMirror = true)
+            DashboardSession.prepare()
+            applyProfile(qr)
+            ConnectionState.set(Phase.MIRRORING, bikeName)
+            joinWifi(qr, gateOnAaSteady = false)
+        } catch (e: Exception) {
+            log("Dashboard start failed (app stays open): $e")
+            DashboardSession.clear()
+            CrashGuard.persistSession(this)
+            ConnectionState.set(Phase.ERROR, getString(R.string.conn_detail_connect_failed))
+        }
     }
 
     companion object {

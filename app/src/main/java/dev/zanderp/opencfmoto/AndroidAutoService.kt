@@ -168,7 +168,8 @@ class AndroidAutoService : Service() {
         if (!isRunning || aaParked || !sawStream) return
         // Never tear down while the Map / GPX Presentation is live — backgrounding or a brief
         // Wi‑Fi blip must not kill the dash map (wake lock + VirtualDisplay stay up).
-        if (GpxSession.active) {
+        // Same for the custom dashboard Presentation ([DashboardSession]).
+        if (GpxSession.active || DashboardSession.active) {
             wifiDownSince = 0L
             if (screenWakeLock?.isHeld != true) applyGpxScreenWake(true)
             return
@@ -325,6 +326,10 @@ class AndroidAutoService : Service() {
             } else {
                 if (GpxSession.active) {
                     LogBus.log("[GPX] ignoring screen-wake release — map session still active")
+                    return
+                }
+                if (DashboardSession.active) {
+                    LogBus.log("[DASH] ignoring screen-wake release — dashboard session still active")
                     return
                 }
                 releaseScreenWake()
