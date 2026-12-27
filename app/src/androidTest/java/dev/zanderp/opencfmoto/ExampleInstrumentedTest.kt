@@ -19,6 +19,7 @@ class ExampleInstrumentedTest {
     fun useAppContext() {
         // Context of the app under test.
         val appContext = InstrumentationRegistry.getInstrumentation().targetContext
-        assertEquals("dev.zanderp.opencfmoto", appContext.packageName)
+        // The application id is configurable in this modified version (see app/build.gradle.kts).
+        assertEquals(BuildConfig.APPLICATION_ID, appContext.packageName)
     }
 }

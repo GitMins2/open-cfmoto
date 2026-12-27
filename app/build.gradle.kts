@@ -15,12 +15,24 @@ android {
     val slimApk = (project.findProperty("slimApk") as String?)?.equals("false", ignoreCase = true) != true
     val abiFilter = (project.findProperty("abi") as String?)?.trim().orEmpty()
 
+    // ---- "Tableau de bord moto": modified version of OpenCfMoto --------------------------------
+    // A different applicationId lets this build live next to the official OpenCfMoto (an APK signed
+    // with another key can never update the official app). Only the id changes: the code namespace
+    // above stays dev.zanderp.opencfmoto so upstream changes keep merging cleanly.
+    // PROVISIONAL id — choose the final one (for example io.github.<account>.<name>) BEFORE the
+    // first public release: changing it later makes Android treat the app as a brand-new one.
+    // Override without editing this file: -PtdbAppId=… or `tdbAppId=…` in gradle.properties.
+    val tdbAppId = (project.findProperty("tdbAppId") as String?)?.trim().orEmpty()
+        .ifEmpty { "app.tableaudebordmoto.provisoire" }
+
     defaultConfig {
-        applicationId = "dev.zanderp.opencfmoto"
+        applicationId = tdbAppId
         minSdk = 29
         targetSdk = 36
         versionCode = 77
         versionName = "2.0.18"
+        // Marks every build as the modified version (About screen, logs, problem reports).
+        versionNameSuffix = "-tdb1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -34,10 +46,18 @@ android {
 
         // Anonymous telemetry Worker base URL (no trailing slash). Empty disables uploads.
         // Override: -PtelemetryUrl=https://….workers.dev  or TELEMETRY_URL env / gradle.properties
+        // Modified version: empty by default, so this app never reports to the original
+        // OpenCfMoto project's server (its pings and crashes are not theirs to receive).
         val telemetryUrl = (project.findProperty("telemetryUrl") as String?)
             ?: System.getenv("TELEMETRY_URL")
-            ?: "https://opencfmoto-telemetry.hello-3d9.workers.dev"
+            ?: ""
         buildConfigField("String", "TELEMETRY_URL", "\"$telemetryUrl\"")
+
+        // GitHub "owner/repo" whose Releases the in-app update check reads. Empty (default) turns
+        // the check off; set it to this project's own repository once it publishes releases:
+        // -PupdateRepo=owner/repo  or `updateRepo=owner/repo` in gradle.properties.
+        val updateRepo = (project.findProperty("updateRepo") as String?)?.trim().orEmpty()
+        buildConfigField("String", "UPDATE_REPO", "\"$updateRepo\"")
 
         // Short git hash for Share Logs triage (configuration-cache safe).
         val gitHash = providers.exec {

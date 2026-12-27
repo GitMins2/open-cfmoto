@@ -15,9 +15,15 @@ import java.net.URL
  */
 object UpdateChecker {
 
-    const val REPO = "zanderp/open-cfmoto"
+    /**
+     * GitHub "owner/repo" whose Releases are checked. Comes from the build (`-PupdateRepo=…`, see
+     * app/build.gradle.kts). Blank — the default of this modified version — turns the check off:
+     * it must never offer the original OpenCfMoto APK as an "update", because that APK is a
+     * different app (other application id, other signing key).
+     */
+    val REPO: String = BuildConfig.UPDATE_REPO.trim()
 
-    private const val API = "https://api.github.com/repos/$REPO/releases/latest"
+    private val API: String get() = "https://api.github.com/repos/$REPO/releases/latest"
     private const val PREF = "updates"
     private const val KEY_LAST_CHECK = "lastCheckMs"
     private const val KEY_SKIPPED = "skippedVersion"
@@ -34,6 +40,7 @@ object UpdateChecker {
 
     /** Blocking; call off the main thread. Null = nothing newer / offline / rate-limited. */
     fun check(context: Context, manual: Boolean): Release? {
+        if (REPO.isEmpty()) return null
         if (!manual && !dueForCheck(context)) return null
         val release = fetch() ?: return null
         markChecked(context)
