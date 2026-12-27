@@ -1,3 +1,12 @@
+> **Version modifiée — « Tableau de bord moto » (nom provisoire).**
+> Ce dépôt est une version modifiée d'[OpenCfMoto](https://github.com/zanderp/open-cfmoto)
+> (base : version 2.0.18, modifiée à partir du 27 décembre 2026). Elle ajoute un tableau de bord
+> personnalisé projeté sur l'écran de la moto et s'installe **à côté** de l'appli officielle.
+> Elle n'est ni l'appli d'origine ni soutenue par ses auteurs : merci de ne pas leur adresser de
+> questions à son sujet. Même licence que l'original (GNU AGPL v3 ou ultérieure) — voir
+> [`NOTICE`](NOTICE) pour le détail des modifications. Le texte ci-dessous est la documentation
+> d'origine d'OpenCfMoto.
+
 <div align="center">
 
 # 🏍️ OpenCfMoto

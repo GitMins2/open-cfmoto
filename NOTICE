@@ -13,6 +13,36 @@ WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
 PARTICULAR PURPOSE. See the GNU Affero General Public License for more details.
 
 --------------------------------------------------------------------------------
+MODIFIED VERSION: "Tableau de bord moto" (provisional name)
+--------------------------------------------------------------------------------
+
+This repository is a MODIFIED VERSION of OpenCfMoto. It is not the original
+program and it is not affiliated with, endorsed by, or supported by the
+OpenCfMoto authors. Please do not send them questions or bug reports about it.
+
+  Original program : OpenCfMoto, https://github.com/zanderp/open-cfmoto
+  Based on         : release 2.0.18 (commit 0abbe2a70119d6dd46ac6b8a0715ff267fcdb316)
+  Modified from    : 2026-12-27 onwards
+
+The modifications are Copyright (C) 2026 the "Tableau de bord moto" contributors
+and are released under the same license as the original: the GNU Affero General
+Public License, version 3 or (at your option) any later version. Everything
+below this section is the original OpenCfMoto notice and still applies in full.
+
+Summary of the modifications (the git history of this repository is the
+complete record):
+
+  * 2026-12-27  Own application id and name, so the app installs next to the
+                official OpenCfMoto instead of replacing it.
+  * 2026-12-27  New "Dashboard" display mode: a custom screen (clock, date,
+                current-ride tile, wallpapers) projected to the bike without
+                Android Auto, plus a preview of it on the phone.
+  * 2026-12-27  Anonymous telemetry uploads and the in-app update check no
+                longer point at the original project's servers / releases
+                (both are off unless configured at build time).
+  * 2026-12-27  GitHub Actions workflow that builds the test APK.
+
+--------------------------------------------------------------------------------
 Why AGPL-3.0
 --------------------------------------------------------------------------------
 
