@@ -57,6 +57,14 @@ jobs:
         with:
           cache-provider: basic
 
+      # The Android tools do not always keep their files in ~/.android on this machine (the first
+      # runs found no debug.keystore there, so nothing was cached). Pin the folder so the key is
+      # created where the cache step and the "debugRelease" signing config both look for it.
+      - name: Fixer le dossier des réglages Android
+        run: |
+          mkdir -p "$HOME/.android"
+          echo "ANDROID_USER_HOME=$HOME/.android" >> "$GITHUB_ENV"
+
       - name: Garder la même signature d'un build à l'autre
         uses: actions/cache@v6
         with:
@@ -113,6 +121,8 @@ jobs:
         run: |
           BT="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
           echo "build-tools: $BT"
+          ls -la "$HOME/.android" || true
+          find "$HOME" -maxdepth 4 -name debug.keystore 2>/dev/null || true
           for APK in dist/*.apk; do
             echo "================ $APK"
             ls -l "$APK"
