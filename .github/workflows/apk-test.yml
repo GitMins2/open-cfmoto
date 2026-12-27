@@ -86,6 +86,46 @@ jobs:
           archive: false
           if-no-files-found: error
 
+      # Same build type as the official OpenCfMoto downloads (optimised, not debuggable), signed
+      # with the same cached key as the test APK. Kept optional: if it fails, the test APK above is
+      # still delivered.
+      - name: Construire la version optimisée
+        id: optimisee
+        continue-on-error: true
+        run: |
+          ./gradlew assembleRelease --console=plain --stacktrace
+          cp app/build/outputs/apk/release/app-release.apk dist/tableau-de-bord-moto.apk
+          ls -l dist
+
+      - name: Joindre la version optimisée au résultat
+        if: ${{ steps.optimisee.outcome == 'success' }}
+        uses: actions/upload-artifact@v7
+        with:
+          path: dist/tableau-de-bord-moto.apk
+          archive: false
+          if-no-files-found: error
+
+      # Prints what Android's installer looks at (id, versions, flags, signature, alignment), so a
+      # refused install can be explained from this log without downloading the APK.
+      - name: Contrôler les APK
+        if: ${{ always() }}
+        continue-on-error: true
+        run: |
+          BT="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+          echo "build-tools: $BT"
+          for APK in dist/*.apk; do
+            echo "================ $APK"
+            ls -l "$APK"
+            "$BT/aapt2" dump badging "$APK" | grep -E "^(package|sdkVersion|targetSdkVersion|minSdkVersion|application-debuggable|testOnly|native-code|application-label:|uses-library|uses-feature)" || true
+            echo "---- manifeste"
+            "$BT/aapt2" dump xmltree "$APK" --file AndroidManifest.xml | grep -i -E "testOnly|debuggable|sharedUser|authorities|extractNativeLibs|E: (permission|provider|uses-library|uses-sdk|processes)" || true
+            echo "---- signature"
+            "$BT/apksigner" verify --verbose --print-certs --min-sdk-version 29 "$APK" 2>&1 | head -30 || true
+            echo "---- contenu"
+            unzip -v "$APK" | grep -E "resources\.arsc|\.so$|AndroidManifest\.xml|classes[0-9]*\.dex" | head -30 || true
+            "$BT/zipalign" -c -P 16 4 "$APK" && echo "zipalign: OK" || echo "zipalign: PAS OK"
+          done
+
       - name: Publier dans Releases (seulement si demandé)
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.publier }}
         env:
