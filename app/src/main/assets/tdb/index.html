@@ -45,6 +45,7 @@ body{background:#0B0B0D}
 <div id="phone">
 <div id="pwall" aria-hidden="true"></div>
 <div id="pwall2" aria-hidden="true"></div>
+<div id="pscn" aria-hidden="true"></div>
 <main id="screen"><div class="splash">Motiq</div></main>
 <nav id="tabs" aria-label="Onglets" hidden></nav>
 <div id="sheet" hidden></div>
@@ -520,12 +521,185 @@ input[type=range].vol{max-width:none}
 .mfacts .row>b i{width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}
 @media (max-width:389px){.stt .dp{display:none}.mtl b{font-size:16px}.mempty{padding:10px 16px;gap:6px}.mempty>i{width:40px;height:40px}.mempty h2{font-size:20px}}
 /* CARTE-FIN */
+/* ===== Scènes animées des thèmes : chaque fond est une petite scène en couches. Seuls transform et opacity bougent, pour rester léger. ===== */
+#pscn{position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .5s}
+#phone.themed #pwall,#phone.themed #pwall2{opacity:0!important;transition:opacity .3s .6s}
+.d-scn{position:absolute;inset:0}
+.scn{position:absolute;inset:0;overflow:hidden;container-type:size;pointer-events:none;background:#000000}
+.scn b,.scn i{position:absolute;display:block}
+.scn svg{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+/* Sur l'écran de la moto et dans les vignettes du catalogue, la scène est une image fixe : rien ne bouge en continu devant le pilote */
+.dash .scn *,.tmp .scn *{animation:none!important}
+.sc-st{left:var(--x);top:var(--y);width:max(1.5px,calc(var(--s)*1cqmin));height:max(1.5px,calc(var(--s)*1cqmin));border-radius:50%;background:#FFFFFF;opacity:var(--o)}
+.sc-tw{animation:scTw var(--d) ease-in-out var(--l) infinite alternate}
+@keyframes scTw{from{opacity:calc(var(--o)*.2);transform:scale(.6)}to{opacity:var(--o);transform:scale(1)}}
+
+/* Braise : lueur du foyer, fumée, étincelles qui montent */
+.sc-braise{background:radial-gradient(130% 75% at 50% 112%,#6A1B06 0%,#2A0A05 42%,#090203 78%)}
+.br-glow{left:-25%;right:-25%;bottom:-38%;height:85%;background:radial-gradient(50% 50% at 50% 55%,rgba(255,128,24,.6),rgba(255,64,0,.2) 52%,rgba(255,64,0,0) 72%);animation:brGlow 4.8s ease-in-out infinite alternate}
+@keyframes brGlow{from{opacity:.6;transform:scale(.96)}to{opacity:1;transform:scale(1.08)}}
+.br-coal{left:0;right:0;bottom:0;height:9%;background:linear-gradient(0deg,rgba(255,170,60,.8),rgba(255,80,0,.28) 55%,rgba(255,80,0,0));animation:brCoal 1.7s ease-in-out infinite alternate}
+@keyframes brCoal{0%{opacity:.55}35%{opacity:.9}60%{opacity:.65}100%{opacity:1}}
+.br-smoke{left:var(--x);bottom:8%;width:70cqmin;height:70cqmin;border-radius:50%;background:radial-gradient(closest-side,rgba(150,80,50,.24),rgba(150,80,50,0));animation:brSmoke var(--d) ease-in-out var(--l) infinite alternate}
+@keyframes brSmoke{from{transform:translate(-6cqw,8cqh) scale(.9);opacity:.45}to{transform:translate(8cqw,-24cqh) scale(1.3);opacity:1}}
+.br-e{left:var(--x);bottom:calc(var(--y)*1cqh);width:max(2px,calc(var(--s)*1cqmin));height:max(2px,calc(var(--s)*1cqmin));border-radius:50%;background:radial-gradient(circle,#FFF1C4 0 22%,#FFA53A 48%,rgba(255,90,0,0) 72%);opacity:var(--o);animation:brUp var(--d) linear var(--l) infinite}
+@keyframes brUp{0%{transform:translate(0,calc(var(--y)*1cqh)) scale(1);opacity:0}7%{opacity:var(--o)}45%{transform:translate(var(--w),calc(var(--y)*1cqh - 50cqh)) scale(.85)}80%{opacity:var(--o)}100%{transform:translate(calc(var(--w)*-.5),calc(var(--y)*1cqh - 112cqh)) scale(.4);opacity:0}}
+
+/* Océan : lune, reflet, voilier, trois rangs de vagues qui se croisent, éclats sur l'eau */
+.sc-ocean{background:linear-gradient(180deg,#020A1C 0%,#05204A 40%,#0B5682 56%,#0D7896 60%,#052B4A 60.5%,#03182E 100%)}
+.oc-moon{right:16%;top:11%;width:16cqmin;height:16cqmin;border-radius:50%;background:radial-gradient(circle,#F4FBFF 0 33%,rgba(170,225,255,.5) 35%,rgba(120,200,255,.16) 56%,rgba(120,200,255,0) 71%);animation:ocMoon 7s ease-in-out infinite alternate}
+@keyframes ocMoon{from{opacity:.8;transform:scale(.97)}to{opacity:1;transform:scale(1.05)}}
+.oc-refl{right:calc(16% + 4cqmin);top:61%;bottom:5%;width:8cqmin;background:repeating-linear-gradient(180deg,rgba(190,235,255,.6) 0 max(1px,.5cqmin),rgba(190,235,255,0) max(1px,.5cqmin) 2.6cqmin);-webkit-mask-image:linear-gradient(180deg,#000000,rgba(0,0,0,0));mask-image:linear-gradient(180deg,#000000,rgba(0,0,0,0));animation:ocRefl 3.2s ease-in-out infinite alternate}
+@keyframes ocRefl{from{transform:scaleX(.65);opacity:.4}to{transform:scaleX(1.3);opacity:.9}}
+.oc-boat{left:20%;top:calc(60% - 6.2cqmin);width:7cqmin;height:7cqmin;transform-origin:50% 90%;animation:ocBoat 3.6s ease-in-out infinite alternate}
+@keyframes ocBoat{from{transform:translateY(-.3cqmin) rotate(-5deg)}to{transform:translateY(.5cqmin) rotate(4deg)}}
+.oc-l{left:0;right:0}
+.oc-l1{top:56%;height:45%;animation:ocBob 5s ease-in-out infinite alternate}
+.oc-l2{top:64%;height:37%;animation:ocBob 4.2s ease-in-out -1.4s infinite alternate}
+.oc-l3{top:74%;height:28%;animation:ocBob 3.6s ease-in-out -2.2s infinite alternate}
+@keyframes ocBob{from{transform:translateY(-.9cqh)}to{transform:translateY(.9cqh)}}
+.scn svg.oc-w{width:200%;animation:ocFlow 24s linear infinite}
+.scn .oc-l2 svg.oc-w{animation-duration:16s;animation-direction:reverse}
+.scn .oc-l3 svg.oc-w{animation-duration:11s}
+@keyframes ocFlow{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.oc-l1 .f{fill:#0C5C84}.oc-l2 .f{fill:#084268}.oc-l3 .f{fill:#042747}
+.oc-w .c{fill:none;stroke:rgba(180,235,255,.46);stroke-width:1.5;vector-effect:non-scaling-stroke}
+.oc-l3 .c{stroke:rgba(180,235,255,.3)}
+.oc-g{left:var(--x);top:var(--y);width:calc(var(--s)*1cqmin);height:max(1px,.4cqmin);border-radius:1cqmin;background:rgba(210,242,255,.95);opacity:var(--o);animation:ocGl var(--d) ease-in-out var(--l) infinite alternate}
+@keyframes ocGl{from{opacity:0;transform:scaleX(.3)}to{opacity:var(--o);transform:scaleX(1)}}
+
+/* Aurore : rideaux d'aurore boréale au-dessus des montagnes */
+.sc-aurore{background:linear-gradient(180deg,#02040F 0%,#041226 45%,#06262E 78%,#041A1C 100%)}
+.au-r{left:var(--x);top:-12%;width:62cqw;height:92%;transform-origin:50% 0;background:repeating-linear-gradient(90deg,rgba(255,255,255,0) 0 1.6cqw,rgba(255,255,255,.07) 1.6cqw 2.3cqw),linear-gradient(180deg,rgba(60,255,170,0) 0%,var(--c1) 32%,var(--c2) 62%,rgba(40,200,255,0) 100%);-webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,0),#000000 32%,#000000 68%,rgba(0,0,0,0));mask-image:linear-gradient(90deg,rgba(0,0,0,0),#000000 32%,#000000 68%,rgba(0,0,0,0));transform:skewX(-16deg);opacity:.85;animation:auSway var(--d) ease-in-out var(--l) infinite alternate}
+@keyframes auSway{from{transform:skewX(-24deg) translateX(-7cqw) scaleY(.92);opacity:.5}to{transform:skewX(-6deg) translateX(9cqw) scaleY(1.1);opacity:1}}
+.scn svg.au-m{top:auto;bottom:0;height:26%}
+.au-lake{left:0;right:0;bottom:6%;height:26%;background:radial-gradient(60% 100% at 50% 100%,rgba(60,255,170,.26),rgba(60,255,170,0))}
+
+/* Néon : soleil rétro et grille qui défile vers soi */
+.sc-neon{background:linear-gradient(180deg,#07011A 0%,#22063F 34%,#6A1870 52%,#B02A7C 55%,#0E021C 55.2%)}
+.ne-halo{left:50%;top:55%;width:72cqmin;height:72cqmin;margin:-46cqmin 0 0 -36cqmin;border-radius:50%;background:radial-gradient(closest-side,rgba(255,60,150,.45),rgba(255,60,150,0));animation:neHalo 3.4s ease-in-out infinite alternate}
+@keyframes neHalo{from{opacity:.5;transform:scale(.94)}to{opacity:1;transform:scale(1.06)}}
+.ne-sun{left:50%;top:55%;width:36cqmin;height:36cqmin;margin:-27cqmin 0 0 -18cqmin;border-radius:50%;background:linear-gradient(180deg,#FFE066 0%,#FF8A4C 42%,#FF2D95 100%);-webkit-mask-image:linear-gradient(180deg,#000000 0 48%,rgba(0,0,0,0) 48% 51%,#000000 51% 58%,rgba(0,0,0,0) 58% 62%,#000000 62% 68%,rgba(0,0,0,0) 68% 73%,#000000 73%);mask-image:linear-gradient(180deg,#000000 0 48%,rgba(0,0,0,0) 48% 51%,#000000 51% 58%,rgba(0,0,0,0) 58% 62%,#000000 62% 68%,rgba(0,0,0,0) 68% 73%,#000000 73%)}
+.ne-floor{left:0;right:0;top:55%;bottom:0;overflow:hidden;background:linear-gradient(180deg,#1A0533,#06010E);perspective:38cqh;perspective-origin:50% 0}
+.ne-grid{left:-70%;right:-70%;top:0;height:260%;transform-origin:50% 0;transform:rotateX(64deg);background:repeating-linear-gradient(90deg,rgba(255,60,160,.75) 0 max(1px,.3cqmin),rgba(255,60,160,0) max(1px,.3cqmin) 10cqw),repeating-linear-gradient(180deg,rgba(255,60,160,.75) 0 max(1px,.3cqmin),rgba(255,60,160,0) max(1px,.3cqmin) 12cqh);animation:neGrid 1.8s linear infinite}
+@keyframes neGrid{from{transform:rotateX(64deg) translateY(0)}to{transform:rotateX(64deg) translateY(12cqh)}}
+.ne-fade{left:0;right:0;top:55%;height:15%;background:linear-gradient(180deg,#0E021C,rgba(14,2,28,0))}
+.ne-hz{left:0;right:0;top:55%;height:max(1px,.4cqmin);background:#FF6CB8;box-shadow:0 0 4cqmin 1.2cqmin rgba(255,45,149,.65);animation:nePulse 3.4s ease-in-out infinite alternate}
+@keyframes nePulse{from{opacity:.55}to{opacity:1}}
+
+/* Forêt : trois rangs de sapins, rayons de lune, brume et lucioles */
+.sc-foret{background:linear-gradient(180deg,#04120C 0%,#0A2A1C 48%,#123F2A 72%,#061B12 100%)}
+.fo-sky{left:-12%;top:-22%;width:95cqmin;height:95cqmin;border-radius:50%;background:radial-gradient(closest-side,rgba(170,240,120,.3),rgba(170,240,120,0))}
+.fo-ray{left:var(--x);top:-25%;width:13cqw;height:150%;transform:rotate(22deg);transform-origin:50% 0;background:linear-gradient(90deg,rgba(200,255,160,0),rgba(200,255,160,.14),rgba(200,255,160,0));animation:foRay var(--d) ease-in-out var(--l) infinite alternate}
+@keyframes foRay{from{opacity:.25;transform:rotate(20deg)}to{opacity:1;transform:rotate(25deg)}}
+.scn svg.fo-t{top:auto;bottom:0}
+.scn svg.fo-t1{height:46%;fill:#0F3A2B}
+.scn svg.fo-t2{height:36%;fill:#0A2A1F}
+.scn svg.fo-t3{height:27%;fill:#03120C}
+.fo-mist{left:-40%;top:var(--y);width:180%;height:20%;background:radial-gradient(50% 50% at 50% 50%,rgba(210,255,225,.18),rgba(210,255,225,0) 70%);animation:foMist var(--d) ease-in-out infinite alternate}
+@keyframes foMist{from{transform:translateX(-14cqw)}to{transform:translateX(14cqw)}}
+.fo-f{left:var(--x);top:var(--y);width:max(3px,calc(var(--s)*1cqmin));height:max(3px,calc(var(--s)*1cqmin));border-radius:50%;background:radial-gradient(circle,#F6FFB0 0 25%,rgba(200,255,90,.7) 45%,rgba(200,255,90,0) 72%);opacity:var(--o);animation:foFly var(--d) ease-in-out var(--l) infinite alternate,foBlink calc(var(--d)*.31) ease-in-out var(--l) infinite alternate}
+@keyframes foFly{0%{transform:translate(0,0)}33%{transform:translate(var(--w),-3cqh)}66%{transform:translate(calc(var(--w)*-.6),2cqh)}100%{transform:translate(calc(var(--w)*.4),-5cqh)}}
+@keyframes foBlink{from{opacity:.05}to{opacity:var(--o)}}
+
+/* Nuit : ciel étoilé, croissant de lune, étoiles filantes, village au loin */
+.sc-nuit{background:linear-gradient(180deg,#000000 0%,#02040C 55%,#080D22 100%)}
+.nu-halo{right:calc(12% - 11cqmin);top:calc(9% - 11cqmin);width:34cqmin;height:34cqmin;border-radius:50%;background:radial-gradient(closest-side,rgba(150,160,255,.3),rgba(150,160,255,0));animation:ocMoon 8s ease-in-out infinite alternate}
+.nu-moon{right:12%;top:9%;width:12cqmin;height:12cqmin;border-radius:50%;box-shadow:inset -3.2cqmin -1.2cqmin 0 0 #EEF0FF;transform:rotate(-18deg)}
+.nu-sh{left:var(--x);top:var(--y);width:18cqmin;height:max(1px,.35cqmin);border-radius:1cqmin;background:linear-gradient(90deg,#FFFFFF,rgba(255,255,255,0));opacity:0;animation:nuSh var(--d) ease-in var(--l) infinite}
+@keyframes nuSh{0%{transform:translate(0,0) rotate(-28deg);opacity:0}1.5%{opacity:1}7%{transform:translate(-56cqmin,29.8cqmin) rotate(-28deg);opacity:0}100%{transform:translate(-56cqmin,29.8cqmin) rotate(-28deg);opacity:0}}
+.nu-cloud{left:-30%;top:var(--y);width:160%;height:16%;background:radial-gradient(50% 50% at 50% 50%,rgba(120,130,200,.13),rgba(120,130,200,0) 70%);animation:foMist var(--d) ease-in-out infinite alternate}
+.scn svg.nu-hill{top:auto;bottom:0;height:15%}
+.nu-li{background:#FFD9A0}
+
+/* Carbone : fibre tressée, reflet qui balaie, barre de régime rouge */
+.sc-carbone{background:repeating-linear-gradient(45deg,rgba(255,255,255,.055) 0 2px,rgba(255,255,255,0) 2px 7px),repeating-linear-gradient(-45deg,rgba(255,255,255,.04) 0 2px,rgba(255,255,255,0) 2px 7px),radial-gradient(90% 90% at 80% 10%,#3A3A42 0%,rgba(58,58,66,0) 60%),#0B0B0D}
+.ca-red{left:-22%;bottom:-32%;width:95cqmin;height:95cqmin;border-radius:50%;background:radial-gradient(closest-side,rgba(255,69,58,.36),rgba(255,69,58,0));animation:brGlow 5s ease-in-out infinite alternate}
+.ca-sweep{left:27cqw;top:-50%;width:46cqw;height:200%;transform:rotate(18deg);background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.07) 40%,rgba(255,255,255,.17) 50%,rgba(255,255,255,.07) 60%,rgba(255,255,255,0));animation:caSweep 6.5s cubic-bezier(.5,0,.3,1) infinite}
+@keyframes caSweep{0%{transform:translateX(-120cqw) rotate(18deg)}55%,100%{transform:translateX(120cqw) rotate(18deg)}}
+.ca-line{left:8%;height:max(2px,.55cqmin);border-radius:1cqmin;transform-origin:0 50%;background:linear-gradient(90deg,#FF453A,rgba(255,69,58,.15))}
+.ca-l1{bottom:13%;width:52%;animation:caRev 3.8s cubic-bezier(.3,0,.2,1) infinite}
+.ca-l2{bottom:calc(13% - 1.7cqmin);width:34%;opacity:.55;animation:caRev 3.8s cubic-bezier(.3,0,.2,1) -.5s infinite}
+@keyframes caRev{0%{transform:scaleX(.18)}38%{transform:scaleX(1)}52%{transform:scaleX(.62)}70%{transform:scaleX(.9)}100%{transform:scaleX(.18)}}
+
+/* Circuit : bandes de course, vibreur qui défile, traits de vitesse, damier */
+.sc-circuit{background:radial-gradient(100% 100% at 8% 95%,#A3001C 0%,rgba(163,0,28,0) 58%),#120306}
+.ci-flag{right:0;top:0;width:48cqmin;height:36cqmin;background:conic-gradient(#F2F2F4 25%,#121214 0 50%,#F2F2F4 0 75%,#121214 0) 0 0/6cqmin 6cqmin;opacity:.2;-webkit-mask-image:radial-gradient(100% 100% at 100% 0,#000000 20%,rgba(0,0,0,0) 75%);mask-image:radial-gradient(100% 100% at 100% 0,#000000 20%,rgba(0,0,0,0) 75%);transform-origin:100% 0;animation:ciFlag 2.8s ease-in-out infinite alternate}
+@keyframes ciFlag{from{transform:skewY(-3deg) scale(1)}to{transform:skewY(3deg) scale(1.05)}}
+.ci-rot{inset:-45%;transform:rotate(-24deg)}
+.ci-y{left:0;right:0;background:#FFD60A}
+.ci-y1{top:64%;height:1.9cqmin}
+.ci-y2{top:calc(64% + 3.1cqmin);height:.7cqmin}
+.ci-kerb{left:-20%;top:calc(64% + 6cqmin);width:140%;height:3cqmin;background:repeating-linear-gradient(90deg,#E8E8EC 0 8cqmin,#D0021B 8cqmin 16cqmin);opacity:.9;animation:ciKerb .9s linear infinite}
+@keyframes ciKerb{from{transform:translateX(0)}to{transform:translateX(-16cqmin)}}
+.ci-sp{left:calc(var(--x)*1%);top:var(--y);width:calc(var(--s)*1cqmin);height:max(1px,.3cqmin);border-radius:1cqmin;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.85));opacity:var(--o);animation:ciSp var(--d) linear var(--l) infinite}
+@keyframes ciSp{from{transform:translateX(calc(var(--x)*-1.9cqw - 30cqmin))}to{transform:translateX(calc(190cqw - var(--x)*1.9cqw))}}
+
+/* Glacier : pics de glace à facettes, faisceau froid, brume et flocons */
+.sc-glacier{background:linear-gradient(180deg,#040C1E 0%,#0B2A57 46%,#1D5E99 78%,#123E6B 100%)}
+.gl-beam{left:30%;top:-30%;width:40cqw;height:130%;transform:rotate(-14deg);background:linear-gradient(90deg,rgba(190,235,255,0),rgba(190,235,255,.17),rgba(190,235,255,0));animation:glBeam 9s ease-in-out infinite alternate}
+@keyframes glBeam{from{opacity:.3;transform:rotate(-18deg)}to{opacity:1;transform:rotate(-10deg)}}
+.scn svg.gl-ice{top:auto;bottom:0}
+.scn svg.gl-i1{height:36%;opacity:.55}
+.scn svg.gl-i2{height:25%}
+.gl-ice .a{fill:#C8EDFF}.gl-ice .b{fill:#63ACD8}.gl-ice .c{fill:#2C6DA8}
+.gl-ice .tw{animation:glTw var(--d) ease-in-out var(--l) infinite alternate}
+@keyframes glTw{from{opacity:.5}to{opacity:1}}
+.gl-mist{left:-20%;bottom:-6%;width:140%;height:22%;background:radial-gradient(50% 50% at 50% 60%,rgba(220,245,255,.3),rgba(220,245,255,0) 70%);animation:foMist var(--d) ease-in-out infinite alternate}
+.gl-s{left:var(--x);top:calc(var(--y)*1cqh);width:max(2px,calc(var(--s)*1cqmin));height:max(2px,calc(var(--s)*1cqmin));border-radius:50%;background:radial-gradient(circle,#FFFFFF 0 40%,rgba(255,255,255,0) 72%);opacity:var(--o);animation:glFall var(--d) linear var(--l) infinite}
+@keyframes glFall{0%{transform:translate(0,calc(var(--y)*-1cqh - 6cqh))}50%{transform:translate(var(--w),calc(50cqh - var(--y)*1cqh))}100%{transform:translate(calc(var(--w)*-.4),calc(106cqh - var(--y)*1cqh))}}
+
+/* Sahara : soleil bas qui tremble dans la chaleur, dunes, vent de sable */
+.sc-sahara{background:linear-gradient(180deg,#120818 0%,#3A182A 30%,#9C4226 50%,#D98A3E 60%,#B9652E 100%)}
+.sa-halo{left:calc(58% - 18cqmin);top:calc(40% - 18cqmin);width:64cqmin;height:64cqmin;border-radius:50%;background:radial-gradient(closest-side,rgba(255,190,90,.42),rgba(255,190,90,0));animation:brGlow 4s ease-in-out infinite alternate}
+.sa-sun{left:58%;top:40%;width:28cqmin;height:28cqmin;border-radius:50%;background:radial-gradient(circle,#FFF0B8 0 38%,#FFC15A 62%,rgba(255,170,70,0) 70%);transform-origin:50% 100%;animation:saSun 2.8s ease-in-out infinite alternate}
+@keyframes saSun{from{transform:scale(1,1)}to{transform:scale(1.035,.965)}}
+.sa-haze{left:0;right:0;top:53%;height:9%;background:linear-gradient(180deg,rgba(255,215,140,0),rgba(255,215,140,.32),rgba(255,215,140,0));animation:saHaze 2.2s ease-in-out infinite alternate}
+@keyframes saHaze{from{opacity:.4;transform:scaleY(.8) skewX(-3deg)}to{opacity:1;transform:scaleY(1.15) skewX(3deg)}}
+.scn svg.sa-d{top:auto;bottom:0}
+.scn svg.sa-d1{height:45%;fill:#A85A2A}
+.scn svg.sa-d2{height:34%;fill:#733719}
+.scn svg.sa-d3{height:22%;fill:#2A1209}
+.sa-d .c{fill:none;stroke:rgba(255,225,170,.4);stroke-width:1.5;vector-effect:non-scaling-stroke}
+.sa-w{left:calc(var(--x)*1%);top:var(--y);width:calc(var(--s)*1cqmin);height:max(1px,.28cqmin);border-radius:1cqmin;background:linear-gradient(90deg,rgba(255,225,170,0),rgba(255,225,170,.85),rgba(255,225,170,0));opacity:var(--o);animation:saWind var(--d) linear var(--l) infinite}
+@keyframes saWind{from{transform:translate(calc(var(--x)*-1cqw - 30cqmin),0)}to{transform:translate(calc(130cqw - var(--x)*1cqw),4cqh)}}
+
+/* Émeraude : éventail Art déco doré, pierre taillée, poussière d'or */
+.sc-emeraude{background:radial-gradient(120% 85% at 50% 12%,#127A4C 0%,#07382A 42%,#020E09 100%)}
+.em-glow{left:50%;bottom:-30%;width:110cqmin;height:110cqmin;margin-left:-55cqmin;border-radius:50%;background:radial-gradient(closest-side,rgba(212,175,55,.3),rgba(212,175,55,0));animation:brGlow 6s ease-in-out infinite alternate}
+.scn svg.em-b{top:auto;bottom:0;height:62%;transform-origin:50% 100%;fill:none;stroke:rgba(231,199,102,.42);stroke-width:1.5;animation:emTurn 16s ease-in-out infinite alternate}
+.em-b path{vector-effect:non-scaling-stroke}
+@keyframes emTurn{from{transform:rotate(-5deg) scale(1)}to{transform:rotate(5deg) scale(1.05)}}
+.em-gem{right:9%;top:11%;width:24cqmin;height:24cqmin;animation:emGem 5s ease-in-out infinite alternate}
+.em-gem svg{fill:rgba(212,175,55,.06);stroke:rgba(240,214,130,.6);stroke-width:.5;stroke-linejoin:round}
+@keyframes emGem{from{opacity:.45;transform:rotate(-4deg) scale(.97)}to{opacity:1;transform:rotate(4deg) scale(1.04)}}
+.em-shine{left:27cqw;top:-50%;width:40cqw;height:200%;transform:rotate(18deg);background:linear-gradient(90deg,rgba(255,225,140,0),rgba(255,225,140,.13) 50%,rgba(255,225,140,0));animation:caSweep 9s cubic-bezier(.5,0,.3,1) infinite}
+.em-p{left:var(--x);bottom:calc(var(--y)*1cqh);width:max(2px,calc(var(--s)*1cqmin));height:max(2px,calc(var(--s)*1cqmin));border-radius:50%;background:radial-gradient(circle,#FFF6CF 0 30%,#E7C766 55%,rgba(231,199,102,0) 74%);opacity:var(--o);animation:brUp var(--d) linear var(--l) infinite}
+
+/* Chrome : métal liquide, reflets qui glissent */
+.sc-chrome{background:linear-gradient(160deg,#5A5E66 0%,#191A1E 36%,#8A8D96 52%,#151619 70%,#3C3E44 100%)}
+.ch-band{left:var(--x);top:-60%;width:var(--wd);height:220%;transform:rotate(24deg);background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.26) 48%,rgba(255,255,255,.06) 60%,rgba(255,255,255,0));animation:chBand var(--d) ease-in-out var(--l) infinite alternate}
+@keyframes chBand{from{transform:translateX(-45cqw) rotate(24deg)}to{transform:translateX(45cqw) rotate(24deg)}}
+.ch-blob{left:var(--x);top:var(--y);width:var(--wd);height:var(--wd);border-radius:50%;background:radial-gradient(closest-side,var(--c),rgba(128,128,128,0));animation:chBlob var(--d) ease-in-out var(--l) infinite alternate}
+@keyframes chBlob{from{transform:translate(-10cqw,6cqh) scale(.85)}to{transform:translate(12cqw,-8cqh) scale(1.25)}}
+.ch-brush{inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.022) 0 1px,rgba(255,255,255,0) 1px 4px)}
+
+/* Catalogue : vignettes, badge « Actif », emblème, grand aperçu animé */
+.tmm i{background:var(--k,rgba(20,20,24,.58))}
+.tma{position:absolute;left:8px;top:8px;padding:4px 10px;border-radius:11px;background:#FFFFFF;color:#000000;font-size:12px;font-weight:700}
+.tma[hidden]{display:none}
+.tmc b{display:flex;align-items:center;gap:6px}
+.tmc b svg{flex:none;color:var(--tx2)}
+.tmc small{line-height:1.25}
+/* Texte posé directement sur le décor : une ombre douce le garde lisible au-dessus d'une vague, d'une dune ou d'un soleil */
+#phone.themed .h1,#phone.themed .sub,#phone.themed .fine,#phone.themed .lbl,#phone.themed .tmc b,#phone.themed .tmc small,#phone.themed .tmn b{text-shadow:0 1px 2px rgba(0,0,0,.6),0 0 12px rgba(0,0,0,.4)}
+#phone.themed .fine,#phone.themed .tmc small{color:var(--tx2)}
 .tmg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px}
 .tmc{display:flex;flex-direction:column;gap:2px;text-align:left;animation:rise .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*45ms)}
 .tmp{position:relative;display:block;aspect-ratio:3/2;border-radius:22px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),inset 0 1px 0 rgba(255,255,255,.22);transition:box-shadow .25s,transform .35s cubic-bezier(.2,.8,.2,1)}
 .tmc[aria-pressed="true"] .tmp{box-shadow:0 0 0 2px #000000,0 0 0 4px #FFFFFF}
 .tmm{position:absolute;left:10px;right:10px;bottom:10px;display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:6px;height:36%}
-.tmm i{border-radius:10px;background:rgba(20,20,24,.58);box-shadow:inset 0 0 0 1px rgba(255,255,255,.13),inset 0 1px 0 rgba(255,255,255,.16)}
+.tmm i{border-radius:10px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.13),inset 0 1px 0 rgba(255,255,255,.16)}
 .tmm i:first-child{background:var(--c);box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
 .tmp em{position:absolute;right:8px;top:8px;display:flex;align-items:center;gap:4px;padding:4px 9px;border-radius:11px;background:rgba(0,0,0,.62);font-style:normal;font-size:12px;font-weight:600;color:#FFFFFF}
 .tmc b{font-size:16px;font-weight:600;margin-top:6px}
@@ -694,7 +868,7 @@ const DEF = {
   log: [{ t: 'Graissage de la chaîne', d: iso(-12), km: 12160, c: 0 }, { t: 'Vidange', d: iso(-64), km: 9880, c: 89 }, { t: 'Pneu arrière', d: iso(-140), km: 7420, c: 165 }],
   rides: [{ d: iso(-1), km: 38.4, min: 47, max: 118 }, { d: iso(-3), km: 64, min: 71, max: 112 }, { d: iso(-4), km: 14.2, min: 22, max: 86 }],
   bike: { brand: 'CFMoto', model: '800NK Advanced', kind: 'roadster', color: '#0A84FF' },
-  wall: 'braise', dim: 45, accent: '#0A84FF', nav: 'Waze', media: 'Spotify', home: 'route',
+  wall: 'braise', theme: '', dim: 45, accent: '#0A84FF', nav: 'Waze', media: 'Spotify', home: 'route',
   widgets: { musique: true, meteo: true, parcouru: true },
   tab: 'home', mode: 'route', conn: 'on', playing: true, vol: 6, track: 0,
   km: 12480, sinceFuel: 212, conso: 5.4, lastChain: 12160, lastOil: 9880, tyreDays: 6,
@@ -712,25 +886,121 @@ TABS.push(['riders', 'Motards', I.helmet]);
 I.palette = 'M12 3a9 9 0 1 0 0 18c1 0 1.7-.8 1.7-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.7 1.7-1.7H17a4 4 0 0 0 4-4c0-4.5-4-8.2-9-8.2zM7.5 11.2v.01M10.5 7.4v.01M15 7.6v.01';
 I.lock = 'M7 11V8a5 5 0 0 1 10 0v3M6 11h12v9H6z';
 TABS.push(['themes', 'Thèmes', I.palette]);
-/* Thèmes : un fond, une couleur et un assombrissement, appliqués d'un geste sur le téléphone et sur la moto.
-   Les thèmes « pro » sont en vitrine : ils arriveront avec les comptes, rien ne s'achète ici. */
+/* Thèmes : chaque thème a sa scène animée (fond en motion design), sa couleur, la teinte de ses cartes et son emblème.
+   Sur l'écran de la moto et dans les vignettes du catalogue, la scène est figée : rien ne bouge en continu devant le pilote.
+   Les thèmes « pro » sont en vitrine : on peut les essayer une minute, rien ne s'achète ici. */
 const THEMES = [
-  { id: 'braise', name: 'Braise', wall: 'braise', accent: '#FF9F0A', dim: 45 },
-  { id: 'ocean', name: 'Océan', wall: 'ocean', accent: '#0A84FF', dim: 45 },
-  { id: 'aurore', name: 'Aurore', wall: 'aurore', accent: '#30D158', dim: 45 },
-  { id: 'neon', name: 'Néon', wall: 'neon', accent: '#FF375F', dim: 50 },
-  { id: 'foret', name: 'Forêt', wall: 'foret', accent: '#30D158', dim: 40 },
-  { id: 'nuit', name: 'Nuit', wall: 'nuit', accent: '#BF5AF2', dim: 45 },
-  { id: 'carbone', name: 'Carbone', pro: true, accent: '#FF453A', css: 'repeating-linear-gradient(45deg,rgba(255,255,255,.05) 0 2px,transparent 2px 7px),repeating-linear-gradient(-45deg,rgba(255,255,255,.035) 0 2px,transparent 2px 7px),radial-gradient(90% 90% at 80% 10%,#3C3C44 0%,transparent 60%),#0B0B0D' },
-  { id: 'circuit', name: 'Circuit', pro: true, accent: '#FFD60A', css: 'linear-gradient(115deg,transparent 0 57%,#FFD60A 57% 60.5%,transparent 60.5% 64%,#FFD60A 64% 65.5%,transparent 65.5%),radial-gradient(100% 100% at 10% 90%,#B00020 0%,transparent 60%),#140407' },
-  { id: 'glacier', name: 'Glacier', pro: true, accent: '#64D2FF', css: 'radial-gradient(110% 90% at 85% 10%,#BEEBFF 0%,transparent 50%),radial-gradient(100% 100% at 10% 90%,#2C6DD9 0%,transparent 60%),#06101F' },
-  { id: 'sahara', name: 'Sahara', pro: true, accent: '#FFB340', css: 'radial-gradient(120% 80% at 50% 112%,#E0A04A 0%,transparent 60%),radial-gradient(90% 90% at 85% 5%,#FF7A3D 0%,transparent 55%),#1A0E06' },
-  { id: 'emeraude', name: 'Émeraude', pro: true, accent: '#D4AF37', css: 'radial-gradient(110% 90% at 15% 15%,#0F6A42 0%,transparent 60%),radial-gradient(90% 100% at 92% 92%,#C9A227 0%,transparent 45%),#03110B' },
-  { id: 'chrome', name: 'Chrome', pro: true, accent: '#E5E5EA', css: 'linear-gradient(160deg,#5C5F66 0%,#1B1C20 38%,#8E9199 52%,#17181B 70%,#3C3E44 100%)' }
+  { id: 'braise', name: 'Braise', tag: 'Braises et étincelles', wall: 'braise', accent: '#FF9F0A', dim: 30, card: '58,36,28', ico: 'M12 21a6 6 0 0 0 6-6c0-4-3-5.5-4-10-2.500 2-3 4.500-3 6.500-1-.5-1.700-1.500-2-2.800C7.500 10.300 6 12.400 6 15a6 6 0 0 0 6 6z' },
+  { id: 'ocean', name: 'Océan', tag: 'Vagues, lune et voilier', wall: 'ocean', accent: '#0A84FF', dim: 40, card: '20,44,68', ico: 'M3 9c2 0 2-2 4.500-2S10 9 12 9s2-2 4.500-2S19 9 21 9M3 15c2 0 2-2 4.500-2s2.500 2 4.500 2 2-2 4.500-2 2.500 2 4.500 2' },
+  { id: 'aurore', name: 'Aurore', tag: 'Aurore boréale', wall: 'aurore', accent: '#30D158', dim: 35, card: '22,46,52', ico: 'M12 3l1.600 4.400L18 9l-4.400 1.600L12 15l-1.600-4.400L6 9l4.400-1.600zM18.500 15.500l.7 1.800 1.800.7-1.800.7-.7 1.800-.7-1.800-1.800-.7 1.800-.7z' },
+  { id: 'neon', name: 'Néon', tag: 'Soleil rétro et grille', wall: 'neon', accent: '#FF375F', dim: 45, card: '48,26,66', ico: 'M13 3L5 13.500h6L10 21l8-10.500h-6z' },
+  { id: 'foret', name: 'Forêt', tag: 'Sapins, brume et lucioles', wall: 'foret', accent: '#30D158', dim: 35, card: '24,46,34', ico: 'M12 3l5 7h-3l4 6H6l4-6H7zM12 16v5' },
+  { id: 'nuit', name: 'Nuit', tag: 'Étoiles filantes', wall: 'nuit', accent: '#BF5AF2', dim: 15, card: '30,30,40', ico: 'M20 14.500A8 8 0 1 1 9.500 4a6.500 6.500 0 0 0 10.500 10.500z' },
+  { id: 'carbone', name: 'Carbone', tag: 'Fibre et compte-tours', pro: true, accent: '#FF453A', dim: 30, card: '36,36,40', ico: 'M12 3l7.800 4.500v9L12 21l-7.800-4.500v-9zM12 8.500l3.500 2v3L12 15.500l-3.500-2v-3z' },
+  { id: 'circuit', name: 'Circuit', tag: 'Vibreur et vitesse', pro: true, accent: '#FFD60A', dim: 40, card: '54,28,30', ico: 'M5 21V4M5 4.500h13l-2.500 4 2.500 4H5' },
+  { id: 'glacier', name: 'Glacier', tag: 'Glace et flocons', pro: true, accent: '#64D2FF', dim: 45, card: '28,48,72', ico: 'M12 3v18M4.200 7.500l15.600 9M19.800 7.500l-15.600 9M10 4.500l2 2 2-2M10 19.500l2-2 2 2' },
+  { id: 'sahara', name: 'Sahara', tag: 'Dunes et vent de sable', pro: true, accent: '#FFB340', dim: 55, card: '60,38,24', ico: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400' },
+  { id: 'emeraude', name: 'Émeraude', tag: 'Or et pierre taillée', pro: true, accent: '#D4AF37', dim: 40, card: '18,50,38', ico: 'M7 4h10l4 5.500L12 20.500 3 9.500zM3 9.500h18M9.500 4L8 9.500l4 11 4-11L14.500 4' },
+  { id: 'chrome', name: 'Chrome', tag: 'Métal liquide', pro: true, accent: '#E5E5EA', dim: 55, card: '56,58,64', ico: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 3v18M12 7.500h7.800M12 12h9M12 16.500h7.800' }
 ];
-const thCss = t => t.pro ? t.css : (WALLS.find(w => w.id === t.wall) || WALLS[0]).css;
-const curTheme = () => { const t = THEMES.find(x => !x.pro && x.wall === S.wall && x.accent === S.accent); return t ? t.id : ''; };
 const THF = [['all', 'Tous'], ['free', 'Gratuits'], ['pro', 'Premium']];
+let tryTm = 0;
+/* Le thème affiché : celui à l'essai s'il y en a un, sinon celui choisi ; aucun = fond d'écran simple */
+const effTh = () => { const id = T.tryTh || S.theme; return id ? THEMES.find(t => t.id === id) || null : null; };
+const thEnd = () => { clearTimeout(tryTm); T.tryTh = ''; };
+
+/* --- Construction des scènes : positions tirées d'une suite fixe, pour que la scène soit la même à chaque affichage --- */
+const scF = (i, k) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
+const scN = v => Math.round(v * 100) / 100;
+const scP = (n, cls, f) => { let h = ''; for (let i = 0; i < n; i++) { const o = f(i); h += `<i class="${typeof cls === 'function' ? cls(i) : cls}" style="${Object.keys(o).map(k => '--' + k + ':' + o[k]).join(';')}"></i>`; } return h; };
+const scStars = (n, k, ymax) => scP(n, i => i % 2 ? 'sc-st sc-tw' : 'sc-st', i => ({ x: scN(scF(i, k) * 100) + '%', y: scN(scF(i, k + 1) * ymax) + '%', s: scN(.3 + scF(i, k + 2) * .5), o: scN(.35 + scF(i, k + 3) * .6), d: scN(1.8 + scF(i, k + 4) * 3.5) + 's', l: '-' + scN(scF(i, k + 5) * 5) + 's' }));
+const scSvg = (cls, vb, par, inner) => `<svg class="${cls}" viewBox="0 0 ${vb}" preserveAspectRatio="${par}" aria-hidden="true">${inner}</svg>`;
+const scWave = (per, amp, base) => { let d = 'M0 ' + base; for (let x = 0; x < 1200; x += per) d += `Q${x + per / 4} ${base - amp} ${x + per / 2} ${base}T${x + per} ${base}`; return d; };
+const scRidge = (k, n, lo, hi) => { let d = 'M0 200'; for (let i = 0; i <= n; i++) d += `L${Math.round(i * 1200 / n)} ${Math.round(200 - lo - scF(i, k) * (hi - lo))}`; return d + 'L1200 200Z'; };
+const scPines = (k, n, hmin, hmax) => {
+  let d = '';
+  for (let i = 0; i < n; i++) {
+    const x = (i + .15 + scF(i, k) * .7) * 2400 / n, h = hmin + scF(i, k + 1) * (hmax - hmin), w = h * .44, t = 300 - h;
+    [[0, .46, .5], [.24, .74, .76], [.5, 1.02, 1]].forEach(q => { d += `M${Math.round(x - w * q[2] / 2)} ${Math.round(t + h * q[1])}L${Math.round(x)} ${Math.round(t + h * q[0])}L${Math.round(x + w * q[2] / 2)} ${Math.round(t + h * q[1])}Z`; });
+  }
+  return d + 'M0 294H2400V300H0Z';
+};
+const scIce = (k, n, hmin, hmax) => {
+  const o = { a: '', c: '' };
+  for (let i = 0; i < n; i++) {
+    const x = (i + .2 + scF(i, k) * .6) * 2400 / n, h = hmin + scF(i, k + 1) * (hmax - hmin), w = h * (.28 + scF(i, k + 2) * .2), m = Math.round(x + w * (scF(i, k + 3) * .5 - .25)), y = Math.round(300 - h);
+    o.a += `M${Math.round(x - w)} 300L${m} ${y}L${m} 300Z`;
+    o.c += `M${m} ${y}L${Math.round(x + w)} 300L${m} 300Z`;
+  }
+  return o;
+};
+const scRise = (n, cls, k, smin, smax, dmin, dmax) => scP(n, cls, i => ({ x: scN(4 + scF(i, k) * 92) + '%', y: scN(scF(i, k + 1) * 88), s: scN(smin + scF(i, k + 2) * (smax - smin)), o: scN(.5 + scF(i, k + 3) * .5), d: scN(dmin + scF(i, k + 4) * (dmax - dmin)) + 's', l: '-' + scN(scF(i, k + 5) * dmax) + 's', w: scN(scF(i, k + 6) * 14 - 7) + 'cqw' }));
+const SCN = {
+  braise: () => `<b class="br-glow"></b>` + scP(2, 'br-smoke', i => ({ x: [-8, 48][i] + '%', d: [13, 17][i] + 's', l: '-' + [2, 6][i] + 's' })) + `<b class="br-coal"></b>` + scRise(16, 'br-e', 1, .9, 2.4, 6, 13),
+  ocean: () => `<b class="oc-moon"></b>` + scStars(10, 11, 44) + `<b class="oc-refl"></b><b class="oc-boat">${scSvg('', '24 24', 'xMidYMid meet', '<path d="M12.200 2.500h.8V16h-.8zM13.600 4l5.900 11h-5.900zM11.600 6.500L6.500 15h5.100zM3 17h18l-2.600 4H5.600z" fill="#020C18"/>')}</b>`
+    + [[150, 2.8, 9.5], [200, 6.4, 16.5], [300, 16, 35]].map((w, i) => `<b class="oc-l oc-l${i + 1}">${scSvg('oc-w', '1200 100', 'none', `<path class="f" d="${scWave(w[0], w[1], w[2])}V100H0Z"/><path class="c" d="${scWave(w[0], w[1], w[2])}"/>`)}</b>`).join('')
+    + scP(8, 'oc-g', i => ({ x: scN(6 + scF(i, 21) * 86) + '%', y: scN(64 + scF(i, 22) * 30) + '%', s: scN(2 + scF(i, 23) * 4), o: scN(.4 + scF(i, 24) * .5), d: scN(1.4 + scF(i, 25) * 2.2) + 's', l: '-' + scN(scF(i, 26) * 3) + 's' })),
+  aurore: () => scStars(18, 31, 60) + scP(3, 'au-r', i => ({ x: [-14, 22, 52][i] + '%', c1: ['rgba(60,255,170,.5)', 'rgba(70,220,255,.42)', 'rgba(170,110,255,.4)'][i], c2: ['rgba(40,200,255,.22)', 'rgba(60,255,170,.2)', 'rgba(60,255,200,.18)'][i], d: [13, 17, 11][i] + 's', l: '-' + [2, 9, 5][i] + 's' }))
+    + `<b class="au-lake"></b>` + scSvg('au-m', '1200 200', 'none', `<path d="${scRidge(41, 14, 70, 190)}" fill="#06171F"/><path d="${scRidge(47, 22, 20, 120)}" fill="#02070C"/>`),
+  neon: () => scStars(12, 51, 40) + `<b class="ne-halo"></b><b class="ne-sun"></b><b class="ne-floor"><b class="ne-grid"></b></b><b class="ne-fade"></b><b class="ne-hz"></b>`,
+  foret: () => `<b class="fo-sky"></b>` + scP(3, 'fo-ray', i => ({ x: [2, 20, 41][i] + '%', d: [7, 10, 8][i] + 's', l: '-' + [1, 6, 3][i] + 's' }))
+    + scSvg('fo-t fo-t1', '2400 300', 'xMidYMax slice', `<path d="${scPines(61, 34, 150, 290)}"/>`) + `<i class="fo-mist" style="--y:46%;--d:26s"></i>`
+    + scSvg('fo-t fo-t2', '2400 300', 'xMidYMax slice', `<path d="${scPines(67, 26, 170, 295)}"/>`) + `<i class="fo-mist" style="--y:66%;--d:19s"></i>`
+    + scSvg('fo-t fo-t3', '2400 300', 'xMidYMax slice', `<path d="${scPines(71, 18, 180, 298)}"/>`)
+    + scP(12, 'fo-f', i => ({ x: scN(5 + scF(i, 81) * 90) + '%', y: scN(42 + scF(i, 82) * 50) + '%', s: scN(1 + scF(i, 83) * 1.1), o: scN(.6 + scF(i, 84) * .4), d: scN(5 + scF(i, 85) * 6) + 's', l: '-' + scN(scF(i, 86) * 8) + 's', w: scN(scF(i, 87) * 10 - 5) + 'cqw' })),
+  nuit: () => scStars(26, 91, 82) + `<b class="nu-halo"></b><b class="nu-moon"></b>` + scP(2, 'nu-sh', i => ({ x: [70, 46][i] + '%', y: [12, 30][i] + '%', d: [9, 14][i] + 's', l: '-' + [1, 8][i] + 's' })) + `<i class="nu-cloud" style="--y:38%;--d:38s"></i>`
+    + scSvg('nu-hill', '1200 200', 'none', '<path d="M0 200V120C140 70 260 60 400 110S660 170 820 100S1080 60 1200 110V200Z" fill="#010205"/>')
+    + scP(6, 'sc-st sc-tw nu-li', i => ({ x: scN(8 + scF(i, 101) * 84) + '%', y: scN(91 + scF(i, 102) * 6) + '%', s: .5, o: .9, d: scN(1.5 + scF(i, 103) * 2) + 's', l: '-' + scN(scF(i, 104) * 3) + 's' })),
+  carbone: () => `<b class="ca-red"></b><b class="ca-sweep"></b><b class="ca-line ca-l1"></b><b class="ca-line ca-l2"></b>`,
+  circuit: () => `<b class="ci-flag"></b><b class="ci-rot"><b class="ci-y ci-y1"></b><b class="ci-y ci-y2"></b><b class="ci-kerb"></b>` + scP(10, 'ci-sp', i => ({ x: scN(scF(i, 111) * 100), y: scN(8 + scF(i, 112) * 84) + '%', s: scN(8 + scF(i, 113) * 18), o: scN(.2 + scF(i, 114) * .4), d: scN(.9 + scF(i, 115) * 1.6) + 's', l: '-' + scN(scF(i, 116) * 2.5) + 's' })) + `</b>`,
+  glacier: () => {
+    const a = scIce(121, 22, 120, 280), b = scIce(131, 15, 90, 210);
+    return `<b class="gl-beam"></b>` + scSvg('gl-ice gl-i1', '2400 300', 'xMidYMax slice', `<path class="b" d="${a.a}"/><path class="c" d="${a.c}"/>`)
+      + scSvg('gl-ice gl-i2', '2400 300', 'xMidYMax slice', `<path class="a tw" style="--d:3.4s;--l:-1s" d="${b.a}"/><path class="b" d="${b.c}"/>`) + `<i class="gl-mist" style="--d:16s"></i>`
+      + scP(18, 'gl-s', i => ({ x: scN(scF(i, 141) * 100) + '%', y: scN(scF(i, 142) * 100), s: scN(.5 + scF(i, 143) * 1), o: scN(.45 + scF(i, 144) * .5), d: scN(9 + scF(i, 145) * 9) + 's', l: '-' + scN(scF(i, 146) * 18) + 's', w: scN(scF(i, 147) * 10 - 5) + 'cqw' }));
+  },
+  sahara: () => scStars(8, 151, 26) + `<b class="sa-halo"></b><b class="sa-sun"></b><b class="sa-haze"></b>`
+    + scSvg('sa-d sa-d1', '1200 100', 'none', '<path d="M0 30C200 4 380 10 560 28S900 52 1200 16V100H0Z"/><path class="c" d="M0 30C200 4 380 10 560 28S900 52 1200 16"/>')
+    + scSvg('sa-d sa-d2', '1200 100', 'none', '<path d="M0 40C250 70 420 75 640 45S1000 20 1200 60V100H0Z"/><path class="c" d="M0 40C250 70 420 75 640 45S1000 20 1200 60"/>')
+    + scSvg('sa-d sa-d3', '1200 100', 'none', '<path d="M0 70C300 30 520 40 760 72S1080 95 1200 60V100H0Z"/>')
+    + scP(12, 'sa-w', i => ({ x: scN(scF(i, 161) * 100), y: scN(50 + scF(i, 162) * 46) + '%', s: scN(6 + scF(i, 163) * 14), o: scN(.3 + scF(i, 164) * .5), d: scN(2.5 + scF(i, 165) * 4) + 's', l: '-' + scN(scF(i, 166) * 6) + 's' })),
+  emeraude: () => {
+    let rays = '';
+    for (let i = 0; i < 17; i++) { const a = (-80 + i * 10) * Math.PI / 180, len = i % 2 ? 620 : 900; rays += `M600 600L${Math.round(600 + Math.sin(a) * len)} ${Math.round(600 - Math.cos(a) * len)}`; }
+    return `<b class="em-glow"></b>` + scSvg('em-b', '1200 600', 'xMidYMax slice', `<path d="${rays}"/><path d="M480 600A120 120 0 0 1 720 600M410 600A190 190 0 0 1 790 600M340 600A260 260 0 0 1 860 600"/>`)
+      + `<b class="em-gem">${scSvg('', '24 24', 'xMidYMid meet', '<path d="M8 2h8l6 6v8l-6 6H8l-6-6V8zM9 7h6l2 2v6l-2 2H9l-2-2V9zM8 2l1 5M16 2l-1 5M22 8l-5 1M22 16l-5-1M16 22l-1-5M8 22l1-5M2 16l5-1M2 8l5 1"/>')}</b><b class="em-shine"></b>`
+      + scRise(16, 'em-p', 171, .5, 1.4, 11, 21);
+  },
+  chrome: () => scP(3, 'ch-band', i => ({ x: [-10, 30, 62][i] + '%', wd: [34, 20, 44][i] + 'cqw', d: [13, 19, 27][i] + 's', l: '-' + [3, 11, 7][i] + 's' }))
+    + scP(3, 'ch-blob', i => ({ x: [-12, 48, 20][i] + '%', y: [8, 52, -18][i] + '%', wd: [70, 80, 60][i] + 'cqmin', c: ['rgba(255,255,255,.26)', 'rgba(0,0,0,.5)', 'rgba(255,255,255,.16)'][i], d: [16, 22, 12][i] + 's', l: '-' + [4, 9, 2][i] + 's' })) + `<b class="ch-brush"></b>`
+};
+/* Pose la scène d'un thème dans un cadre. Depuis un appui : la nouvelle scène s'ouvre en cercle à partir du doigt ; sinon fondu. */
+function setScene(host, th, from) {
+  const id = th ? th.id : '';
+  if (!host || host._th === id) return;
+  const first = host._th === undefined;
+  host._th = id;
+  clearTimeout(host._tm);
+  const old = Array.from(host.children), done = () => { old.forEach(o => o.remove()); };
+  const still = first || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  if (!th) { if (still) { done(); return; } old.forEach(o => { o.style.transition = 'opacity .45s'; o.style.opacity = 0; }); host._tm = setTimeout(done, 500); return; }
+  const n = document.createElement('div');
+  n.className = 'scn sc-' + id;
+  n.innerHTML = SCN[id]();
+  host.append(n);
+  if (still) { done(); return; }
+  if (from) { n.style.clipPath = `circle(0px at ${from.x}px ${from.y}px)`; void n.offsetWidth; n.style.transition = 'clip-path .8s cubic-bezier(.45,0,.2,1)'; n.style.clipPath = `circle(${from.r}px at ${from.x}px ${from.y}px)`; }
+  else { n.style.opacity = 0; void n.offsetWidth; n.style.transition = 'opacity .5s'; n.style.opacity = 1; }
+  host._tm = setTimeout(() => { done(); n.style.transition = ''; n.style.clipPath = ''; n.style.opacity = ''; }, 880);
+}
+const thPoint = el => {
+  const ph = $('#phone'), src = el && ($('.tmp', el) || el);
+  if (!ph || !src || !src.getBoundingClientRect) return null;
+  const p = ph.getBoundingClientRect(), e = src.getBoundingClientRect();
+  if (!p.width || !e.width) return null;
+  const x = e.left + e.width / 2 - p.left, y = e.top + e.height / 2 - p.top;
+  return { x: Math.round(x), y: Math.round(y), r: Math.ceil(Math.hypot(Math.max(x, p.width - x), Math.max(y, p.height - y))) + 8 };
+};
 /* Motards inventés. d = distance en km et a = cap en degrés depuis le nord : ils placent la pastille sur la carte, donc la liste et la carte disent la même chose. stop = minutes à l'arrêt (0 = roule). Seules les motos présentes dans BIKES sont gardées. */
 const RIDERS = [
   { id: 'r1', n: 'Roue Libre', b: 'CFMoto', m: '800NK Advanced', c: '#FF9F0A', d: 2.4, a: 35, stop: 0 },
@@ -766,7 +1036,7 @@ const T = { adding: false, preview: false, ring: false, foc: 0, bikeFrom: '', bi
 const NATIVE = window.TdbNative || null, ONBIKE = !!NATIVE && (/[?&]dash=1/.test(location.search) || window.__TDB_DASH === 1);
 const nat = (fn, ...a) => { try { return NATIVE && typeof NATIVE[fn] === 'function' ? NATIVE[fn](...a) : undefined; } catch (e) { return undefined; } };
 let pushTm = 0;
-const pushNative = () => { if (!NATIVE || ONBIKE) return; clearTimeout(pushTm); pushTm = setTimeout(() => nat('pushState', JSON.stringify({ s: S, t: { ring: T.ring, foc: T.foc } })), 40); };
+const pushNative = () => { if (!NATIVE || ONBIKE) return; clearTimeout(pushTm); pushTm = setTimeout(() => nat('pushState', JSON.stringify({ s: S, t: { ring: T.ring, foc: T.foc, th: T.tryTh || '' } })), 40); };
 /* L'écran de la moto ne fait que lire l'état : il ne doit jamais écraser celui du téléphone */
 const save = () => { if (ONBIKE) return; store.set(KEY, JSON.stringify(S)); pushNative(); };
 function load(hot) {
@@ -786,6 +1056,7 @@ function load(hot) {
   photoS = store.get(PSKEY) || '';
   bphoto = store.get(BKEY) || '';
   if (S.wall === 'photo' && !photo) S.wall = 'braise';
+  if (!THEMES.some(t => t.id === S.theme && !t.pro)) S.theme = '';
   const bm = (BIKES[S.bike.brand] || []).find(m => m[0] === S.bike.model);
   if (bm && S.dash) S.bike.kind = bm[1];
   /* CARTE-DEBUT */ mapLoad(); /* CARTE-FIN */
@@ -955,17 +1226,20 @@ function fadeBg(o, css, full) {
 const dashes = [];
 function makeDash(host, interactive) {
   host.classList.add('dhost');
-  host.innerHTML = `<div class="dash${interactive ? '' : ' ro'}"><div class="d-wall"></div><div class="d-wall d-wall2"></div><div class="d-veil"></div><nav class="d-rail" aria-label="Modes d'affichage de la moto"><div class="d-time"></div><div class="d-slots">${MODES.map((m, i) => `<span class="g" style="top:${i * 82}px"></span>`).join('')}<i class="d-ind"></i><div class="d-btns">${MODES.map(m => `<button data-act="mode" data-arg="${m.id}" aria-label="Mode ${m.label}">${ic(m.d, 30)}</button>`).join('')}</div></div></nav><div class="d-main"><div class="d-map">${MAP}<div class="d-demo">Exemple</div></div><div class="d-panel"></div></div><div class="d-toast" role="status"></div><div class="d-off"><span>Moto déconnectée</span></div></div>`;
+  host.innerHTML = `<div class="dash${interactive ? '' : ' ro'}"><div class="d-wall"></div><div class="d-wall d-wall2"></div><div class="d-scn"></div><div class="d-veil"></div><nav class="d-rail" aria-label="Modes d'affichage de la moto"><div class="d-time"></div><div class="d-slots">${MODES.map((m, i) => `<span class="g" style="top:${i * 82}px"></span>`).join('')}<i class="d-ind"></i><div class="d-btns">${MODES.map(m => `<button data-act="mode" data-arg="${m.id}" aria-label="Mode ${m.label}">${ic(m.d, 30)}</button>`).join('')}</div></div></nav><div class="d-main"><div class="d-map">${MAP}<div class="d-demo">Exemple</div></div><div class="d-panel"></div></div><div class="d-toast" role="status"></div><div class="d-off"><span>Moto déconnectée</span></div></div>`;
   const root = host.firstElementChild;
-  const d = { host, root, mode: null, sig: '', tm: 0, bg: { a: $('.d-wall', root), b: $('.d-wall2', root) }, veil: $('.d-veil', root), mapin: $('.d-mapin', root), etat: $('.d-etat', root), toast: $('.d-toast', root), tt: 0, time: $('.d-time', root), ind: $('.d-ind', root), btns: $$('.d-btns button', root), map: $('.d-map', root), panel: $('.d-panel', root), nav: $('.d-nav', root) };
+  const d = { host, root, mode: null, sig: '', tm: 0, bg: { a: $('.d-wall', root), b: $('.d-wall2', root) }, veil: $('.d-veil', root), scn: $('.d-scn', root), mapin: $('.d-mapin', root), etat: $('.d-etat', root), toast: $('.d-toast', root), tt: 0, time: $('.d-time', root), ind: $('.d-ind', root), btns: $$('.d-btns button', root), map: $('.d-map', root), panel: $('.d-panel', root), nav: $('.d-nav', root) };
   d.fit = () => { root.style.transform = `scale(${host.clientWidth / 960})`; };
   d.say = msg => { d.toast.textContent = msg; d.toast.classList.add('on'); root.classList.add('says'); clearTimeout(d.tt); d.tt = setTimeout(() => { d.toast.classList.remove('on'); root.classList.remove('says'); }, 2600); };
   d.calc = () => JSON.stringify([S.tank, S.iv, S.mode, S.track, S.media, S.widgets, S.cur, S.mode === 'applis' ? [T.ring, T.foc] : 0, S.mode === 'moto' ? [S.km, S.lastChain, S.lastOil, S.tyreDays, S.todos, S.sinceFuel, S.conso] : 0]);
   d.update = () => {
     const m = S.mode, idx = MODES.findIndex(x => x.id === m);
+    const th = effTh(), trying = !!(th && T.tryTh);
     fadeBg(d.bg, wallCss());
-    root.classList.toggle('photo', S.wall === 'photo' && !!photo);
-    d.veil.style.opacity = S.wall === 'nuit' ? 0 : S.dim / 100;
+    setScene(d.scn, th);
+    root.style.setProperty('--card', th ? `rgba(${th.card},.72)` : '');   /* cartes plus opaques sur la moto : un astre du décor ne doit pas passer derrière un texte */
+    root.classList.toggle('photo', !th && S.wall === 'photo' && !!photo);
+    d.veil.style.opacity = th ? (trying ? th.dim : S.dim) / 100 * .8 : S.wall === 'nuit' ? 0 : S.dim / 100;
     root.classList.toggle('off', S.conn !== 'on' && !T.preview);
     d.time.textContent = clock();
     d.time.style.opacity = m === 'balade' ? 0 : 1;
@@ -1025,8 +1299,8 @@ const R = {
   tot: () => `<div class="row"><span>Distance totale</span><b>${fmt(Math.round(S.total))} km</b></div><div class="row"><span>Trajets</span><b>${S.count}</b></div><div class="row"><span>Temps en selle</span><b>${Math.round(S.hours)} h</b></div>`,
   last: () => `<b>Dernier trajet, aujourd'hui</b><span>${fmt(S.cur.km)} km · ${S.cur.min} min · max ${S.cur.max} km/h</span>`,
   thSeg: () => THF.map(f => `<button data-act="thFilter" data-arg="${f[0]}" aria-pressed="${(T.thf || 'all') === f[0]}">${f[1]}</button>`).join(''),
-  thNow: () => { const c = THEMES.find(t => t.id === curTheme()); return `<span class="lbl">Thème actuel</span><b>${c ? c.name : S.wall === 'photo' ? 'Ta photo' : 'Personnalisé'}</b>`; },
-  thGrid: () => { const f = T.thf || 'all', cur = curTheme(); return THEMES.filter(t => f === 'all' || (f === 'pro') === !!t.pro).map((t, i) => `<button class="tmc" style="--i:${i}" data-act="theme" data-arg="${t.id}" aria-pressed="${cur === t.id}" aria-label="Thème ${t.name}${t.pro ? ', premium, bientôt disponible' : cur === t.id ? ', actif' : ', gratuit'}"><span class="tmp" style="background:${thCss(t)}"><span class="tmm" style="--c:${t.accent}"><i></i><i></i><i></i></span>${t.pro ? `<em>${ic(I.lock, 13, 2.6)}Premium</em>` : ''}</span><b>${t.name}</b><small>${t.pro ? 'Bientôt' : cur === t.id ? 'Actif' : 'Gratuit'}</small></button>`).join(''); },
+  thNow: () => { const th = effTh(); return `<span class="lbl">${th && T.tryTh ? 'En essai' : 'Thème actuel'}</span><b>${th ? th.name : S.wall === 'photo' ? 'Ta photo' : 'Personnalisé'}</b>`; },
+  thGrid: () => { const f = T.thf || 'all', cur = T.tryTh || S.theme; return THEMES.filter(t => f === 'all' || (f === 'pro') === !!t.pro).map((t, i) => { const on = cur === t.id, st = on ? (t.pro ? 'En essai' : 'Actif') : ''; return `<button class="tmc" style="--i:${i}" data-act="theme" data-arg="${t.id}" aria-pressed="${on}" aria-label="Thème ${t.name}, ${t.tag}${t.pro ? (on ? ', en essai' : ', premium, bientôt disponible') : on ? ', actif' : ', gratuit'}"><span class="tmp"><span class="scn sc-${t.id}">${SCN[t.id]()}</span><span class="tmm" style="--c:${t.accent};--k:rgba(${t.card},.62)"><i></i><i></i><i></i></span><span class="tma"${st ? '' : ' hidden'}>${st || '-'}</span>${t.pro ? `<em>${ic(I.lock, 13, 2.6)}Premium</em>` : ''}</span><b>${ic(t.ico, 17, 2.1)}${t.name}</b><small>${t.tag}</small></button>`; }).join(''); },
   thCustom: () => `<span class="mico tmi" aria-hidden="true">${ic(I.palette, 22)}</span><span class="ntx"><b>Thème sur mesure</b><span>Tes couleurs, ton fond, le logo de ton club.</span></span><button class="chipb" data-act="thAsk">Bientôt</button>`,
   walls: () => WALLS.map(w => `<button data-act="wall" data-arg="${w.id}" aria-pressed="${S.wall === w.id}" aria-label="${w.id === 'photo' && photo && S.wall === 'photo' ? 'Changer de photo' : 'Fond ' + w.name}"><i style="background:${w.id === 'photo' ? (photo ? `url(${photo}) center/cover` : 'rgba(255,255,255,.10)') : w.css}">${w.id === 'photo' && !photo ? ic(I.photo, 24) : ''}</i><span>${w.id === 'photo' && photo && S.wall === 'photo' ? 'Changer' : w.name}</span></button>`).join(''),
   look: () => `<div class="row"><b>Assombrir le fond</b><input type="range" id="dim" min="15" max="75" step="5" value="${S.dim}" aria-label="Assombrir le fond"></div><div class="row stk"><b>Couleur</b><span class="sw" role="group" aria-label="Couleur d'accent">${accList().map(a => `<button data-act="accent" data-arg="${a[0]}" aria-label="${a[1]}" aria-pressed="${S.accent === a[0]}"><i style="background:${a[0]}"></i></button>`).join('')}</span></div>`,
@@ -1062,7 +1336,7 @@ const SC = {
   moto: () => `<div class="col"><div class="hd fd" style="align-items:center"><h1 class="h1">Ma moto</h1><button class="rb" data-act="tab" data-arg="prefs" aria-label="Réglages">${ic(I.gear, 22, 1.8)}</button></div><div class="card alertc fd" data-r="alert"></div>${S.dash ? '' : `<button class="btn pri fd" data-act="recGo">${ic(I.play, 20, 0, 'currentColor')}<span>Démarrer un trajet</span></button>`}<div class="card bikec fd"><div data-r="hero"></div><div class="binfo" data-r="bike"></div></div><div class="card ent fd" data-r="ent"></div><div class="card fuel fd" data-r="fuel"></div><div class="card todo fd" data-r="todo"></div><div class="lbl fd">Carnet d'entretien</div><div class="card pad fd" data-r="log"></div><div class="lbl fd">Échéances</div><div class="card pad fd" data-r="due"></div></div>`,
   trips: () => `<div class="col"><div class="fd"><h1 class="h1">Trajets</h1><p class="sub">Mesurés par le GPS du téléphone dans la vraie appli.</p></div><div class="fd" data-r="tripBot"></div><div class="card wk fd" data-r="week"></div><div class="card pad fd" data-r="tot"></div><div class="lbl fd">Derniers trajets</div><div class="card pad fd" data-r="rides"></div></div>`,
   prefs: () => `<div class="col"><div class="hd fd" style="align-items:center"><h1 class="h1">Réglages</h1><button class="chipb pri" data-act="tab" data-arg="moto">Terminé</button></div><div class="lbl fd">Profil</div><div class="card pad fd" data-r="prof"></div><div class="lbl fd">Carburant et entretien</div><div class="card pad fd" data-r="setFuel"></div><div class="lbl fd">Rappels</div><div class="card pad fd" data-r="notif"></div>${NATIVE ? '<div class="lbl fd">Connexion</div><div class="card pad fd" data-r="natRows"></div>' : ''}<div class="grp fd"><button class="btn" data-act="notifDemo">${ic(I.bell, 22)}<span>Voir un exemple de rappel</span></button><button class="btn${NATIVE ? ' danger' : ' ghost'}" data-act="reset">${NATIVE ? 'Tout réinitialiser' : 'Réinitialiser le prototype'}</button></div></div>`,
-  themes: () => `<div class="col"><div class="hd fd" style="align-items:flex-end"><div><h1 class="h1">Thèmes</h1><p class="sub">Un fond et une couleur, d'un geste.</p></div><div class="tmn" data-r="thNow"></div></div><div class="seg full fd" role="group" aria-label="Filtrer les thèmes" data-r="thSeg"></div><div class="tmg fd" data-r="thGrid"></div><div class="card tmx fd" data-r="thCustom"></div><p class="fine fd">Pour régler le fond, l'assombrissement et la couleur à la main : icône en haut à droite de Projection.</p></div>`,
+  themes: () => `<div class="col"><div class="hd fd" style="align-items:flex-end"><div><h1 class="h1">Thèmes</h1><p class="sub">Un décor animé, une couleur, une ambiance.</p></div><div class="tmn" data-r="thNow"></div></div><div class="seg full fd" role="group" aria-label="Filtrer les thèmes" data-r="thSeg"></div><div class="tmg fd" data-r="thGrid"></div><div class="card tmx fd" data-r="thCustom"></div><p class="fine fd">Sur l'écran de la moto, le décor reste fixe pour ne pas distraire. Pour régler le fond et la couleur à la main : icône en haut à droite de Projection.</p></div>`,
   settings: () => `<div class="col"><div class="hd fd" style="align-items:center"><h1 class="h1">Écran de la moto</h1><button class="chipb pri" data-act="tab" data-arg="home">Terminé</button></div><div class="stick fd">${pv()}</div><div class="lbl fd">Fond d'écran</div><div class="walls fd" data-r="walls"></div><div class="card pad fd" data-r="look"></div><div class="lbl fd">Applis et démarrage</div><div class="card pad fd" data-r="prefs"></div><div class="lbl fd">Widgets du mode Route</div><div class="card pad fd" data-r="wid"></div><div class="grp fd"><div class="cl"><claude-comment></claude-comment><claude-share></claude-share></div>${NATIVE ? '<button class="btn danger" data-act="reset">Tout réinitialiser</button>' : ''}</div></div>`
 };
 
@@ -1082,7 +1356,9 @@ function renderTabs() {
 }
 function applyGlobals() {
   const r = document.documentElement;
-  r.style.setProperty('--a', S.accent);
+  const th = effTh(), trying = !!(th && T.tryTh);
+  r.style.setProperty('--a', trying ? th.accent : S.accent);
+  r.style.setProperty('--card', th ? `rgba(${th.card},.56)` : '');   /* les cartes prennent une légère teinte du thème */
   r.classList.toggle('paused', !S.playing);
   r.classList.toggle('nodash', S.onboarded && !S.dash);   /* moto sans écran compatible : pas d'écran moto à montrer */
   /* Le curseur « Assombrir le fond » agit aussi sur la teinte du téléphone ; une photo est davantage atténuée pour garder le texte lisible */
@@ -1090,6 +1366,13 @@ function applyGlobals() {
   if (!pbg.a) { pbg.a = $('#pwall'); pbg.b = $('#pwall2'); }
   pbg.a.style.opacity = po;
   fadeBg(pbg, tintCss(), po);
+  const ps = $('#pscn');
+  if (ps && !r.classList.contains('dashonly')) {
+    ps.style.opacity = th ? Math.min(1, 0.5 + (75 - (trying ? th.dim : S.dim)) / 60 * 0.4) : 0;
+    $('#phone').classList.toggle('themed', !!th);
+    setScene(ps, th, T.thFrom);
+  }
+  T.thFrom = null;
 }
 /* Compare l'ancien et le nouveau contenu : mêmes balises => on ne change que les textes et attributs (les transitions jouent, le focus reste) */
 function morph(a, b) {
@@ -1261,22 +1544,35 @@ const A = {
   set(arg) { const p = arg.split('|'); S[p[0]] = p[1]; update(); },
   accent(c) { S.accent = c; update(); },
   thFilter(f) { T.thf = f; refresh(); },
-  theme(id) {
+  theme(id, el) {
     const t = THEMES.find(x => x.id === id);
     if (!t) return;
     if (t.pro) {
-      sheet(`<span class="lbl">Premium · bientôt</span><h2>Thème ${t.name}</h2><div class="tmb" style="background:${t.css}"><span class="tmm" style="--c:${t.accent}"><i></i><i></i><i></i></span></div><p class="sub" style="margin:0">Les thèmes premium arriveront avec les comptes. Rien ne s'achète pour l'instant.</p><div class="grp"><button class="btn pri" data-act="sheetx">D'accord</button></div>`);
+      sheet(`<span class="lbl">Premium · bientôt</span><h2>Thème ${t.name}</h2><div class="tmb"><span class="scn sc-${t.id}">${SCN[t.id]()}</span><span class="tmm" style="--c:${t.accent};--k:rgba(${t.card},.62)"><i></i><i></i><i></i></span></div><p class="sub" style="margin:0">${t.tag}. Les thèmes premium arriveront avec les comptes : rien ne s'achète pour l'instant.</p><div class="grp">${T.tryTh === id ? `<button class="btn pri" data-act="thStop">Arrêter l'essai</button>` : `<button class="btn pri" data-act="thTry" data-arg="${id}">Essayer 1 minute</button>`}<button class="btn ghost" data-act="sheetx">Fermer</button></div>`);
       return;
     }
-    if (curTheme() === id) { toast('Thème ' + t.name + ' déjà actif'); return; }
-    const prev = { wall: S.wall, accent: S.accent, dim: S.dim };
-    S.wall = t.wall; S.accent = t.accent; S.dim = t.dim;
+    if (S.theme === id && !T.tryTh) { toast('Thème ' + t.name + ' déjà actif'); return; }
+    const prev = { wall: S.wall, accent: S.accent, dim: S.dim, theme: S.theme };
+    thEnd();
+    S.theme = id; S.wall = t.wall; S.accent = t.accent; S.dim = t.dim;
+    T.thFrom = thPoint(el);
     update();
     toast('Thème ' + t.name + ' appliqué', () => { Object.assign(S, prev); update(); });
   },
+  thTry(id) {
+    const t = THEMES.find(x => x.id === id && x.pro);
+    if (!t) return;
+    A.sheetx();
+    clearTimeout(tryTm);
+    T.tryTh = id;
+    tryTm = setTimeout(() => { if (T.tryTh !== id) return; T.tryTh = ''; update(); toast('Essai du thème ' + t.name + ' terminé'); }, 60000);
+    update();
+    toast('Essai du thème ' + t.name + ' · 1 minute');
+  },
+  thStop() { A.sheetx(); thEnd(); update(); toast('Essai arrêté'); },
   thAsk() { toast('Bientôt : tu pourras demander ton thème sur mesure ici.'); },
   wid(k, el) { S.widgets[k] = !S.widgets[k]; el.setAttribute('aria-checked', S.widgets[k]); if (S.mode !== 'route' && S.conn === 'on') S.mode = 'route'; update(['wid']); },
-  wall(id) { if (id === 'photo' && (!photo || S.wall === 'photo')) { $('#photoIn').click(); return; } S.wall = id; update(); },
+  wall(id) { if (id === 'photo' && (!photo || S.wall === 'photo')) { $('#photoIn').click(); return; } const was = THEMES.find(t => t.id === S.theme); S.wall = id; S.theme = ''; thEnd(); update(); if (was) toast('Fond personnalisé : thème ' + was.name + ' retiré'); },
   bphoto() { if (!bphoto) { $('#bikeIn').click(); return; } sheet(`<h2>Photo de ma moto</h2><p class="sub" style="margin:0">Une photo prise de côté, en paysage, rend le mieux.</p><div class="grp"><button class="btn pri" data-act="bphotoPick">Choisir une autre photo</button><button class="btn ghost" data-act="bphotoDel">Revenir à la photo du modèle</button></div>`); },
   bphotoPick() { A.sheetx(); $('#bikeIn').click(); },
   bphotoDel() { A.sheetx(); bphoto = ''; store.del(BKEY); setOwn(); update(); toast('Photo du modèle remise'); },
@@ -1343,7 +1639,7 @@ const A = {
   full() { if (!fullDash) fullDash = makeDash($('#fulldash'), true); $('#full').classList.add('on'); layoutFull(); fullDash.update(); },
   unfull() { $('#full').classList.remove('on'); },
   reset() { sheet(`<h2>Tout remettre à zéro ?</h2><p class="sub" style="margin:0">Ton profil, ta moto, tes réglages et tes photos seront effacés de cet appareil.${NATIVE ? ' La moto enregistrée pour la connexion sera oubliée aussi.' : ''}</p><div class="grp"><button class="btn danger" data-act="resetOk">Tout effacer</button><button class="btn ghost" data-act="sheetx">Annuler</button></div>`); },
-  resetOk() { A.sheetx(); store.del(KEY); store.del(PKEY); store.del(PSKEY); store.del(BKEY); photo = ''; photoS = ''; bphoto = ''; setOwn(); S = clone(DEF); if (NATIVE) { S.conn = 'off'; T.other = false; T.cdet = ''; nat('forget'); } T.ring = false; T.bikeBak = null; nav(); toast(NATIVE ? 'Tout est remis à zéro' : 'Prototype remis à zéro'); }
+  resetOk() { A.sheetx(); store.del(KEY); store.del(PKEY); store.del(PSKEY); store.del(BKEY); photo = ''; photoS = ''; bphoto = ''; setOwn(); thEnd(); S = clone(DEF); if (NATIVE) { S.conn = 'off'; T.other = false; T.cdet = ''; nat('forget'); } T.ring = false; T.bikeBak = null; nav(); toast(NATIVE ? 'Tout est remis à zéro' : 'Prototype remis à zéro'); }
 };
 /* CARTE-DEBUT */
 /* ---------- Onglet Motards : zones, écran et actions ---------- */
@@ -1438,7 +1734,7 @@ $('#photoIn').addEventListener('change', e => {
     URL.revokeObjectURL(url);
     try { photo = c.toDataURL('image/jpeg', 0.8); } catch (err) { toast("Cette image n'a pas pu être lue"); return; }
     photoS = thumb(c);
-    S.wall = 'photo';
+    S.wall = 'photo'; S.theme = ''; thEnd();
     const kept = store.set(PKEY, photo);
     store.set(PSKEY, photoS);
     update();
@@ -1483,7 +1779,7 @@ function startDash() {
   try { st = JSON.parse(nat('getState') || 'null'); } catch (e) { st = null; }
   load(st && st.s);
   S.conn = 'on'; T.preview = true;
-  if (st && st.t) { T.ring = !!st.t.ring; T.foc = st.t.foc | 0; }
+  if (st && st.t) { T.ring = !!st.t.ring; T.foc = st.t.foc | 0; T.tryTh = st.t.th || ''; }   /* th : thème premium à l'essai */
   const host = document.createElement('div');
   host.id = 'onlydash';
   document.body.append(host);
@@ -1501,7 +1797,7 @@ window.__tdbApply = j => {
   try {
     const o = JSON.parse(j);
     load(o.s); S.conn = 'on'; T.preview = true;
-    if (o.t) { T.ring = !!o.t.ring; T.foc = o.t.foc | 0; }
+    if (o.t) { T.ring = !!o.t.ring; T.foc = o.t.foc | 0; T.tryTh = o.t.th || ''; }
     applyGlobals(); dashes.forEach(d => d.update());
   } catch (e) {}
 };
