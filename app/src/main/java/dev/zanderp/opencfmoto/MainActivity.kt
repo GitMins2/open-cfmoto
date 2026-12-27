@@ -21,6 +21,7 @@ import android.widget.Button
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
@@ -59,6 +60,15 @@ class MainActivity : AppCompatActivity() {
     private var pendingAaStart = false
     /** True when the pending QR scan should start the custom dashboard (no Android Auto). */
     private var pendingDashboardStart = false
+    /** "Tableau de bord moto" home screen (web UI) shown on top of this original screen. */
+    private var tdbHome: TdbHome? = null
+    private var tdbPickCallback: ((Uri?) -> Unit)? = null
+    /** Image picker for the web UI (wallpaper photo). */
+    private val tdbPickImage = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        val cb = tdbPickCallback
+        tdbPickCallback = null
+        cb?.invoke(uri)
+    }
     /** Guards the "close the official CFMoto app" prompt so it shows once per error, not every redraw. */
     private var rivalPromptShown = false
     /** Guards the VPN kill-switch prompt so it shows once per error, not every redraw. */
@@ -515,6 +525,7 @@ class MainActivity : AppCompatActivity() {
         }
         renderStatus(ConnectionState.phase, ConnectionState.detail)
         refreshBikeLabel()
+        setupTdbHome()
 
         // Reuse the process-global prober if one already exists (e.g. this activity was recreated
         // while the Android Auto receiver kept running in the foreground service). Constructing a
@@ -562,7 +573,10 @@ class MainActivity : AppCompatActivity() {
         findViewById<Button>(R.id.btn_mirror_start).setOnClickListener { onMirrorPressed() }
         findViewById<View>(R.id.btn_gpx).setOnClickListener { onMapPressed() }
         // "Tableau de bord moto": our own dashboard on the dash, or its preview on the phone.
-        findViewById<View?>(R.id.btn_dashboard)?.setOnClickListener { onDashboardPressed() }
+        findViewById<View?>(R.id.btn_dashboard)?.setOnClickListener {
+            val home = tdbHome
+            if (home != null) home.show() else onDashboardPressed()
+        }
         findViewById<Button>(R.id.btn_aa_stop).setOnClickListener { stopEverything() }
 
         toggleLogBtn.setOnClickListener {
@@ -703,6 +717,7 @@ class MainActivity : AppCompatActivity() {
         // the Connect button.
         refreshBikeLabel()
         renderStatus(ConnectionState.phase, ConnectionState.detail)
+        tdbHome?.onResume()
         if (WifiGate.isWifiEnabled(this)) WifiGate.cancelNotification(this)
         // Retry auto-connect on resume: after finishing first-run setup, or once the bike's Wi-Fi
         // comes into range shortly after launch. Guarded so it only ever starts one attempt.
@@ -820,6 +835,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        tdbHome?.destroy()
+        tdbHome = null
         DashRemote.setTypeOnPhoneHandler(null)
         LogBus.listener = null
         ConnectionState.listener = null
@@ -872,6 +889,7 @@ class MainActivity : AppCompatActivity() {
 
     /** Update the big status header + Connect button label from a [ConnectionState] transition. */
     private fun renderStatus(phase: Phase, detail: String) {
+        tdbHome?.onPhase()
         statusView.text = getString(phase.labelRes)
         bikeView.text = if (detail.isNotBlank()) detail else bikeLabelText()
         if (phase == Phase.ERROR && detail.isNotBlank() && !isHusConnectNoise(detail)) {
@@ -1769,6 +1787,42 @@ class MainActivity : AppCompatActivity() {
     }
 
     // ---- "Tableau de bord moto": custom dashboard (own content, no Android Auto) ----------------
+
+    /**
+     * Put our own home screen (web UI) on top of this one, and make system Back safe for it.
+     * Back never finishes this activity any more: it owns the bike link (see [onDestroy]), so
+     * leaving the app only moves the task to the background.
+     */
+    private fun setupTdbHome() {
+        try {
+            TdbState.load(applicationContext)
+            tdbHome = TdbHome(
+                activity = this,
+                log = ::log,
+                onConnect = { startDashboardOnBikeOrScan() },
+                onStop = { stopEverything() },
+                pickImage = { callback ->
+                    tdbPickCallback?.invoke(null)
+                    tdbPickCallback = callback
+                    try {
+                        tdbPickImage.launch("image/*")
+                    } catch (e: Exception) {
+                        tdbPickCallback = null
+                        callback(null)
+                    }
+                },
+            )
+        } catch (e: Exception) {
+            log("[TDB] home screen failed (original screen stays): $e")
+            tdbHome = null
+        }
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                val home = tdbHome
+                if (home == null) moveTaskToBack(true) else home.handleBack { moveTaskToBack(true) }
+            }
+        })
+    }
 
     /** Dashboard button: choose between the bike screen and a preview on this phone. */
     private fun onDashboardPressed() {

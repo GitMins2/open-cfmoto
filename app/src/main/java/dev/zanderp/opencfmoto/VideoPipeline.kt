@@ -82,6 +82,8 @@ class VideoPipeline(
     private var gpxDashUi: GpxDashUi? = null
     /** Custom dashboard on the bike (own-content Presentation). See [setupDashboardPresentation]. */
     private var dashboardUi: DashboardUi? = null
+    /** Web version of the dashboard (same page as the phone UI); [dashboardUi] is its fallback. */
+    private var tdbDashWeb: TdbDashWeb? = null
     private var encoderW = 0
     private var encoderH = 0
     @Volatile private var running = false
@@ -538,16 +540,40 @@ class VideoPipeline(
         try {
             display = createOwnVirtualDisplay() ?: return
             val pres = Presentation(context, display)
-            val ui = DashboardUi(pres.context, width, height, log, isAlive = { running })
-            dashboardUi = ui
-            pres.setContentView(ui.root)
+            // Preferred: the web dashboard (the designed UI, driven by the phone page). If WebView
+            // cannot be created here, or its page never reports in, the native DashboardUi takes over.
+            val startNative = {
+                val ui = DashboardUi(pres.context, width, height, log, isAlive = { running })
+                dashboardUi = ui
+                pres.setContentView(ui.root)
+                ui
+            }
+            var web: TdbDashWeb? = null
+            try {
+                web = TdbDashWeb(pres.context, context.applicationContext, log)
+                pres.setContentView(web.root)
+            } catch (e: Exception) {
+                log("[DASH] web dashboard unavailable ($e) — native dashboard instead")
+                web = null
+            }
+            tdbDashWeb = web
+            val nativeUi = if (web == null) startNative() else null
             try {
                 pres.window?.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
             } catch (_: Exception) {
             }
             pres.show()
             presentation = pres
-            ui.start()
+            nativeUi?.start()
+            web?.start(onNotReady = {
+                if (running && presentation === pres) {
+                    log("[DASH] switching to the native dashboard")
+                    try { tdbDashWeb?.release() } catch (_: Exception) {}
+                    tdbDashWeb = null
+                    startNative().start()
+                }
+            })
+            TdbState.setDashLive(true)
             // Same stay-alive as the map: foreground service + CPU / Wi‑Fi / screen wake, otherwise
             // the VirtualDisplay stops painting once the phone sleeps.
             AndroidAutoService.setGpxScreenWake(context, true)
@@ -557,6 +583,9 @@ class VideoPipeline(
             log("[DASH] presentation failed: $e${cause?.let { " cause=$it" } ?: ""}")
             try { dashboardUi?.release() } catch (_: Exception) {}
             dashboardUi = null
+            try { tdbDashWeb?.release() } catch (_: Exception) {}
+            tdbDashWeb = null
+            TdbState.setDashLive(false)
             if (display != null) {
                 // The placeholder creates its own VirtualDisplay on the encoder surface — drop ours.
                 try { virtualDisplay?.release() } catch (_: Exception) {}
@@ -769,6 +798,7 @@ class VideoPipeline(
      */
     fun stop(abandonNavigation: Boolean = true) {
         running = false
+        TdbState.setDashLive(false)
         try { dumpOut?.flush(); dumpOut?.close() } catch (_: Exception) {}
         if (dumpOut != null) log("[DUMP] stopped: $dumpPath ($dumpFrames frames) — Share Log to send it")
         dumpOut = null
@@ -808,6 +838,8 @@ class VideoPipeline(
             gpxDashUi = null
             try { dashboardUi?.release() } catch (_: Exception) {}
             dashboardUi = null
+            try { tdbDashWeb?.release() } catch (_: Exception) {}
+            tdbDashWeb = null
             try { presentation?.dismiss() } catch (_: Exception) {}
             presentation = null
             try { virtualDisplay?.release() } catch (_: Exception) {}

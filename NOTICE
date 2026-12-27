@@ -41,6 +41,18 @@ complete record):
                 longer point at the original project's servers / releases
                 (both are off unless configured at build time).
   * 2026-12-27  GitHub Actions workflow that builds the test APK.
+  * 2026-12-27  New home screen and new bike dashboard, both drawn by one web
+                page bundled in the app (app/src/main/assets/tdb/index.html):
+                the phone shows it on top of the original screen, the bike
+                shows its dashboard part. The original screen stays reachable
+                for Android Auto, mirroring and setup.
+
+Third-party material added by the modified version:
+
+  * Inter typeface (Latin subset, embedded in assets/tdb/index.html).
+    Copyright (c) The Inter Project Authors (https://github.com/rsms/inter).
+    Licensed under the SIL Open Font License, Version 1.1
+    (https://openfontlicense.org).
 
 --------------------------------------------------------------------------------
 Why AGPL-3.0

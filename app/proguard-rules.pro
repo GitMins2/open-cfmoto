@@ -28,3 +28,7 @@
 # OpenCfMoto entry points + BuildConfig.
 -keep class dev.zanderp.opencfmoto.MainActivity { *; }
 -keep class dev.zanderp.opencfmoto.** { *; }
+
+# "Tableau de bord moto": methods the bundled web UI calls through the TdbNative bridge.
+-keepclassmembers class dev.zanderp.opencfmoto.TdbHome$Bridge { public *; }
+-keepclassmembers class dev.zanderp.opencfmoto.TdbDashWeb$Bridge { public *; }
