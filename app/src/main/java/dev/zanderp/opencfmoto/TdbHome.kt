@@ -41,6 +41,8 @@ class TdbHome(
     private val log: (String) -> Unit,
     private val onConnect: () -> Unit,
     private val onStop: () -> Unit,
+    /** Other things the page can ask for: "aa", "map", "mirror", "setup", "garage", "forget". */
+    private val onAction: (String) -> Unit,
     private val pickImage: ((Uri?) -> Unit) -> Unit,
 ) {
     private val main = Handler(Looper.getMainLooper())
@@ -257,6 +259,37 @@ class TdbHome(
         @JavascriptInterface
         fun tech() {
             main.post { hide() }
+        }
+
+        /** Android Auto (Waze, Google Maps) on the bike, started from our screen. */
+        @JavascriptInterface
+        fun aa() = action("aa")
+
+        /** The original built-in map / route hub. */
+        @JavascriptInterface
+        fun map() = action("map")
+
+        /** Phone screen mirroring. */
+        @JavascriptInterface
+        fun mirror() = action("mirror")
+
+        /** The original connection setup screen. */
+        @JavascriptInterface
+        fun setup() = action("setup")
+
+        /** The original saved-bikes screen. */
+        @JavascriptInterface
+        fun garage() = action("garage")
+
+        /** "Reset everything": stop the link and forget the saved bikes. */
+        @JavascriptInterface
+        fun forget() = action("forget")
+
+        private fun action(what: String) {
+            main.post {
+                try { onAction(what) } catch (e: Exception) { log("[TDB] $what: $e") }
+                main.postDelayed({ forcePublish() }, 900)
+            }
         }
 
         @JavascriptInterface

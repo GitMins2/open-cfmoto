@@ -1801,6 +1801,7 @@ class MainActivity : AppCompatActivity() {
                 log = ::log,
                 onConnect = { startDashboardOnBikeOrScan() },
                 onStop = { stopEverything() },
+                onAction = { what -> tdbAction(what) },
                 pickImage = { callback ->
                     tdbPickCallback?.invoke(null)
                     tdbPickCallback = callback
@@ -1822,6 +1823,58 @@ class MainActivity : AppCompatActivity() {
                 if (home == null) moveTaskToBack(true) else home.handleBack { moveTaskToBack(true) }
             }
         })
+    }
+
+    /** Things our home screen asks for that still live in the original code (see [TdbHome]). */
+    private fun tdbAction(what: String) {
+        when (what) {
+            "aa" -> tdbStartAndroidAuto()
+            "map" -> onMapPressed()
+            "mirror" -> onMirrorPressed()
+            "setup" -> SetupActivity.start(this)
+            "garage" -> GarageActivity.start(this)
+            "forget" -> {
+                // "Reset everything" in our settings: back to a first launch for the bike link too.
+                stopEverything()
+                BikeMemory.clear(this)
+                refreshBikeLabel()
+                log("[TDB] reset: link stopped, saved bikes forgotten")
+            }
+            else -> log("[TDB] unknown action '$what'")
+        }
+    }
+
+    /**
+     * Same as the original Connect button (Android Auto → bike), but callable while something else
+     * is on the bike: the current projection is stopped first, then Android Auto starts.
+     */
+    private fun tdbStartAndroidAuto() {
+        val phase = ConnectionState.phase
+        val live = phase.busy || phase == Phase.STREAMING || phase == Phase.MIRRORING
+        val start = Runnable {
+            if (DependencyPrompt.showForConnect(this, forScan = false)) {
+                log("→ Connect blocked — missing dependencies (see dialog)")
+            } else {
+                val saved = BikeMemory.lastQr(this)
+                if (saved != null) {
+                    log("→ Connect (from the new home screen): reusing saved bike")
+                    ProjectionHolder.projection = null
+                    GpxSession.clear()
+                    ensureLocationPermission()
+                    startAaFlow(saved)
+                } else {
+                    log("→ Connect (from the new home screen): no saved bike — scan the dash QR.")
+                    startAaScan()
+                }
+            }
+        }
+        if (live) {
+            log("→ Android Auto requested while something is live: stopping it first")
+            stopEverything()
+            logView.postDelayed(start, 1500)
+        } else {
+            start.run()
+        }
     }
 
     /** Dashboard button: choose between the bike screen and a preview on this phone. */
