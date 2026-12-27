@@ -520,6 +520,24 @@ input[type=range].vol{max-width:none}
 .mfacts .row>b i{width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}
 @media (max-width:389px){.stt .dp{display:none}.mtl b{font-size:16px}.mempty{padding:10px 16px;gap:6px}.mempty>i{width:40px;height:40px}.mempty h2{font-size:20px}}
 /* CARTE-FIN */
+.tmg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px}
+.tmc{display:flex;flex-direction:column;gap:2px;text-align:left;animation:rise .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*45ms)}
+.tmp{position:relative;display:block;aspect-ratio:3/2;border-radius:22px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),inset 0 1px 0 rgba(255,255,255,.22);transition:box-shadow .25s,transform .35s cubic-bezier(.2,.8,.2,1)}
+.tmc[aria-pressed="true"] .tmp{box-shadow:0 0 0 2px #000000,0 0 0 4px #FFFFFF}
+.tmm{position:absolute;left:10px;right:10px;bottom:10px;display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:6px;height:36%}
+.tmm i{border-radius:10px;background:rgba(20,20,24,.58);box-shadow:inset 0 0 0 1px rgba(255,255,255,.13),inset 0 1px 0 rgba(255,255,255,.16)}
+.tmm i:first-child{background:var(--c);box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.tmp em{position:absolute;right:8px;top:8px;display:flex;align-items:center;gap:4px;padding:4px 9px;border-radius:11px;background:rgba(0,0,0,.62);font-style:normal;font-size:12px;font-weight:600;color:#FFFFFF}
+.tmc b{font-size:16px;font-weight:600;margin-top:6px}
+.tmc small{font-size:13px;color:var(--tx3)}
+.tmn{display:flex;flex-direction:column;align-items:flex-end;gap:2px;padding-bottom:3px;text-align:right;white-space:nowrap;flex:none}
+.tmn b{font-size:16px;font-weight:600}
+.tmx{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px}
+.tmx .ntx span,.tmx .ntx b{white-space:normal;line-height:1.25}
+.mico.tmi{background:rgba(255,255,255,.12);color:#FFFFFF}
+.tmb{position:relative;aspect-ratio:2/1;border-radius:24px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
+.tmb .tmm{left:14px;right:14px;bottom:14px;gap:8px}
+@media (prefers-reduced-motion:reduce){.tmc{animation:none}}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .duo .btn{font-size:16px;gap:8px;padding:0 8px}
 .alertc{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;background:linear-gradient(120deg,rgba(255,159,10,.22),rgba(255,159,10,.05) 60%),var(--card);box-shadow:inset 0 0 0 1px rgba(255,159,10,.38),inset 0 1px 0 rgba(255,255,255,.18)}
@@ -691,6 +709,28 @@ I.eyeOff = 'M3 3l18 18M10.7 6.1A9.6 9.6 0 0 1 12 6c5 0 8.5 4 9.5 6-.5 1-1.5 2.4-
 I.shield = 'M12 3l7 2.5V11c0 4.4-2.9 8.2-7 10-4.1-1.8-7-5.6-7-10V5.5zM9 12l2.2 2.2L15 10.4';
 I.close = 'M6 6l12 12M18 6L6 18';
 TABS.push(['riders', 'Motards', I.helmet]);
+I.palette = 'M12 3a9 9 0 1 0 0 18c1 0 1.7-.8 1.7-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.7 1.7-1.7H17a4 4 0 0 0 4-4c0-4.5-4-8.2-9-8.2zM7.5 11.2v.01M10.5 7.4v.01M15 7.6v.01';
+I.lock = 'M7 11V8a5 5 0 0 1 10 0v3M6 11h12v9H6z';
+TABS.push(['themes', 'Thèmes', I.palette]);
+/* Thèmes : un fond, une couleur et un assombrissement, appliqués d'un geste sur le téléphone et sur la moto.
+   Les thèmes « pro » sont en vitrine : ils arriveront avec les comptes, rien ne s'achète ici. */
+const THEMES = [
+  { id: 'braise', name: 'Braise', wall: 'braise', accent: '#FF9F0A', dim: 45 },
+  { id: 'ocean', name: 'Océan', wall: 'ocean', accent: '#0A84FF', dim: 45 },
+  { id: 'aurore', name: 'Aurore', wall: 'aurore', accent: '#30D158', dim: 45 },
+  { id: 'neon', name: 'Néon', wall: 'neon', accent: '#FF375F', dim: 50 },
+  { id: 'foret', name: 'Forêt', wall: 'foret', accent: '#30D158', dim: 40 },
+  { id: 'nuit', name: 'Nuit', wall: 'nuit', accent: '#BF5AF2', dim: 45 },
+  { id: 'carbone', name: 'Carbone', pro: true, accent: '#FF453A', css: 'repeating-linear-gradient(45deg,rgba(255,255,255,.05) 0 2px,transparent 2px 7px),repeating-linear-gradient(-45deg,rgba(255,255,255,.035) 0 2px,transparent 2px 7px),radial-gradient(90% 90% at 80% 10%,#3C3C44 0%,transparent 60%),#0B0B0D' },
+  { id: 'circuit', name: 'Circuit', pro: true, accent: '#FFD60A', css: 'linear-gradient(115deg,transparent 0 57%,#FFD60A 57% 60.5%,transparent 60.5% 64%,#FFD60A 64% 65.5%,transparent 65.5%),radial-gradient(100% 100% at 10% 90%,#B00020 0%,transparent 60%),#140407' },
+  { id: 'glacier', name: 'Glacier', pro: true, accent: '#64D2FF', css: 'radial-gradient(110% 90% at 85% 10%,#BEEBFF 0%,transparent 50%),radial-gradient(100% 100% at 10% 90%,#2C6DD9 0%,transparent 60%),#06101F' },
+  { id: 'sahara', name: 'Sahara', pro: true, accent: '#FFB340', css: 'radial-gradient(120% 80% at 50% 112%,#E0A04A 0%,transparent 60%),radial-gradient(90% 90% at 85% 5%,#FF7A3D 0%,transparent 55%),#1A0E06' },
+  { id: 'emeraude', name: 'Émeraude', pro: true, accent: '#D4AF37', css: 'radial-gradient(110% 90% at 15% 15%,#0F6A42 0%,transparent 60%),radial-gradient(90% 100% at 92% 92%,#C9A227 0%,transparent 45%),#03110B' },
+  { id: 'chrome', name: 'Chrome', pro: true, accent: '#E5E5EA', css: 'linear-gradient(160deg,#5C5F66 0%,#1B1C20 38%,#8E9199 52%,#17181B 70%,#3C3E44 100%)' }
+];
+const thCss = t => t.pro ? t.css : (WALLS.find(w => w.id === t.wall) || WALLS[0]).css;
+const curTheme = () => { const t = THEMES.find(x => !x.pro && x.wall === S.wall && x.accent === S.accent); return t ? t.id : ''; };
+const THF = [['all', 'Tous'], ['free', 'Gratuits'], ['pro', 'Premium']];
 /* Motards inventés. d = distance en km et a = cap en degrés depuis le nord : ils placent la pastille sur la carte, donc la liste et la carte disent la même chose. stop = minutes à l'arrêt (0 = roule). Seules les motos présentes dans BIKES sont gardées. */
 const RIDERS = [
   { id: 'r1', n: 'Roue Libre', b: 'CFMoto', m: '800NK Advanced', c: '#FF9F0A', d: 2.4, a: 35, stop: 0 },
@@ -984,6 +1024,10 @@ const R = {
   week: () => { const mx = Math.max.apply(null, S.week.concat(1)), sum = S.week.reduce((a, b) => a + b, 0); return `<div class="th"><span class="lbl">Cette semaine</span><span class="lbl">Exemple</span></div><div class="big"><b>${fmt(Math.round(sum))}</b><small>km</small></div><div class="wb" aria-hidden="true">${S.week.map((v, i) => `<i class="${i === 6 ? 't' : ''}" style="height:${Math.max(6, Math.round(v / mx * 100))}%;animation-delay:${(0.1 + i * 0.06).toFixed(2)}s"></i>`).join('')}</div><div class="wl" aria-hidden="true">${'LMMJVSD'.split('').map((l, i) => `<span${i === 6 ? ' class="t"' : ''}>${l}</span>`).join('')}</div>`; },
   tot: () => `<div class="row"><span>Distance totale</span><b>${fmt(Math.round(S.total))} km</b></div><div class="row"><span>Trajets</span><b>${S.count}</b></div><div class="row"><span>Temps en selle</span><b>${Math.round(S.hours)} h</b></div>`,
   last: () => `<b>Dernier trajet, aujourd'hui</b><span>${fmt(S.cur.km)} km · ${S.cur.min} min · max ${S.cur.max} km/h</span>`,
+  thSeg: () => THF.map(f => `<button data-act="thFilter" data-arg="${f[0]}" aria-pressed="${(T.thf || 'all') === f[0]}">${f[1]}</button>`).join(''),
+  thNow: () => { const c = THEMES.find(t => t.id === curTheme()); return `<span class="lbl">Thème actuel</span><b>${c ? c.name : S.wall === 'photo' ? 'Ta photo' : 'Personnalisé'}</b>`; },
+  thGrid: () => { const f = T.thf || 'all', cur = curTheme(); return THEMES.filter(t => f === 'all' || (f === 'pro') === !!t.pro).map((t, i) => `<button class="tmc" style="--i:${i}" data-act="theme" data-arg="${t.id}" aria-pressed="${cur === t.id}" aria-label="Thème ${t.name}${t.pro ? ', premium, bientôt disponible' : cur === t.id ? ', actif' : ', gratuit'}"><span class="tmp" style="background:${thCss(t)}"><span class="tmm" style="--c:${t.accent}"><i></i><i></i><i></i></span>${t.pro ? `<em>${ic(I.lock, 13, 2.6)}Premium</em>` : ''}</span><b>${t.name}</b><small>${t.pro ? 'Bientôt' : cur === t.id ? 'Actif' : 'Gratuit'}</small></button>`).join(''); },
+  thCustom: () => `<span class="mico tmi" aria-hidden="true">${ic(I.palette, 22)}</span><span class="ntx"><b>Thème sur mesure</b><span>Tes couleurs, ton fond, le logo de ton club.</span></span><button class="chipb" data-act="thAsk">Bientôt</button>`,
   walls: () => WALLS.map(w => `<button data-act="wall" data-arg="${w.id}" aria-pressed="${S.wall === w.id}" aria-label="${w.id === 'photo' && photo && S.wall === 'photo' ? 'Changer de photo' : 'Fond ' + w.name}"><i style="background:${w.id === 'photo' ? (photo ? `url(${photo}) center/cover` : 'rgba(255,255,255,.10)') : w.css}">${w.id === 'photo' && !photo ? ic(I.photo, 24) : ''}</i><span>${w.id === 'photo' && photo && S.wall === 'photo' ? 'Changer' : w.name}</span></button>`).join(''),
   look: () => `<div class="row"><b>Assombrir le fond</b><input type="range" id="dim" min="15" max="75" step="5" value="${S.dim}" aria-label="Assombrir le fond"></div><div class="row stk"><b>Couleur</b><span class="sw" role="group" aria-label="Couleur d'accent">${accList().map(a => `<button data-act="accent" data-arg="${a[0]}" aria-label="${a[1]}" aria-pressed="${S.accent === a[0]}"><i style="background:${a[0]}"></i></button>`).join('')}</span></div>`,
   prefs: () => `<div class="row"><b>Navigation</b>${seg('nav', [['Waze'], ['Google Maps']], 'Appli de navigation')}</div><div class="row"><b>Musique</b>${seg('media', [['Spotify'], ['YouTube Music']], 'Appli de musique')}</div><div class="row"><b>Démarrage</b>${seg('home', [['route', 'Route'], ['applis', 'Applis'], ['balade', 'Horloge']], 'Écran au démarrage')}</div>`,
@@ -1018,6 +1062,7 @@ const SC = {
   moto: () => `<div class="col"><div class="hd fd" style="align-items:center"><h1 class="h1">Ma moto</h1><button class="rb" data-act="tab" data-arg="prefs" aria-label="Réglages">${ic(I.gear, 22, 1.8)}</button></div><div class="card alertc fd" data-r="alert"></div>${S.dash ? '' : `<button class="btn pri fd" data-act="recGo">${ic(I.play, 20, 0, 'currentColor')}<span>Démarrer un trajet</span></button>`}<div class="card bikec fd"><div data-r="hero"></div><div class="binfo" data-r="bike"></div></div><div class="card ent fd" data-r="ent"></div><div class="card fuel fd" data-r="fuel"></div><div class="card todo fd" data-r="todo"></div><div class="lbl fd">Carnet d'entretien</div><div class="card pad fd" data-r="log"></div><div class="lbl fd">Échéances</div><div class="card pad fd" data-r="due"></div></div>`,
   trips: () => `<div class="col"><div class="fd"><h1 class="h1">Trajets</h1><p class="sub">Mesurés par le GPS du téléphone dans la vraie appli.</p></div><div class="fd" data-r="tripBot"></div><div class="card wk fd" data-r="week"></div><div class="card pad fd" data-r="tot"></div><div class="lbl fd">Derniers trajets</div><div class="card pad fd" data-r="rides"></div></div>`,
   prefs: () => `<div class="col"><div class="hd fd" style="align-items:center"><h1 class="h1">Réglages</h1><button class="chipb pri" data-act="tab" data-arg="moto">Terminé</button></div><div class="lbl fd">Profil</div><div class="card pad fd" data-r="prof"></div><div class="lbl fd">Carburant et entretien</div><div class="card pad fd" data-r="setFuel"></div><div class="lbl fd">Rappels</div><div class="card pad fd" data-r="notif"></div>${NATIVE ? '<div class="lbl fd">Connexion</div><div class="card pad fd" data-r="natRows"></div>' : ''}<div class="grp fd"><button class="btn" data-act="notifDemo">${ic(I.bell, 22)}<span>Voir un exemple de rappel</span></button><button class="btn${NATIVE ? ' danger' : ' ghost'}" data-act="reset">${NATIVE ? 'Tout réinitialiser' : 'Réinitialiser le prototype'}</button></div></div>`,
+  themes: () => `<div class="col"><div class="hd fd" style="align-items:flex-end"><div><h1 class="h1">Thèmes</h1><p class="sub">Un fond et une couleur, d'un geste.</p></div><div class="tmn" data-r="thNow"></div></div><div class="seg full fd" role="group" aria-label="Filtrer les thèmes" data-r="thSeg"></div><div class="tmg fd" data-r="thGrid"></div><div class="card tmx fd" data-r="thCustom"></div><p class="fine fd">Pour régler le fond, l'assombrissement et la couleur à la main : icône en haut à droite de Projection.</p></div>`,
   settings: () => `<div class="col"><div class="hd fd" style="align-items:center"><h1 class="h1">Écran de la moto</h1><button class="chipb pri" data-act="tab" data-arg="home">Terminé</button></div><div class="stick fd">${pv()}</div><div class="lbl fd">Fond d'écran</div><div class="walls fd" data-r="walls"></div><div class="card pad fd" data-r="look"></div><div class="lbl fd">Applis et démarrage</div><div class="card pad fd" data-r="prefs"></div><div class="lbl fd">Widgets du mode Route</div><div class="card pad fd" data-r="wid"></div><div class="grp fd"><div class="cl"><claude-comment></claude-comment><claude-share></claude-share></div>${NATIVE ? '<button class="btn danger" data-act="reset">Tout réinitialiser</button>' : ''}</div></div>`
 };
 
@@ -1215,6 +1260,21 @@ const A = {
   say(msg) { toast(msg); },
   set(arg) { const p = arg.split('|'); S[p[0]] = p[1]; update(); },
   accent(c) { S.accent = c; update(); },
+  thFilter(f) { T.thf = f; refresh(); },
+  theme(id) {
+    const t = THEMES.find(x => x.id === id);
+    if (!t) return;
+    if (t.pro) {
+      sheet(`<span class="lbl">Premium · bientôt</span><h2>Thème ${t.name}</h2><div class="tmb" style="background:${t.css}"><span class="tmm" style="--c:${t.accent}"><i></i><i></i><i></i></span></div><p class="sub" style="margin:0">Les thèmes premium arriveront avec les comptes. Rien ne s'achète pour l'instant.</p><div class="grp"><button class="btn pri" data-act="sheetx">D'accord</button></div>`);
+      return;
+    }
+    if (curTheme() === id) { toast('Thème ' + t.name + ' déjà actif'); return; }
+    const prev = { wall: S.wall, accent: S.accent, dim: S.dim };
+    S.wall = t.wall; S.accent = t.accent; S.dim = t.dim;
+    update();
+    toast('Thème ' + t.name + ' appliqué', () => { Object.assign(S, prev); update(); });
+  },
+  thAsk() { toast('Bientôt : tu pourras demander ton thème sur mesure ici.'); },
   wid(k, el) { S.widgets[k] = !S.widgets[k]; el.setAttribute('aria-checked', S.widgets[k]); if (S.mode !== 'route' && S.conn === 'on') S.mode = 'route'; update(['wid']); },
   wall(id) { if (id === 'photo' && (!photo || S.wall === 'photo')) { $('#photoIn').click(); return; } S.wall = id; update(); },
   bphoto() { if (!bphoto) { $('#bikeIn').click(); return; } sheet(`<h2>Photo de ma moto</h2><p class="sub" style="margin:0">Une photo prise de côté, en paysage, rend le mieux.</p><div class="grp"><button class="btn pri" data-act="bphotoPick">Choisir une autre photo</button><button class="btn ghost" data-act="bphotoDel">Revenir à la photo du modèle</button></div>`); },
