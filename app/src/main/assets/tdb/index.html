@@ -529,7 +529,7 @@ input[type=range].vol{max-width:none}
 .scn b,.scn i{position:absolute;display:block}
 .scn svg{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
 /* Sur l'écran de la moto et dans les vignettes du catalogue, la scène est une image fixe : rien ne bouge en continu devant le pilote */
-.dash .scn *,.tmp .scn *{animation:none!important}
+.dash .scn *,.tmp .scn *,.tmq .scn *{animation:none!important}
 .sc-st{left:var(--x);top:var(--y);width:max(1.5px,calc(var(--s)*1cqmin));height:max(1.5px,calc(var(--s)*1cqmin));border-radius:50%;background:#FFFFFF;opacity:var(--o)}
 .sc-tw{animation:scTw var(--d) ease-in-out var(--l) infinite alternate}
 @keyframes scTw{from{opacity:calc(var(--o)*.2);transform:scale(.6)}to{opacity:var(--o);transform:scale(1)}}
@@ -694,6 +694,21 @@ input[type=range].vol{max-width:none}
 /* Texte posé directement sur le décor : une ombre douce le garde lisible au-dessus d'une vague, d'une dune ou d'un soleil */
 #phone.themed .h1,#phone.themed .sub,#phone.themed .fine,#phone.themed .lbl,#phone.themed .tmc b,#phone.themed .tmc small,#phone.themed .tmn b{text-shadow:0 1px 2px rgba(0,0,0,.6),0 0 12px rgba(0,0,0,.4)}
 #phone.themed .fine,#phone.themed .tmc small{color:var(--tx2)}
+/* Options des thèmes : jour / nuit automatique, widget du thème, choix du thème d'un créneau */
+.tmo .rv b{font-weight:600;color:#FFFFFF}
+.tmq{position:relative;width:60px;height:40px;flex:none;border-radius:12px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
+.tml{display:flex;flex-direction:column}
+.tml button{display:flex;align-items:center;gap:12px;min-height:60px;text-align:left;border-bottom:1px solid rgba(255,255,255,.08)}
+.tml button:last-child{border-bottom:0}
+.tml .mtl{padding:8px 0}
+.tmk{flex:none;opacity:0;color:var(--a)}
+.tml button[aria-pressed="true"] .tmk{opacity:1}
+/* Widget du thème sur l'écran de la moto : il prend la place de la météo */
+.d-wv{display:flex;flex-direction:column;gap:3px;min-width:0}
+.d-wv b{font-size:36px;font-weight:600;letter-spacing:-.03em;line-height:1;white-space:nowrap}
+.d-wv small{font-size:20px;font-weight:500;color:var(--tx3);letter-spacing:0}
+.d-wv span{font-size:20px;line-height:1.15;color:var(--tx2)}
+.d-thw .d-ico{color:var(--a)}
 .tmg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px}
 .tmc{display:flex;flex-direction:column;gap:2px;text-align:left;animation:rise .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*45ms)}
 .tmp{position:relative;display:block;aspect-ratio:3/2;border-radius:22px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),inset 0 1px 0 rgba(255,255,255,.22);transition:box-shadow .25s,transform .35s cubic-bezier(.2,.8,.2,1)}
@@ -747,6 +762,7 @@ html.nodash #side{display:none}
 html.native .cl{display:none}
 html.native .d-music .d-tt span::after,html.native .d-bmusic .d-tt span::after,html.native .d-stats .d-head span::after{content:' · exemple'}
 html.native .d-band .d-val span::after,html.native .d-clock em::after{content:' (exemple)'}
+html.native .d-wv span[data-ex]::after{content:' (exemple)'}
 .d-demo{display:none;position:absolute;right:14px;top:14px;z-index:3;padding:5px 12px;border-radius:14px;background:rgba(0,0,0,.62);color:#EBEBF5;font-size:16px;font-weight:600}
 html.native .d-demo{display:block}
 html.dashonly,html.dashonly body{background:#000000;overflow:hidden}
@@ -868,8 +884,8 @@ const DEF = {
   log: [{ t: 'Graissage de la chaîne', d: iso(-12), km: 12160, c: 0 }, { t: 'Vidange', d: iso(-64), km: 9880, c: 89 }, { t: 'Pneu arrière', d: iso(-140), km: 7420, c: 165 }],
   rides: [{ d: iso(-1), km: 38.4, min: 47, max: 118 }, { d: iso(-3), km: 64, min: 71, max: 112 }, { d: iso(-4), km: 14.2, min: 22, max: 86 }],
   bike: { brand: 'CFMoto', model: '800NK Advanced', kind: 'roadster', color: '#0A84FF' },
-  wall: 'braise', theme: '', dim: 45, accent: '#0A84FF', nav: 'Waze', media: 'Spotify', home: 'route',
-  widgets: { musique: true, meteo: true, parcouru: true },
+  wall: 'braise', theme: '', auto: false, thDay: 'aurore', thNight: 'nuit', dim: 45, accent: '#0A84FF', nav: 'Waze', media: 'Spotify', home: 'route',
+  widgets: { musique: true, meteo: true, parcouru: true, theme: true },
   tab: 'home', mode: 'route', conn: 'on', playing: true, vol: 6, track: 0,
   km: 12480, sinceFuel: 212, conso: 5.4, lastChain: 12160, lastOil: 9880, tyreDays: 6,
   todos: [{ id: 1, t: 'Pneu avant', d: false }, { id: 2, t: 'Clignotant', d: false }, { id: 3, t: 'Klaxon', d: false }], nid: 4,
@@ -906,8 +922,58 @@ const THEMES = [
 const THF = [['all', 'Tous'], ['free', 'Gratuits'], ['pro', 'Premium']];
 let tryTm = 0;
 /* Le thème affiché : celui à l'essai s'il y en a un, sinon celui choisi ; aucun = fond d'écran simple */
-const effTh = () => { const id = T.tryTh || S.theme; return id ? THEMES.find(t => t.id === id) || null : null; };
+const effTh = () => { const id = T.tryTh || (S.auto ? (isDay() ? S.thDay : S.thNight) : S.theme); return id ? THEMES.find(t => t.id === id) || null : null; };
 const thEnd = () => { clearTimeout(tryTm); T.tryTh = ''; };
+I.ok = 'M5 12.5l4.5 4.5L19 7.5';
+I.chv = 'M9 6l6 6-6 6';
+/* Jour / nuit automatique : lever et coucher du soleil estimés d'après la date, pour le centre de la France.
+   La vraie appli pourra prendre la position du téléphone. window.__now ne sert qu'aux essais automatiques. */
+const GEO = { lat: 46.5, lon: 2.5 };
+const nowD = () => new Date(typeof window.__now === 'number' ? window.__now : Date.now());
+function sunTimes(d) {
+  const n = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5), g = 2 * Math.PI / 365 * (n - 81);
+  const decl = 23.44 * Math.PI / 180 * Math.sin(g), eot = 9.87 * Math.sin(2 * g) - 7.53 * Math.cos(g) - 1.5 * Math.sin(g);
+  const half = Math.acos(Math.max(-1, Math.min(1, -Math.tan(GEO.lat * Math.PI / 180) * Math.tan(decl)))) * 12 / Math.PI;
+  const noon = 12 - d.getTimezoneOffset() / 60 - GEO.lon / 15 - eot / 60;
+  return { up: noon - half, down: noon + half };
+}
+const isDay = () => { const d = nowD(), s = sunTimes(d), h = d.getHours() + d.getMinutes() / 60; return h >= s.up && h < s.down; };
+const hm = h => { const m = Math.round((h % 24 + 24) % 24 * 60) % 1440; return Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0'); };
+/* Phase de la lune : calculée d'après la date, avec les positions approchées du Soleil et de la Lune (précision d'environ 1 %) */
+function moon(d) {
+  const r = Math.PI / 180, n = d.getTime() / 864e5 - 10957.5, sn = x => Math.sin(x * r);
+  const M = 357.5291 + 0.98560028 * n, Mm = 134.963 + 13.064993 * n, F = 93.272 + 13.22935 * n, D = 297.85 + 12.190749 * n;
+  const sun = 280.4665 + 0.98564736 * n + 1.9148 * sn(M) + 0.02 * sn(2 * M);
+  const lon = 218.316 + 13.176396 * n + 6.289 * sn(Mm) + 1.274 * sn(2 * D - Mm) + 0.658 * sn(2 * D) + 0.214 * sn(2 * Mm) - 0.186 * sn(M) - 0.114 * sn(2 * F);
+  const el = ((lon - sun) % 360 + 360) % 360, ph = el / 360;
+  return { pct: Math.round((1 - Math.cos(el * r)) * 50), name: ph < .03 || ph > .97 ? 'Nouvelle lune' : ph < .22 ? 'Premier croissant' : ph < .28 ? 'Premier quartier' : ph < .47 ? 'Lune gibbeuse' : ph < .53 ? 'Pleine lune' : ph < .72 ? 'Lune gibbeuse' : ph < .78 ? 'Dernier quartier' : 'Dernier croissant' };
+}
+/* Widget de chaque thème, affiché sur la moto à la place de la météo. ex = donnée d'exemple (pas encore de vraie source) ; les autres sont calculés. */
+const THW = {
+  ocean: () => ({ name: 'Météo marine', val: '12<small> nd</small>', lab: 'Mer peu agitée', ex: 1 }),
+  braise: () => ({ name: 'Température ressentie', val: '7°', lab: 'Ressenti à 90', ex: 1 }),
+  aurore: () => ({ name: 'Lever du soleil', val: hm(sunTimes(nowD()).up), lab: 'Lever du soleil' }),
+  neon: () => ({ name: 'Coucher du soleil', val: hm(sunTimes(nowD()).down), lab: 'Coucher du soleil' }),
+  foret: () => ({ name: 'Pollens', val: '2<small> /10</small>', lab: 'Pollens faibles', ex: 1 }),
+  nuit: () => { const m = moon(nowD()); return { name: 'Phase de la lune', val: m.pct + '<small> %</small>', lab: m.name }; },
+  carbone: () => ({ name: 'Angle max', val: '38°', lab: 'Angle max', ex: 1 }),
+  circuit: () => ({ name: 'Meilleur tour', val: '1:42', lab: 'Meilleur tour', ex: 1 }),
+  glacier: () => ({ name: 'Alerte verglas', val: '12°', lab: 'Pas de verglas', ex: 1 }),
+  sahara: () => { const left = 90 - Math.round(S.cur.min); return { name: 'Pause conseillée', val: left > 0 ? left + '<small> min</small>' : 'Pause', lab: left > 0 ? 'Avant la pause' : 'À faire maintenant', ex: 1 }; },
+  emeraude: () => ({ name: 'Conso moyenne', val: fmt(S.conso) + '<small> L/100</small>', lab: 'Conso moyenne' }),
+  chrome: () => { const n = maint().next, l = Math.round(n.left); return { name: 'Prochain entretien', val: l <= 0 ? 'Maintenant' : fmt(l) + `<small> ${n.km ? 'km' : l > 1 ? 'jours' : 'jour'}</small>`, lab: n.title }; }
+};
+const thWid = () => { const th = effTh(); return th && S.widgets.theme !== false && THW[th.id] ? Object.assign({ ico: th.ico }, THW[th.id]()) : null; };
+/* Un réglage à la main (fond, couleur, assombrissement) arrête l'automatique et garde le thème du moment */
+const autoFreeze = () => { if (!S.auto) return false; const th = effTh(); S.auto = false; if (th && !th.pro) { S.theme = th.id; S.wall = th.wall; S.accent = th.accent; S.dim = th.dim; } return true; };
+/* Appelé toutes les quinze secondes et au retour sur la page : au lever ou au coucher du soleil, le thème bascule */
+function autoTick() {
+  if (!S.auto || T.tryTh || !T.autoId) return;
+  const th = effTh();
+  if (!th || th.id === T.autoId) return;
+  update();
+  toast((isDay() ? 'Le jour se lève' : 'La nuit tombe') + ' : thème ' + th.name);
+}
 
 /* --- Construction des scènes : positions tirées d'une suite fixe, pour que la scène soit la même à chaque affichage --- */
 const scF = (i, k) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
@@ -1057,6 +1123,8 @@ function load(hot) {
   bphoto = store.get(BKEY) || '';
   if (S.wall === 'photo' && !photo) S.wall = 'braise';
   if (!THEMES.some(t => t.id === S.theme && !t.pro)) S.theme = '';
+  for (const k of ['thDay', 'thNight']) if (!THEMES.some(t => t.id === S[k] && !t.pro)) S[k] = DEF[k];
+  S.auto = S.auto === true;
   const bm = (BIKES[S.bike.brand] || []).find(m => m[0] === S.bike.model);
   if (bm && S.dash) S.bike.kind = bm[1];
   /* CARTE-DEBUT */ mapLoad(); /* CARTE-FIN */
@@ -1182,10 +1250,11 @@ const MAP = `<div class="d-mapin"><svg role="img" aria-label="Zone de navigation
 
 const P = {
   route() {
-    const w = S.widgets, t = TRACKS[S.track];
+    const w = S.widgets, t = TRACKS[S.track], tw = thWid();
     let h = '';
     if (w.musique) h += `<div class="g dc d-music up"><div class="d-row">${art()}<div class="d-tt"><b>${esc(t.t)}</b><span>${esc(S.media)}</span></div></div><div class="d-prog"><i style="animation-name:${T.seq % 2 ? 'pgb' : 'pg'}"></i></div>${ctl()}</div>`;
-    if (w.meteo) h += `<div class="g dc d-band up d1"><i class="d-ico">${sun(36)}</i><div class="d-val"><b>12°</b><span>Dégagé</span></div></div>`;
+    if (tw) h += `<div class="g dc d-band d-thw up d1"><i class="d-ico">${ic(tw.ico, 32)}</i><div class="d-wv"><b>${tw.val}</b><span${tw.ex ? ' data-ex' : ''}>${tw.lab}</span></div></div>`;
+    else if (w.meteo) h += `<div class="g dc d-band up d1"><i class="d-ico">${sun(36)}</i><div class="d-val"><b>12°</b><span>Dégagé</span></div></div>`;
     if (w.parcouru) h += `<div class="g dc d-band up d2"><i class="d-ico">${ic(I.route, 32)}</i><div class="d-val"><b>${fmt(S.cur.km)}<small> km</small></b><span>Parcouru</span></div></div>`;
     return `<div class="d-col${w.musique ? '' : ' nomusic'}">${h}</div>`;
   },
@@ -1231,13 +1300,13 @@ function makeDash(host, interactive) {
   const d = { host, root, mode: null, sig: '', tm: 0, bg: { a: $('.d-wall', root), b: $('.d-wall2', root) }, veil: $('.d-veil', root), scn: $('.d-scn', root), mapin: $('.d-mapin', root), etat: $('.d-etat', root), toast: $('.d-toast', root), tt: 0, time: $('.d-time', root), ind: $('.d-ind', root), btns: $$('.d-btns button', root), map: $('.d-map', root), panel: $('.d-panel', root), nav: $('.d-nav', root) };
   d.fit = () => { root.style.transform = `scale(${host.clientWidth / 960})`; };
   d.say = msg => { d.toast.textContent = msg; d.toast.classList.add('on'); root.classList.add('says'); clearTimeout(d.tt); d.tt = setTimeout(() => { d.toast.classList.remove('on'); root.classList.remove('says'); }, 2600); };
-  d.calc = () => JSON.stringify([S.tank, S.iv, S.mode, S.track, S.media, S.widgets, S.cur, S.mode === 'applis' ? [T.ring, T.foc] : 0, S.mode === 'moto' ? [S.km, S.lastChain, S.lastOil, S.tyreDays, S.todos, S.sinceFuel, S.conso] : 0]);
+  d.calc = () => JSON.stringify([S.tank, S.iv, S.mode, S.track, S.media, S.widgets, S.mode === 'route' ? thWid() : 0, S.cur, S.mode === 'applis' ? [T.ring, T.foc] : 0, S.mode === 'moto' ? [S.km, S.lastChain, S.lastOil, S.tyreDays, S.todos, S.sinceFuel, S.conso] : 0]);
   d.update = () => {
     const m = S.mode, idx = MODES.findIndex(x => x.id === m);
-    const th = effTh(), trying = !!(th && T.tryTh);
+    const th = effTh(), trying = !!(th && (T.tryTh || S.auto));   /* à l'essai ou en automatique : couleur et assombrissement viennent du thème */
     fadeBg(d.bg, wallCss());
     setScene(d.scn, th);
-    root.style.setProperty('--card', th ? `rgba(${th.card},.72)` : '');   /* cartes plus opaques sur la moto : un astre du décor ne doit pas passer derrière un texte */
+    root.style.setProperty('--card', th ? `rgba(${th.card},.8)` : '');   /* cartes plus opaques sur la moto : un astre du décor ne doit pas passer derrière un texte */
     root.classList.toggle('photo', !th && S.wall === 'photo' && !!photo);
     d.veil.style.opacity = th ? (trying ? th.dim : S.dim) / 100 * .8 : S.wall === 'nuit' ? 0 : S.dim / 100;
     root.classList.toggle('off', S.conn !== 'on' && !T.preview);
@@ -1245,7 +1314,7 @@ function makeDash(host, interactive) {
     d.time.style.opacity = m === 'balade' ? 0 : 1;
     d.ind.style.transform = `translateY(${idx * 82}px)`;
     d.btns.forEach((b, i) => b.setAttribute('aria-pressed', i === idx));
-    const hasW = S.widgets.musique || S.widgets.meteo || S.widgets.parcouru;
+    const hasW = S.widgets.musique || S.widgets.meteo || S.widgets.parcouru || !!thWid();
     const mapW = m === 'route' ? (hasW ? 524 : 832) : m === 'stats' ? 316 : 0;
     const panW = m === 'route' ? (hasW ? 296 : 0) : m === 'stats' ? 504 : 832;
     d.map.style.width = mapW + 'px';
@@ -1299,13 +1368,20 @@ const R = {
   tot: () => `<div class="row"><span>Distance totale</span><b>${fmt(Math.round(S.total))} km</b></div><div class="row"><span>Trajets</span><b>${S.count}</b></div><div class="row"><span>Temps en selle</span><b>${Math.round(S.hours)} h</b></div>`,
   last: () => `<b>Dernier trajet, aujourd'hui</b><span>${fmt(S.cur.km)} km · ${S.cur.min} min · max ${S.cur.max} km/h</span>`,
   thSeg: () => THF.map(f => `<button data-act="thFilter" data-arg="${f[0]}" aria-pressed="${(T.thf || 'all') === f[0]}">${f[1]}</button>`).join(''),
-  thNow: () => { const th = effTh(); return `<span class="lbl">${th && T.tryTh ? 'En essai' : 'Thème actuel'}</span><b>${th ? th.name : S.wall === 'photo' ? 'Ta photo' : 'Personnalisé'}</b>`; },
-  thGrid: () => { const f = T.thf || 'all', cur = T.tryTh || S.theme; return THEMES.filter(t => f === 'all' || (f === 'pro') === !!t.pro).map((t, i) => { const on = cur === t.id, st = on ? (t.pro ? 'En essai' : 'Actif') : ''; return `<button class="tmc" style="--i:${i}" data-act="theme" data-arg="${t.id}" aria-pressed="${on}" aria-label="Thème ${t.name}, ${t.tag}${t.pro ? (on ? ', en essai' : ', premium, bientôt disponible') : on ? ', actif' : ', gratuit'}"><span class="tmp"><span class="scn sc-${t.id}">${SCN[t.id]()}</span><span class="tmm" style="--c:${t.accent};--k:rgba(${t.card},.62)"><i></i><i></i><i></i></span><span class="tma"${st ? '' : ' hidden'}>${st || '-'}</span>${t.pro ? `<em>${ic(I.lock, 13, 2.6)}Premium</em>` : ''}</span><b>${ic(t.ico, 17, 2.1)}${t.name}</b><small>${t.tag}</small></button>`; }).join(''); },
+  thNow: () => { const th = effTh(); return `<span class="lbl">${th && T.tryTh ? 'En essai' : S.auto ? 'Auto · ' + (isDay() ? 'jour' : 'nuit') : 'Thème actuel'}</span><b>${th ? th.name : S.wall === 'photo' ? 'Ta photo' : 'Personnalisé'}</b>`; },
+  thGrid: () => { const f = T.thf || 'all', cur = (effTh() || {}).id || '', slot = id => !S.auto || T.tryTh ? '' : id === S.thDay && id === S.thNight ? 'Jour et nuit' : id === S.thDay ? 'Jour' : id === S.thNight ? 'Nuit' : ''; return THEMES.filter(t => f === 'all' || (f === 'pro') === !!t.pro).map((t, i) => { const on = cur === t.id, sl = slot(t.id), st = on ? (t.pro ? 'En essai' : sl ? sl + ' · actif' : 'Actif') : sl; return `<button class="tmc" style="--i:${i}" data-act="theme" data-arg="${t.id}" aria-pressed="${on}" aria-label="Thème ${t.name}, ${t.tag}${t.pro ? (on ? ', en essai' : ', premium, bientôt disponible') : on ? ', actif' : ', gratuit'}"><span class="tmp"><span class="scn sc-${t.id}">${SCN[t.id]()}</span><span class="tmm" style="--c:${t.accent};--k:rgba(${t.card},.62)"><i></i><i></i><i></i></span><span class="tma"${st ? '' : ' hidden'}>${st || '-'}</span>${t.pro ? `<em>${ic(I.lock, 13, 2.6)}Premium</em>` : ''}</span><b>${ic(t.ico, 17, 2.1)}${t.name}</b><small>${t.tag}</small></button>`; }).join(''); },
+  thOpt: () => {
+    const th = effTh(), d = isDay(), su = sunTimes(nowD()), nm = id => (THEMES.find(t => t.id === id) || {}).name || '';
+    const wTxt = th && THW[th.id] ? (x => `${x.name} : ${x.val.replace(/<[^>]+>/g, '')}${x.lab !== x.name ? ' · ' + x.lab.toLowerCase() : ''}${x.ex ? ' (exemple)' : ''}. Sur la moto, à la place de la météo.`)(THW[th.id]()) : 'Chaque thème a le sien. Choisis un thème pour le voir.';
+    return `<button class="row" role="switch" aria-checked="${!!S.auto}" data-act="thAuto"><span class="mtl"><b>Jour / nuit automatique</b><small>${S.auto ? `Il fait ${d ? 'jour' : 'nuit'} : thème ${th ? th.name : ''} jusqu'à ${hm(d ? su.down : su.up)} environ.` : 'Un thème le jour, un autre la nuit.'}</small></span><span class="tg" aria-hidden="true"><i></i></span></button>`
+      + (S.auto ? `<button class="row" data-act="thSlot" data-arg="thDay"><b>Thème de jour</b><span class="rv"><b>${nm(S.thDay)}</b>${ic(I.chv, 18)}</span></button><button class="row" data-act="thSlot" data-arg="thNight"><b>Thème de nuit</b><span class="rv"><b>${nm(S.thNight)}</b>${ic(I.chv, 18)}</span></button>` : '')
+      + `<button class="row" role="switch" aria-checked="${S.widgets.theme !== false}" data-act="thWidT"><span class="mtl"><b>Widget du thème</b><small>${wTxt}</small></span><span class="tg" aria-hidden="true"><i></i></span></button>`;
+  },
   thCustom: () => `<span class="mico tmi" aria-hidden="true">${ic(I.palette, 22)}</span><span class="ntx"><b>Thème sur mesure</b><span>Tes couleurs, ton fond, le logo de ton club.</span></span><button class="chipb" data-act="thAsk">Bientôt</button>`,
   walls: () => WALLS.map(w => `<button data-act="wall" data-arg="${w.id}" aria-pressed="${S.wall === w.id}" aria-label="${w.id === 'photo' && photo && S.wall === 'photo' ? 'Changer de photo' : 'Fond ' + w.name}"><i style="background:${w.id === 'photo' ? (photo ? `url(${photo}) center/cover` : 'rgba(255,255,255,.10)') : w.css}">${w.id === 'photo' && !photo ? ic(I.photo, 24) : ''}</i><span>${w.id === 'photo' && photo && S.wall === 'photo' ? 'Changer' : w.name}</span></button>`).join(''),
   look: () => `<div class="row"><b>Assombrir le fond</b><input type="range" id="dim" min="15" max="75" step="5" value="${S.dim}" aria-label="Assombrir le fond"></div><div class="row stk"><b>Couleur</b><span class="sw" role="group" aria-label="Couleur d'accent">${accList().map(a => `<button data-act="accent" data-arg="${a[0]}" aria-label="${a[1]}" aria-pressed="${S.accent === a[0]}"><i style="background:${a[0]}"></i></button>`).join('')}</span></div>`,
   prefs: () => `<div class="row"><b>Navigation</b>${seg('nav', [['Waze'], ['Google Maps']], 'Appli de navigation')}</div><div class="row"><b>Musique</b>${seg('media', [['Spotify'], ['YouTube Music']], 'Appli de musique')}</div><div class="row"><b>Démarrage</b>${seg('home', [['route', 'Route'], ['applis', 'Applis'], ['balade', 'Horloge']], 'Écran au démarrage')}</div>`,
-  wid: () => [['musique', 'Musique'], ['meteo', 'Météo'], ['parcouru', 'Distance parcourue']].map(w => `<button class="row" role="switch" aria-checked="${!!S.widgets[w[0]]}" data-act="wid" data-arg="${w[0]}"><b>${w[1]}</b><span class="tg" aria-hidden="true"><i></i></span></button>`).join(''),
+  wid: () => [['musique', 'Musique'], ['meteo', 'Météo'], ['parcouru', 'Distance parcourue']].map(w => `<button class="row" role="switch" aria-checked="${!!S.widgets[w[0]]}" data-act="wid" data-arg="${w[0]}"><b>${w[1]}</b><span class="tg" aria-hidden="true"><i></i></span></button>`).join('') + (thWid() ? `<p class="fine" style="margin:10px 0 2px">Le widget du thème ${effTh().name} remplace la météo. Pour le couper : onglet Thèmes, Options.</p>` : ''),
   prof: () => `<label class="row" for="pseudo2"><b>Pseudo</b><input id="pseudo2" class="inp sm" maxlength="20" value="${esc(S.pseudo)}" placeholder="Ton pseudo" autocomplete="off"></label><button class="row" data-act="tab" data-arg="bike"><b>Ma moto</b><span class="rv"><span>${esc(bikeFull())}</span>${ic(I.chev, 18, 2.6)}</span></button><button class="row" data-act="quick"><b>Compte</b><span class="rv"><span>Connexion rapide</span>${ic(I.chev, 18, 2.6)}</span></button>`,
   bikeArt: () => S.dash ? `<span class="lbl">${esc(S.bike.brand)}</span><b>${esc(S.bike.model)}</b>` : `<span class="lbl">Autre moto</span><b>${esc(ownName() || 'À toi de la nommer')}</b>`,
   brands: () => Object.keys(BIKES).map(b => `<button data-act="brand" data-arg="${b}" aria-pressed="${S.dash && S.bike.brand === b}">${b}</button>`).join('') + `<button data-act="brand" data-arg="__autre" aria-pressed="${!S.dash}">Autre</button>`,
@@ -1336,7 +1412,7 @@ const SC = {
   moto: () => `<div class="col"><div class="hd fd" style="align-items:center"><h1 class="h1">Ma moto</h1><button class="rb" data-act="tab" data-arg="prefs" aria-label="Réglages">${ic(I.gear, 22, 1.8)}</button></div><div class="card alertc fd" data-r="alert"></div>${S.dash ? '' : `<button class="btn pri fd" data-act="recGo">${ic(I.play, 20, 0, 'currentColor')}<span>Démarrer un trajet</span></button>`}<div class="card bikec fd"><div data-r="hero"></div><div class="binfo" data-r="bike"></div></div><div class="card ent fd" data-r="ent"></div><div class="card fuel fd" data-r="fuel"></div><div class="card todo fd" data-r="todo"></div><div class="lbl fd">Carnet d'entretien</div><div class="card pad fd" data-r="log"></div><div class="lbl fd">Échéances</div><div class="card pad fd" data-r="due"></div></div>`,
   trips: () => `<div class="col"><div class="fd"><h1 class="h1">Trajets</h1><p class="sub">Mesurés par le GPS du téléphone dans la vraie appli.</p></div><div class="fd" data-r="tripBot"></div><div class="card wk fd" data-r="week"></div><div class="card pad fd" data-r="tot"></div><div class="lbl fd">Derniers trajets</div><div class="card pad fd" data-r="rides"></div></div>`,
   prefs: () => `<div class="col"><div class="hd fd" style="align-items:center"><h1 class="h1">Réglages</h1><button class="chipb pri" data-act="tab" data-arg="moto">Terminé</button></div><div class="lbl fd">Profil</div><div class="card pad fd" data-r="prof"></div><div class="lbl fd">Carburant et entretien</div><div class="card pad fd" data-r="setFuel"></div><div class="lbl fd">Rappels</div><div class="card pad fd" data-r="notif"></div>${NATIVE ? '<div class="lbl fd">Connexion</div><div class="card pad fd" data-r="natRows"></div>' : ''}<div class="grp fd"><button class="btn" data-act="notifDemo">${ic(I.bell, 22)}<span>Voir un exemple de rappel</span></button><button class="btn${NATIVE ? ' danger' : ' ghost'}" data-act="reset">${NATIVE ? 'Tout réinitialiser' : 'Réinitialiser le prototype'}</button></div></div>`,
-  themes: () => `<div class="col"><div class="hd fd" style="align-items:flex-end"><div><h1 class="h1">Thèmes</h1><p class="sub">Un décor animé, une couleur, une ambiance.</p></div><div class="tmn" data-r="thNow"></div></div><div class="seg full fd" role="group" aria-label="Filtrer les thèmes" data-r="thSeg"></div><div class="tmg fd" data-r="thGrid"></div><div class="card tmx fd" data-r="thCustom"></div><p class="fine fd">Sur l'écran de la moto, le décor reste fixe pour ne pas distraire. Pour régler le fond et la couleur à la main : icône en haut à droite de Projection.</p></div>`,
+  themes: () => `<div class="col"><div class="hd fd" style="align-items:flex-end"><div><h1 class="h1">Thèmes</h1><p class="sub">Un décor animé, une couleur, une ambiance.</p></div><div class="tmn" data-r="thNow"></div></div><div class="seg full fd" role="group" aria-label="Filtrer les thèmes" data-r="thSeg"></div><div class="tmg fd" data-r="thGrid"></div><div class="lbl fd">Options</div><div class="card pad tmo fd" data-r="thOpt"></div><div class="card tmx fd" data-r="thCustom"></div><p class="fine fd">Sur l'écran de la moto, le décor reste fixe pour ne pas distraire. Pour régler le fond et la couleur à la main : icône en haut à droite de Projection.</p></div>`,
   settings: () => `<div class="col"><div class="hd fd" style="align-items:center"><h1 class="h1">Écran de la moto</h1><button class="chipb pri" data-act="tab" data-arg="home">Terminé</button></div><div class="stick fd">${pv()}</div><div class="lbl fd">Fond d'écran</div><div class="walls fd" data-r="walls"></div><div class="card pad fd" data-r="look"></div><div class="lbl fd">Applis et démarrage</div><div class="card pad fd" data-r="prefs"></div><div class="lbl fd">Widgets du mode Route</div><div class="card pad fd" data-r="wid"></div><div class="grp fd"><div class="cl"><claude-comment></claude-comment><claude-share></claude-share></div>${NATIVE ? '<button class="btn danger" data-act="reset">Tout réinitialiser</button>' : ''}</div></div>`
 };
 
@@ -1356,7 +1432,7 @@ function renderTabs() {
 }
 function applyGlobals() {
   const r = document.documentElement;
-  const th = effTh(), trying = !!(th && T.tryTh);
+  const th = effTh(), trying = !!(th && (T.tryTh || S.auto));   /* à l'essai ou en automatique : couleur et assombrissement viennent du thème */
   r.style.setProperty('--a', trying ? th.accent : S.accent);
   r.style.setProperty('--card', th ? `rgba(${th.card},.56)` : '');   /* les cartes prennent une légère teinte du thème */
   r.classList.toggle('paused', !S.playing);
@@ -1373,6 +1449,7 @@ function applyGlobals() {
     setScene(ps, th, T.thFrom);
   }
   T.thFrom = null;
+  T.autoId = S.auto && th ? th.id : '';
 }
 /* Compare l'ancien et le nouveau contenu : mêmes balises => on ne change que les textes et attributs (les transitions jouent, le focus reste) */
 function morph(a, b) {
@@ -1542,13 +1619,20 @@ const A = {
   app(i) { T.ring = false; openApp(+i); update(); },
   say(msg) { toast(msg); },
   set(arg) { const p = arg.split('|'); S[p[0]] = p[1]; update(); },
-  accent(c) { S.accent = c; update(); },
+  accent(c) { const fz = autoFreeze(); S.accent = c; update(); if (fz) toast('Jour / nuit automatique arrêté'); },
   thFilter(f) { T.thf = f; refresh(); },
   theme(id, el) {
     const t = THEMES.find(x => x.id === id);
     if (!t) return;
     if (t.pro) {
       sheet(`<span class="lbl">Premium · bientôt</span><h2>Thème ${t.name}</h2><div class="tmb"><span class="scn sc-${t.id}">${SCN[t.id]()}</span><span class="tmm" style="--c:${t.accent};--k:rgba(${t.card},.62)"><i></i><i></i><i></i></span></div><p class="sub" style="margin:0">${t.tag}. Les thèmes premium arriveront avec les comptes : rien ne s'achète pour l'instant.</p><div class="grp">${T.tryTh === id ? `<button class="btn pri" data-act="thStop">Arrêter l'essai</button>` : `<button class="btn pri" data-act="thTry" data-arg="${id}">Essayer 1 minute</button>`}<button class="btn ghost" data-act="sheetx">Fermer</button></div>`);
+      return;
+    }
+    if (S.auto) {   /* en automatique, un appui choisit le thème du créneau en cours */
+      const k = isDay() ? 'thDay' : 'thNight', was = S[k], per = isDay() ? 'le jour' : 'la nuit';
+      if (was === id && !T.tryTh) { toast('Thème ' + t.name + ' déjà choisi pour ' + per); return; }
+      thEnd(); S[k] = id; T.thFrom = thPoint(el); update();
+      toast('Thème ' + t.name + ' choisi pour ' + per, () => { S[k] = was; update(); });
       return;
     }
     if (S.theme === id && !T.tryTh) { toast('Thème ' + t.name + ' déjà actif'); return; }
@@ -1569,10 +1653,29 @@ const A = {
     update();
     toast('Essai du thème ' + t.name + ' · 1 minute');
   },
+  thAuto() {
+    if (S.auto) { autoFreeze(); update(); toast('Jour / nuit automatique arrêté'); return; }
+    const cur = THEMES.find(t => t.id === S.theme && !t.pro), nm = id => (THEMES.find(t => t.id === id) || {}).name || '';
+    thEnd(); S.auto = true;
+    if (cur) S[isDay() ? 'thDay' : 'thNight'] = cur.id;   /* le thème en place devient celui du moment */
+    update();
+    toast('Automatique : ' + nm(S.thDay) + ' le jour, ' + nm(S.thNight) + ' la nuit');
+  },
+  thSlot(k) {
+    if (k !== 'thDay' && k !== 'thNight') return;
+    sheet(`<h2>${k === 'thDay' ? 'Thème de jour' : 'Thème de nuit'}</h2><div class="tml">${THEMES.filter(t => !t.pro).map(t => `<button data-act="thSlotSet" data-arg="${k}:${t.id}" aria-pressed="${S[k] === t.id}"><span class="tmq"><span class="scn sc-${t.id}">${SCN[t.id]()}</span></span><span class="mtl"><b>${t.name}</b><small>${t.tag}</small></span><span class="tmk">${ic(I.ok, 22, 2.4)}</span></button>`).join('')}</div><div class="grp"><button class="btn ghost" data-act="sheetx">Fermer</button></div>`);
+  },
+  thSlotSet(arg) {
+    const q = String(arg).split(':'), k = q[0], t = THEMES.find(x => x.id === q[1] && !x.pro);
+    if ((k !== 'thDay' && k !== 'thNight') || !t) return;
+    S[k] = t.id; A.sheetx(); update();
+    toast('Thème ' + t.name + ' choisi pour ' + (k === 'thDay' ? 'le jour' : 'la nuit'));
+  },
+  thWidT() { S.widgets.theme = S.widgets.theme === false; update(); },
   thStop() { A.sheetx(); thEnd(); update(); toast('Essai arrêté'); },
   thAsk() { toast('Bientôt : tu pourras demander ton thème sur mesure ici.'); },
   wid(k, el) { S.widgets[k] = !S.widgets[k]; el.setAttribute('aria-checked', S.widgets[k]); if (S.mode !== 'route' && S.conn === 'on') S.mode = 'route'; update(['wid']); },
-  wall(id) { if (id === 'photo' && (!photo || S.wall === 'photo')) { $('#photoIn').click(); return; } const was = THEMES.find(t => t.id === S.theme); S.wall = id; S.theme = ''; thEnd(); update(); if (was) toast('Fond personnalisé : thème ' + was.name + ' retiré'); },
+  wall(id) { if (id === 'photo' && (!photo || S.wall === 'photo')) { $('#photoIn').click(); return; } const was = S.auto ? effTh() : THEMES.find(t => t.id === S.theme); S.wall = id; S.theme = ''; S.auto = false; thEnd(); update(); if (was) toast('Fond personnalisé : thème ' + was.name + ' retiré'); },
   bphoto() { if (!bphoto) { $('#bikeIn').click(); return; } sheet(`<h2>Photo de ma moto</h2><p class="sub" style="margin:0">Une photo prise de côté, en paysage, rend le mieux.</p><div class="grp"><button class="btn pri" data-act="bphotoPick">Choisir une autre photo</button><button class="btn ghost" data-act="bphotoDel">Revenir à la photo du modèle</button></div>`); },
   bphotoPick() { A.sheetx(); $('#bikeIn').click(); },
   bphotoDel() { A.sheetx(); bphoto = ''; store.del(BKEY); setOwn(); update(); toast('Photo du modèle remise'); },
@@ -1703,9 +1806,10 @@ document.addEventListener('click', e => {
   if (f) f(el.dataset.arg, el);
 });
 document.addEventListener('submit', e => { e.preventDefault(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) autoTick(); });
 document.addEventListener('input', e => {
   const t = e.target;
-  if (t.id === 'dim') { S.dim = +t.value; applyGlobals(); dashes.forEach(d => d.update()); save(); }
+  if (t.id === 'dim') { if (autoFreeze()) toast('Jour / nuit automatique arrêté'); S.dim = +t.value; applyGlobals(); dashes.forEach(d => d.update()); save(); }
   else if (t.id === 'vol') { S.vol = +t.value; save(); }
   else if (t.id === 'pseudo' || t.id === 'pseudo2') { S.pseudo = t.value.trim().slice(0, 20); save(); }
   else if (t.id === 'obrand' || t.id === 'omodel') { S.bike[t.id === 'obrand' ? 'brand' : 'model'] = t.value.trim().slice(0, 24); save(); refresh(); }
@@ -1734,7 +1838,7 @@ $('#photoIn').addEventListener('change', e => {
     URL.revokeObjectURL(url);
     try { photo = c.toDataURL('image/jpeg', 0.8); } catch (err) { toast("Cette image n'a pas pu être lue"); return; }
     photoS = thumb(c);
-    S.wall = 'photo'; S.theme = ''; thEnd();
+    S.wall = 'photo'; S.theme = ''; S.auto = false; thEnd();
     const kept = store.set(PKEY, photo);
     store.set(PSKEY, photoS);
     update();
@@ -1767,6 +1871,7 @@ $('#bikeIn').addEventListener('change', e => {
 
 /* ---------- Démarrage ---------- */
 function tick() {
+  autoTick();
   const c = clock(), d = dateFr();
   $$('.d-time,[data-clock]').forEach(e => { e.textContent = c; });
   $$('[data-date]').forEach(e => { e.textContent = d; });
