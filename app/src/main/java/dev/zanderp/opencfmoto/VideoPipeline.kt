@@ -105,6 +105,11 @@ class VideoPipeline(
     // When set, the drain loop discards encoder output until the next keyframe, so the first frame a
     // freshly-attached bike client receives is a full SPS+PPS+IDR. See onBikeDataStart().
     @Volatile private var awaitKeyframe = false
+    // True while the encoder feeds our own web dashboard ([TdbDashWeb]). That source repaints at the
+    // display rate during its animations, so it gets an input frame cap and a stricter overflow
+    // policy (never serve a P-frame whose reference was dropped: the dash turned solid green).
+    @Volatile private var ownDashboard = false
+    @Volatile private var lastOverflowIdrMs = 0L
 
     /** Latest Annex-B SPS/PPS from the encoder (null until [BUFFER_FLAG_CODEC_CONFIG]). */
     fun codecConfigBytes(): ByteArray? = codecConfig
@@ -180,6 +185,9 @@ class VideoPipeline(
             // so motion doesn't smear into block artifacts on the bike (phone preview skips encode).
             // Skip FREE_RIDE 1.35× boost when the profile already targets a low OEM rate (e.g. Morini 10 fps / 2 Mbit).
             val mapBoost = GpxSession.active && profile.videoFrameRate >= 30
+            val dashMode = DashboardSession.active && !GpxSession.active && ProjectionHolder.projection == null
+            ownDashboard = dashMode
+            if (dashMode) log("[VIDEO] dashboard source: encoder input capped at ${DASHBOARD_MAX_FPS.toInt()} fps")
             val bitrate = (VideoPrefs.bitrateFor(context, profile) * if (mapBoost) 1.35f else 1f).toInt()
             val iframeSec = if (mapBoost) {
                 maxOf(1, profile.videoIFrameIntervalSec / 2)
@@ -210,6 +218,10 @@ class VideoPipeline(
                 // idea 5). At real frame rates the compositor delivers new buffers well before this
                 // fires, so it never caps motion.
                 setLong(MediaFormat.KEY_REPEAT_PREVIOUS_FRAME_AFTER, IDLE_ENCODER_REPEAT_US)
+                // Our web dashboard draws up to 60 fps while something animates — more than the bike
+                // pulls. Let the encoder's input stage drop the excess BEFORE encoding, so no encoded
+                // frame (and no reference) is ever lost downstream.
+                if (dashMode) setFloat(MediaFormat.KEY_MAX_FPS_TO_ENCODER, DASHBOARD_MAX_FPS)
                 // Force strictly-ascending output with no B-frame reordering: the bike wire format
                 // sends raw access units with NO timestamps, so a decoder that received reordered
                 // (B-)frames could never reassemble display order → black/garbage. Baseline already
@@ -648,9 +660,26 @@ class VideoPipeline(
                         // sustained drop rate means the bike can't pull as fast as we encode
                         // (downstream/Wi-Fi congestion) — counted for the adaptive controller.
                         if (!frameQueue.offerLast(out)) {
-                            frameQueue.pollFirst()
-                            frameQueue.offerLast(out)
                             droppedFrames++
+                            if (ownDashboard) {
+                                // Dropping the oldest frame breaks the reference chain (and may drop
+                                // the IDR itself): the 800NK dash then shows solid green with ghost
+                                // edges. Start over from a clean keyframe instead.
+                                frameQueue.clear()
+                                if (isKey) {
+                                    frameQueue.offerLast(out)
+                                } else {
+                                    awaitKeyframe = true
+                                    val now = android.os.SystemClock.elapsedRealtime()
+                                    if (now - lastOverflowIdrMs > 500) {
+                                        lastOverflowIdrMs = now
+                                        requestKeyframe("dashboard queue overflow")
+                                    }
+                                }
+                            } else {
+                                frameQueue.pollFirst()
+                                frameQueue.offerLast(out)
+                            }
                         }
                     }
                 }
@@ -798,6 +827,7 @@ class VideoPipeline(
      */
     fun stop(abandonNavigation: Boolean = true) {
         running = false
+        ownDashboard = false
         TdbState.setDashLive(false)
         try { dumpOut?.flush(); dumpOut?.close() } catch (_: Exception) {}
         if (dumpOut != null) log("[DUMP] stopped: $dumpPath ($dumpFrames frames) — Share Log to send it")
@@ -869,6 +899,8 @@ class VideoPipeline(
          * idle redraw is the primary keep-alive; this is the encoder-side backstop. See idea 5 in
          * docs/06-OPTIMIZATION-IDEAS.md.
          */
+        /** Input frame cap for the web dashboard source (see [ownDashboard]). */
+        const val DASHBOARD_MAX_FPS = 20f
         const val IDLE_ENCODER_REPEAT_US = 900_000L   // 0.9s → ≈1fps floor on a static screen
 
         /** Diagnostic build flag: dump the H.264 we send to the bike (bounded). Turn on to capture a
