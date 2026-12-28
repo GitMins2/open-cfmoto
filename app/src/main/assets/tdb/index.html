@@ -34,7 +34,12 @@ h1,h2,h3,p{margin:0}
 #tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:52px;color:#8E8E93;font-size:12px;font-weight:600;border-radius:16px}
 #tabs button[aria-pressed="true"]{color:var(--a)}
 #side{display:none}
-.splash{height:100%;display:flex;align-items:center;justify-content:center;font-size:17px;color:var(--tx3)}
+.splash{height:100%;display:flex;align-items:center;justify-content:center;color:#FFFFFF}
+/* Le nom et son signe, « Virage » : la route devant et le point où l'on est. Même dessin que l'icône de l'appli. */
+.mq{display:inline-flex;align-items:center;gap:.34em;font-size:20px;font-weight:700;letter-spacing:-.045em;line-height:1;color:#FFFFFF;white-space:nowrap}
+.mq svg{height:1.72em;width:auto;margin:-.3em 0;color:var(--a);overflow:visible}
+.splash .mq{font-size:38px}
+.splash .mq path:nth-of-type(2){stroke-dasharray:1;animation:draw .9s cubic-bezier(.4,0,.2,1) both}
 @media (min-width:1080px){
 body{background:#0B0B0D}
 #phone{height:min(calc(100% - 48px),860px);border-radius:46px;box-shadow:0 0 0 1px rgba(255,255,255,.16),0 40px 90px rgba(0,0,0,.6)}
@@ -46,7 +51,7 @@ body{background:#0B0B0D}
 <div id="pwall" aria-hidden="true"></div>
 <div id="pwall2" aria-hidden="true"></div>
 <div id="pscn" aria-hidden="true"></div>
-<main id="screen"><div class="splash">Motiq</div></main>
+<main id="screen"><div class="splash"><span class="mq"><svg viewBox="25 12 52 76" fill="none" stroke-linecap="round" aria-hidden="true"><path d="M33.8 77.7C33.8 68.8 41.8 63.5 50 59.8C59.8 55.3 66.8 51.2 66.8 41.8C66.8 33.6 59.8 29.7 54.3 26.6C50.8 24.6 48.4 23 47.1 21.1" stroke="currentColor" stroke-opacity=".26" stroke-width="15"/><path d="M33.8 77.7C33.8 68.8 41.8 63.5 50 59.8C59.8 55.3 66.8 51.2 66.8 41.8C66.8 33.6 59.8 29.7 54.3 26.6C50.8 24.6 48.4 23 47.1 21.1" pathLength="1" stroke="currentColor" stroke-width="8.500"/><circle cx="33.800" cy="77.700" r="7.200" fill="#FFFFFF"/><circle cx="33.800" cy="77.700" r="2.900" fill="currentColor"/></svg><b>Motiq</b></span></div></main>
 <nav id="tabs" aria-label="Onglets" hidden></nav>
 <div id="sheet" hidden></div>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -85,7 +90,6 @@ body{background:#0B0B0D}
 @keyframes draw{from{stroke-dashoffset:1}}
 @keyframes grow{from{transform:scaleY(0)}}
 @keyframes growx{from{transform:scaleX(0)}}
-@keyframes ringin{from{stroke-dashoffset:var(--L)}}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes halo{from{transform:scale(1);opacity:.6}to{transform:scale(3.2);opacity:0}}
 @keyframes shin{from{opacity:0;transform:translateY(-18px) scale(.96)}}
@@ -212,16 +216,18 @@ html.paused .d-art i,html.paused .d-prog i{animation-play-state:paused}
 .d-fuel p,.d-ent p{margin:0;font-size:24px;font-weight:600;color:#E4E4EA;line-height:1.25}
 .d-gauge{height:26px;border-radius:13px;background:rgba(255,255,255,.18);overflow:hidden}
 .d-gauge i{display:block;height:100%;border-radius:13px;background:linear-gradient(90deg,#30D158,#63E6B2);transition:width .5s cubic-bezier(.2,.8,.2,1)}
-.d-ent{width:404px;flex:none;padding:24px 26px 24px;display:flex;flex-direction:column;justify-content:space-between}
+.d-ent{width:404px;flex:none;padding:22px 26px 20px;display:flex;flex-direction:column;justify-content:space-between}
 .d-ent h3{font-size:34px;font-weight:700;letter-spacing:-.035em;line-height:1.1;text-wrap:balance;margin:0 0 4px}
-.d-entb{display:flex;align-items:center;gap:20px}
-.d-rw{position:relative;width:176px;height:176px;flex:none}
-.d-rw>i,.rw>i{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:var(--tx2);display:flex}
-.d-lg{flex:1;min-width:0;display:flex;flex-direction:column;gap:11px}
-.d-lg>div{display:grid;grid-template-columns:14px 1fr;column-gap:9px;align-items:center}
-.d-lg i{width:14px;height:14px;border-radius:50%}
-.d-lg span{font-size:20px;font-weight:600;color:var(--tx3);line-height:1.15}
-.d-lg b{grid-column:2;font-size:27px;font-weight:700;letter-spacing:-.03em;line-height:1.1;white-space:nowrap}
+.d-ent .d-head b{font-size:29px;letter-spacing:-.03em;white-space:nowrap}
+.d-ent .cad{width:296px;align-self:center;margin:2px 0 -4px}
+.d-ent .cad>small{font-size:25px;top:30.500%;color:#E4E4EA}
+.d-ent .cad>b{font-size:80px;top:42.500%}
+.d-ent .cad.lg>b{font-size:62px;top:46%}
+.d-ent .cad>span{font-size:27px;top:79.500%;color:#E4E4EA}
+.d-aut{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:2px solid rgba(255,255,255,.14);padding-top:13px}
+.d-aut>div+div{border-left:2px solid rgba(255,255,255,.14);padding-left:20px}
+.d-aut span{display:block;font-size:21px;font-weight:600;color:var(--tx3);line-height:1.1}
+.d-aut b{display:block;font-size:31px;font-weight:700;letter-spacing:-.035em;line-height:1.15;white-space:nowrap}
 /* Rien à montrer : une phrase, pas des zéros */
 .d-msg{height:456px;padding:0 44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center}
 .d-msg>i{width:92px;height:92px;border-radius:30px;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;margin-bottom:8px;font-style:normal;color:var(--a)}
@@ -230,8 +236,7 @@ html.paused .d-art i,html.paused .d-prog i{animation-play-state:paused}
 .d-moto .d-msg{padding:0 30px}
 .d-moto .d-msg b{font-size:30px}
 .cut{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ring{transition:stroke-dashoffset .6s cubic-bezier(.2,.8,.2,1)}
-.d-panel.enter .ring,.ent .ring{animation:ringin 1.1s cubic-bezier(.2,.8,.2,1) backwards}
+.d-panel.enter .cad .aig{animation:aig .9s cubic-bezier(.25,1.2,.45,1) backwards}
 .ck{width:32px;height:32px;flex:none;border-radius:50%;box-sizing:border-box;border:2px solid #8E8E93;display:flex;align-items:center;justify-content:center;color:#000000;transition:background .25s,border-color .25s}
 .ck svg{opacity:0;transition:opacity .2s}
 [aria-pressed="true"]>.ck{background:var(--ok);border-color:var(--ok)}
@@ -263,7 +268,7 @@ html.paused .d-art i,html.paused .d-prog i{animation-play-state:paused}
 .card{background:var(--card);border-radius:26px;box-shadow:inset 0 0 0 1px var(--line);box-sizing:border-box}
 .card.pad{padding:2px 12px 2px 18px}
 .h1{font-size:32px;font-weight:700;letter-spacing:-.03em;line-height:1.12;text-wrap:balance}
-.h1.xl{font-size:38px}
+.h1.xl{font-size:35px;letter-spacing:-.04em;text-wrap:initial}
 .sub{font-size:16px;line-height:1.4;color:var(--tx2);margin-top:6px}
 .lbl{font-size:15px;font-weight:600;color:var(--tx3)}
 .lbl.warn{color:var(--warn)}
@@ -282,12 +287,27 @@ html.paused .d-art i,html.paused .d-prog i{animation-play-state:paused}
 .inp{height:54px;border-radius:18px;border:0;background:rgba(255,255,255,.10);box-shadow:inset 0 0 0 1px var(--line);color:#FFFFFF;font:inherit;font-size:17px;font-weight:500;padding:0 16px;box-sizing:border-box;width:100%;min-width:0}
 .inp::placeholder{color:#8E8E93}
 .inp.sm{height:44px;max-width:170px;text-align:right}
+.mqr{display:flex;align-items:center;gap:11px;margin:1px 0 9px;font-size:15px;font-weight:600;color:var(--tx3);line-height:1}
+.mqr>span:last-child{padding-left:11px;border-left:1.5px solid rgba(255,255,255,.22);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .st{display:flex;align-items:center;gap:9px;margin-top:6px;font-size:16px;color:var(--tx2)}
 .dot{width:10px;height:10px;border-radius:50%;background:#8E8E93;position:relative;flex:none}
 .dot.on{background:var(--ok)}
 .dot.busy{background:var(--warn)}
 .dot.on::after,.dot.busy::after{content:'';position:absolute;inset:0;border-radius:50%;background:inherit;animation:halo 1.8s ease-out infinite}
 .pv{padding:8px}
+.chx{display:flex;align-items:center;gap:13px;width:100%;min-height:58px;padding:0 10px 8px 6px;box-sizing:border-box;text-align:left}
+.chx>i{width:44px;height:44px;flex:none;border-radius:14px;background:#FFFFFF;color:#000000;display:flex;align-items:center;justify-content:center;font-style:normal}
+.chx .ntx b{font-size:17px}
+.chx>svg{flex:none;color:var(--tx3)}
+/* Un choix d'affichage : ce que c'est, puis à quoi ça sert */
+.chl{padding:2px 10px 2px 12px;box-shadow:none;background:rgba(255,255,255,.07)}
+.chc{display:flex;align-items:center;gap:14px;width:100%;min-height:74px;text-align:left;border-bottom:1px solid rgba(255,255,255,.09)}
+.chc:last-child{border-bottom:0}
+.chc .ict{width:46px;height:46px;border-radius:15px}
+.chc .ntx b{font-size:17px}
+.chc .ntx span{white-space:normal;font-size:14.500px;line-height:1.3;color:var(--tx2)}
+.chc>svg{flex:none;color:var(--tx3)}
+.chc .ict .mqs{height:34px;width:auto;color:#FFFFFF}
 .pv.small{width:60%;align-self:center;padding:6px;border-radius:20px}
 .pv.small .dhost{--r:15px}
 .pvw{position:relative}
@@ -358,22 +378,32 @@ html.paused .d-art i,html.paused .d-prog i{animation-play-state:paused}
 .bname{display:flex;align-items:baseline;gap:8px;padding:0 18px 16px}
 .bname b{font-size:20px;font-weight:600}
 .ent{padding:18px}
-.enth{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
-.enth h3{font-size:24px;font-weight:600;letter-spacing:-.02em;line-height:1.15;margin-top:3px}
+.enth{display:flex;align-items:center;gap:14px}
+.enth h3{font-size:23px;font-weight:700;letter-spacing:-.03em;line-height:1.12;margin:3px 0 11px;text-wrap:balance}
+.ento{flex:1;min-width:0;padding-top:4px}
+.ento .sub2{font-size:14px;margin:-6px 0 10px;line-height:1.3}
+.cad{position:relative;width:158px;flex:none;color:#FFFFFF}
+.cad svg{display:block;width:100%;height:auto}
+.cad .aig{transform-origin:120px 120px;transition:transform .9s cubic-bezier(.3,1.3,.5,1)}
+.ent .cad .aig{animation:aig 1.1s .1s cubic-bezier(.25,1.2,.45,1) backwards}
+@keyframes aig{from{transform:rotate(-120deg)}}
+.cad>small{position:absolute;left:0;right:0;top:31%;text-align:center;font-size:14px;font-weight:600;color:var(--tx3);line-height:1}
+.cad>b{position:absolute;left:0;right:0;top:43.500%;text-align:center;font-size:41px;font-weight:700;letter-spacing:-.055em;line-height:1}
+.cad.lg>b{font-size:34px;top:46%}
+.cad>span{position:absolute;left:0;right:0;top:79%;text-align:center;font-size:15px;font-weight:600;color:var(--tx2);line-height:1}
+.rgl{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.14);overflow:hidden}
+.rgl i{display:block;width:auto;height:100%;border-radius:3px;background:var(--a);transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.rgl i.warn{background:var(--warn)}.rgl i.bad{background:#FF453A}
 .sub2{font-size:16px;color:var(--tx2);margin-top:2px}
-.entb{display:flex;align-items:center;gap:18px;margin:16px 0 12px}
-.rw{position:relative;width:124px;height:124px;flex:none}
-.rw svg{width:100%;height:100%;display:block}
-.lg2{flex:1;min-width:0;display:flex;flex-direction:column}
+.lg2{display:flex;flex-direction:column;margin:12px 0 8px}
 .lg2>div{display:flex;align-items:center;gap:9px;min-height:38px;font-size:15px;font-weight:600;border-bottom:1px solid rgba(255,255,255,.08)}
 .lg2>button{display:flex;align-items:center;gap:9px;width:100%;min-height:44px;font-size:15px;font-weight:600;text-align:left;border-bottom:1px solid rgba(255,255,255,.08)}
 .lg2>div:last-child,.lg2>button:last-child{border-bottom:0}
 .lg2 b.ask{color:var(--a)}
 .empty{padding:14px 0 4px;font-size:15px;line-height:1.45;color:var(--tx2)}
 .sherr{min-height:20px;margin:0;font-size:14px;line-height:1.4;color:var(--warn)}
-.lg2 i{width:10px;height:10px;border-radius:50%;flex:none}
-.lg2 span{flex:1;min-width:0}
-.lg2 b{font-size:14px;font-weight:600;white-space:nowrap;color:var(--tx2)}
+.lg2 span{width:72px;flex:none}
+.lg2 b{min-width:76px;text-align:right;font-size:15px;font-weight:600;white-space:nowrap;color:var(--tx2)}
 .lg2 b.warn{color:var(--warn)}
 .todo{padding:10px 12px 12px;display:flex;flex-direction:column;gap:8px}
 .th{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px}
@@ -454,11 +484,13 @@ input[type=range].vol{max-width:none}
 @media (min-height:830px){.feat{display:flex}}
 .cl{display:flex;justify-content:center;gap:12px;--claude-color:#FFFFFF;--claude-font-family:var(--f)}
 .obt{display:flex;align-items:center;gap:14px}
+.obm{display:flex;align-items:center;justify-content:space-between;min-height:34px;margin-bottom:6px}
+.obm .mq{font-size:29px}
 .foot{position:sticky;bottom:-16px;z-index:2;margin:0 -20px -16px;padding:26px 20px 16px;background:linear-gradient(to bottom,rgba(0,0,0,0),#000000 34px)}
 .dots{display:flex;gap:6px}
 .dots i{width:22px;height:4px;border-radius:2px;background:rgba(255,255,255,.22)}
 .dots i.on{background:#FFFFFF}
-@media (max-width:389px){.rw{width:104px;height:104px}.entb{gap:14px}.fuel{padding:16px 12px 16px 16px}.modes button{font-size:11px}.seg button{padding:0 8px;font-size:14px}.card.pad{padding:2px 10px 2px 16px}.row>b{font-size:16px}}
+@media (max-width:389px){.cad{width:138px}.cad>b{font-size:38px}.cad>small{font-size:12.500px}.ento .lbl{font-size:13.500px}.cad.lg>b{font-size:30px}.enth{gap:12px}.enth h3{font-size:21px}.fuel{padding:16px 12px 16px 16px}.modes button{font-size:11px}.seg button{padding:0 8px;font-size:14px}.card.pad{padding:2px 10px 2px 16px}.row>b{font-size:16px}}
 #toast{position:absolute;left:50%;bottom:26px;z-index:7;transform:translate(-50%,14px) scale(.96);width:max-content;max-width:calc(100% - 40px);box-sizing:border-box;padding:13px 20px;border-radius:22px;background:rgba(50,50,54,.9);-webkit-backdrop-filter:blur(24px) saturate(1.5);backdrop-filter:blur(24px) saturate(1.5);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),0 14px 34px rgba(0,0,0,.5);font-size:15px;font-weight:600;line-height:1.35;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s,transform .3s cubic-bezier(.2,.8,.2,1)}
 #toast.on{opacity:1;transform:translate(-50%,0) scale(1)}
 #phone.tabbed #toast{bottom:104px}
@@ -785,7 +817,7 @@ html.native .cl{display:none}
 html.native .d-prog{visibility:hidden}
 button.ntx{min-height:48px;text-align:left}
 .d-clock em.warn{color:var(--warn)}
-.d-demo{display:none;position:absolute;right:12px;bottom:12px;z-index:3;padding:6px 14px;border-radius:14px;background:rgba(0,0,0,.72);color:#FFFFFF;font-size:20px;font-weight:600}
+.d-demo{display:none;position:absolute;left:12px;top:122px;z-index:3;padding:6px 14px;border-radius:14px;background:rgba(0,0,0,.72);color:#FFFFFF;font-size:20px;font-weight:600}
 /* Vraie carte (appli installée) : dessinée par VC sur un canevas, une fois par seconde au plus. Rien d'autre ne bouge.
    Plan B : les images d'OpenStreetMap, claires le jour et assombries la nuit. Sans réseau, la grille reste et défile : on voit qu'on avance. */
 .d-cv{position:absolute;left:0;top:0;display:none}
@@ -839,7 +871,7 @@ button.ntx{min-height:48px;text-align:left}
 /* Exemple du premier lancement : la carte dessinée remplace la vraie */
 .d-dm{display:none;position:absolute;inset:0}
 .dash.demo .d-dm,.dash.demo .d-demo{display:block}
-.dash.demo .d-real,.dash.demo .d-dm .d-comet,.dash.demo .d-dm .d-pulse{display:none}
+.dash.demo .d-real,.dash.demo .d-map>.d-vir,.dash.demo .d-map>.d-bas{display:none}
 html.dashonly,html.dashonly body{background:#000000;overflow:hidden}
 html.dashonly #stage,html.dashonly #full{display:none}
 #onlydash{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:0}
@@ -1023,6 +1055,11 @@ button.row{text-align:left}
 .nil .ict{width:52px;height:52px;border-radius:17px;margin-bottom:6px}
 .nil b{font-size:18px;font-weight:600}
 .nil span{font-size:15px;line-height:1.4;color:var(--tx2);text-wrap:balance}
+.rdr{justify-content:flex-start;gap:12px}
+.rdr>span:nth-of-type(1){flex:1;min-width:0;display:flex;flex-direction:column}
+.rub{width:56px;height:43px;flex:none;margin-left:-6px;display:flex;align-items:center;justify-content:center;color:var(--a);font-style:normal}
+.rub svg{width:100%;height:100%;overflow:visible}
+.rub svg[width]{width:22px;height:22px;color:var(--tx3)}
 .rdh{align-items:center;justify-content:flex-start;gap:14px}
 .rdh .h1{font-size:28px}
 .rdh .sub{font-size:15px;margin-top:1px}
@@ -1048,11 +1085,11 @@ button.row{text-align:left}
 /* Barre d'onglets : le contenu s'efface avant de passer dessous, les noms restent lisibles */
 #tabs{background:rgba(24,24,28,.86)}
 #tabs button{color:#A9A9B2}
-#phone.tabbed::after{content:'';position:absolute;left:0;right:0;bottom:0;height:128px;z-index:3;pointer-events:none;background:linear-gradient(to top,rgba(0,0,0,.92) 26%,rgba(0,0,0,.62) 58%,transparent)}
+#phone.tabbed::after{content:'';position:absolute;left:0;right:0;bottom:0;height:94px;z-index:3;pointer-events:none;background:linear-gradient(to top,#050507 68px,rgba(5,5,7,0))}
 #phone.tabbed #screen{padding-bottom:116px}
 /* Petits téléphones */
 @media (max-width:389px){.fbig{font-size:40px}.gotx b{font-size:23px}.fuel{padding:16px}.tri3 b{font-size:21px}.goh{padding:16px}.seg.full button{padding:0 6px}.shp{width:52%}.duo2{gap:8px}.lv3 b{font-size:28px}}
-@media (max-height:700px){#screen{padding-top:14px}#tabs{padding:4px;bottom:8px}#tabs::before{top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/var(--n))}#tabs button{min-height:48px}#phone.tabbed #screen{padding-bottom:98px}#phone.tabbed::after{height:104px}.goh{min-height:96px}.col{gap:12px}.shp{width:44%}.h1.xl{font-size:32px}#sheet{padding-top:16px}.sh{padding:18px 18px 16px;gap:10px}}
+@media (max-height:700px){#screen{padding-top:14px}#tabs{padding:4px;bottom:8px}#tabs::before{top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/var(--n))}#tabs button{min-height:48px}#phone.tabbed #screen{padding-bottom:98px}#phone.tabbed::after{height:80px;background:linear-gradient(to top,#050507 58px,rgba(5,5,7,0))}.goh{min-height:92px;padding-top:12px;padding-bottom:12px}.gor{min-height:58px;padding-top:7px;padding-bottom:7px}.gor .ict{width:36px;height:36px}.chx{min-height:52px;padding-bottom:6px}.chx>i{width:40px;height:40px}.col{gap:11px}.shp{width:44%}.h1.xl{font-size:32px}#sheet{padding-top:16px}.sh{padding:18px 18px 16px;gap:10px}}
 /* Texte agrandi dans les réglages du téléphone : on laisse passer à la ligne au lieu de couper */
 .gros .row>b,.gros .ntx b,.gros .ntx span,.gros .st span,.gros .btn{white-space:normal;line-height:1.25}
 .gros .row>b.amt,.gros .gol em{white-space:nowrap}
@@ -1060,7 +1097,6 @@ button.row{text-align:left}
 .gros .seg{flex-wrap:nowrap;max-width:100%}
 .gros .seg button{white-space:normal;line-height:1.15;padding:6px 7px}
 .gros .fh,.gros .enth,.gros .bkr{flex-wrap:wrap}
-.gros .entb{flex-wrap:wrap}
 .gros .lg2{min-width:min(100%,236px)}
 .gros .duo2{grid-template-columns:repeat(auto-fit,minmax(152px,1fr))}
 .gros .rv>span{white-space:normal;text-align:right;line-height:1.2}
@@ -1671,6 +1707,10 @@ I.save = 'M12 4v10M8 10.500l4 4 4-4M5 17.500V20h14v-2.500';
 I.alert = 'M12 4l9 15.500H3zM12 10v4.500M12 17v.01';
 /* Pastille colorée devant une ligne : la couleur dit le sujet. Bleu : essence, orange : entretien, vert : argent, violet : papiers. */
 const COL = { fuel: '#0A84FF', ent: '#F08C00', eur: '#1FA34A', due: '#A24BDB', trip: '#0B8FAC', grey: '#5E5E66', bad: '#D70015' };
+/* Le signe « Virage », repris de l'icône : dans l'appli, sur l'image partagée, et en ruban sur la carte de la moto */
+const SIGNE = 'M33.8 77.7C33.8 68.8 41.8 63.5 50 59.8C59.8 55.3 66.8 51.2 66.8 41.8C66.8 33.6 59.8 29.7 54.3 26.6C50.8 24.6 48.4 23 47.1 21.1';
+const signe = '<svg viewBox="25 12 52 76" fill="none" stroke-linecap="round" aria-hidden="true"><path d="M33.8 77.7C33.8 68.8 41.8 63.5 50 59.8C59.8 55.3 66.8 51.2 66.8 41.8C66.8 33.6 59.8 29.7 54.3 26.6C50.8 24.6 48.4 23 47.1 21.1" stroke="currentColor" stroke-opacity=".26" stroke-width="15"/><path d="M33.8 77.7C33.8 68.8 41.8 63.5 50 59.8C59.8 55.3 66.8 51.2 66.8 41.8C66.8 33.6 59.8 29.7 54.3 26.6C50.8 24.6 48.4 23 47.1 21.1" pathLength="1" stroke="currentColor" stroke-width="8.500"/><circle cx="33.800" cy="77.700" r="7.200" fill="#FFFFFF"/><circle cx="33.800" cy="77.700" r="2.900" fill="currentColor"/></svg>';
+const marque = () => `<span class="mq" role="img" aria-label="Motiq">${signe}<b>Motiq</b></span>`;
 const ict = (d, k, s = 20) => `<i class="ict" style="--k:${k}" aria-hidden="true">${ic(d, s, 2.2)}</i>`;
 const TABS = [['home', 'Accueil', I.home], ['moto', 'Ma moto', I.wrench], ['trips', 'Trajets', I.bars]];
 /* Quatre tuiles, et chacune ouvre vraiment quelque chose. k : ce que fait openApp */
@@ -1713,7 +1753,7 @@ const DEF = {
   rides: [{ d: iso(-1), km: 38.4, min: 47, max: 118 }, { d: iso(-3), km: 64, min: 71, max: 112 }, { d: iso(-4), km: 14.2, min: 22, max: 86 }],
   bike: { brand: 'CFMoto', model: '800NK Advanced', kind: 'roadster', color: '#0A84FF' },
   wall: 'braise', theme: '', auto: false, thDay: 'aurore', thNight: 'nuit', dim: 45, accent: '#0A84FF', nav: 'Waze', media: 'Spotify', home: 'route',
-  widgets: { musique: true, meteo: true, autonomie: true, parcouru: false, theme: true }, carte: 'auto',
+  widgets: { musique: true, meteo: true, autonomie: true, parcouru: false, theme: true }, carte: 'auto', virage: true,
   fills: [{ i: 'f1', d: iso(-47), km: 11832, l: 11.9, p: 22.4, f: 1 }, { i: 'f2', d: iso(-26), km: 12048, l: 11.6, p: 21.6, f: 1 }, { i: 'f3', d: iso(-9), km: 12268, l: 11.9, p: 21.9, f: 1 }], fuelKm: 12268, fuelAdd: 0, best: 214,
   tab: 'home', mode: 'route', conn: 'on', playing: true, vol: 6, track: 0,
   km: 12480, sinceFuel: 212, conso: 5.4, lastChain: 12160, lastOil: 9880, tyreDays: 6,
@@ -1729,6 +1769,7 @@ I.shield = 'M12 3l7 2.5V11c0 4.4-2.9 8.2-7 10-4.1-1.8-7-5.6-7-10V5.5zM9 12l2.2 2
 I.close = 'M6 6l12 12M18 6L6 18';
 TABS.push(['riders', 'Motards', I.helmet]);
 I.palette = 'M12 3a9 9 0 1 0 0 18c1 0 1.7-.8 1.7-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.7 1.7-1.7H17a4 4 0 0 0 4-4c0-4.5-4-8.2-9-8.2zM7.5 11.2v.01M10.5 7.4v.01M15 7.6v.01';
+I.ecran = 'M5 4.500h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2zM8 20h8M9 13.500c0-3.500 5.500-2.500 5.500-6';
 I.lock = 'M7 11V8a5 5 0 0 1 10 0v3M6 11h12v9H6z';
 TABS.push(['themes', 'Thèmes', I.palette]);
 /* Thèmes : chaque thème a sa scène animée (fond en motion design), sa couleur, la teinte de ses cartes et son emblème.
@@ -2080,7 +2121,7 @@ function maint() {
   const items = [
     { id: 'chain', label: 'Chaîne', title: 'Graisser la chaîne', every: S.iv.chain, left: kmLeft(S.lastChain, S.iv.chain), km: true },
     { id: 'oil', label: 'Vidange', title: 'Faire la vidange', every: S.iv.oil, left: kmLeft(S.lastOil, S.iv.oil), km: true },
-    { id: 'tyre', label: 'Pression pneus', short: 'Pneus', title: 'Vérifier la pression des pneus', every: S.iv.tyre, left: tyreLeft(), km: false }
+    { id: 'tyre', label: 'Pression pneus', short: 'Pneus', title: 'Vérifier la pression des pneus', court: 'Pression des pneus', every: S.iv.tyre, left: tyreLeft(), km: false }
   ].map(x => {
     if (x.left === null) return Object.assign(x, { short: x.short || x.label, pct: 0, low: false, unk: true, txt: 'dernière fois à renseigner', col: 'à noter' });
     const left = Math.round(x.left);
@@ -2090,10 +2131,13 @@ function maint() {
       col: left <= 0 ? 'maintenant' : 'dans ' + fmt(left) + (x.km ? ' km' : left > 1 ? ' jours' : ' jour')
     });
   });
-  /* Le prochain entretien est celui qui arrive en premier. Pour comparer des kilomètres et des jours : ton rythme des 28 derniers jours, ou 25 km par jour. */
-  const t0 = Date.now() - 28 * 864e5, tr = TR.filter(x => x.t > t0), parJour = tr.length > 2 ? Math.max(5, tr.reduce((n, x) => n + x.km, 0) / 28) : 25;
+  /* Le prochain entretien est celui qui arrive en premier. Pour comparer des kilomètres et des jours : ton rythme le plus soutenu, sur 7 ou 28 jours, ou 25 km par jour. */
+  const moy = j => TR.filter(x => x.t > Date.now() - j * 864e5).reduce((n, x) => n + x.km, 0) / j, parJour = ONBIKE ? S.pj || 25 : S.pj = TR.length > 2 ? Math.round(Math.max(5, moy(28), moy(7))) : 25;
   const known = items.filter(x => !x.unk), jours = x => x.unk ? 0 : x.km ? x.left / parJour : x.left;
-  return { items, next: (known.length ? known : items).slice().sort((a, b) => jours(a) - jours(b) || a.pct - b.pct)[0] };
+  const l = (known.length ? known : items).slice().sort((a, b) => jours(a) - jours(b) || a.pct - b.pct);
+  /* presque en même temps : le plus usé des deux passe devant */
+  if (known.length > 1 && l[0].left > 0 && jours(l[1]) < jours(l[0]) * 1.4 && l[1].pct < l[0].pct - .05) l.unshift(l.splice(1, 1)[0]);
+  return { items, next: l[0] };
 }
 /* Autonomie estimée : réservoir moins ce qui a été consommé depuis le plein */
 const fuelInfo = () => {
@@ -2189,15 +2233,19 @@ function speedPath(sp) {
   const n = sp.length, mx = Math.max(60, ...sp), p = sp.map((v, i) => [i * 456 / (n - 1), 180 - v / mx * 160]);
   return p.map((q, i) => { if (!i) return 'M' + q[0].toFixed(1) + ' ' + q[1].toFixed(1); const a = p[i - 1], m = (a[0] + q[0]) / 2; return `C${m.toFixed(1)} ${a[1].toFixed(1)} ${m.toFixed(1)} ${q[1].toFixed(1)} ${q[0].toFixed(1)} ${q[1].toFixed(1)}`; }).join('');
 }
-const RC = ['#FF375F', '#FFD60A', '#64D2FF'];
-/* Anneaux concentriques : un par échéance d'entretien, du plus grand au plus petit */
-function rings(items, size, sw, gap) {
-  const c = size / 2;
-  return `<svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" aria-hidden="true">` + items.map((x, i) => {
-    const r = c - sw / 2 - i * (sw + gap), L = 2 * Math.PI * r, v = x.unk ? 0 : Math.max(0.03, Math.min(1, x.pct));
-    return `<circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="${x.color}" stroke-opacity="${x.unk ? '.12' : '.22'}" stroke-width="${sw}"/><circle class="ring"${x.unk ? ' visibility="hidden"' : ''} cx="${c}" cy="${c}" r="${r}" fill="none" stroke="${x.color}" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${L.toFixed(1)}" stroke-dashoffset="${(L * (1 - v)).toFixed(1)}" style="--L:${L.toFixed(1)};animation-delay:${(0.15 + i * 0.12).toFixed(2)}s" transform="rotate(-90 ${c} ${c})"/>`;
-  }).join('') + '</svg>';
+/* Compteur d'entretien : la graduation et la zone rouge d'un compte-tours. L'aiguille part de zéro à la dernière fois et avance vers le rouge.
+   Au milieu, en grand, ce qu'il reste avant l'échéance. */
+function cadran(x) {
+  const v = x.unk ? 0 : Math.max(0, Math.min(1, 1 - x.left / x.every)), f = n => n.toFixed(1), an = u => -120 + 240 * u;
+  const pt = (a, q) => { const t = a * Math.PI / 180; return f(120 + q * Math.sin(t)) + ' ' + f(120 - q * Math.cos(t)); };
+  const arc = (a, b, q) => 'M' + pt(a, q) + 'A' + q + ' ' + q + ' 0 ' + (b - a > 180 ? 1 : 0) + ' 1 ' + pt(b, q);
+  let gr = '', pe = '';
+  for (let i = 0; i <= 20; i++) { const a = an(i / 20); if (i % 4) pe += 'M' + pt(a, 86) + 'L' + pt(a, 80); else gr += 'M' + pt(a, 87) + 'L' + pt(a, 75); }
+  const c = x.unk ? 'transparent' : x.left <= 0 ? '#FF453A' : x.low ? 'var(--warn)' : 'var(--a)', n = x.unk ? '–' : fmt(Math.abs(Math.round(x.left))), u = x.km ? 'km' : Math.abs(Math.round(x.left)) > 1 ? 'jours' : 'jour';
+  return `<div class="cad${n.length > 4 ? ' lg' : ''}" role="img" aria-label="${x.unk ? 'À renseigner' : x.txt}"><svg viewBox="4 8 232 176" aria-hidden="true" fill="none"><path d="${arc(-120, 120, 102)}" stroke="#FFFFFF" stroke-opacity=".15" stroke-width="16"/><path d="${arc(84, 120, 102)}" stroke="#FF453A" stroke-opacity=".95" stroke-width="16"/>${v > .01 ? `<path d="${arc(-120, Math.max(-117, an(v)), 102)}" stroke="${c}" stroke-width="16"/>` : ''}<path d="${pe}" stroke="#FFFFFF" stroke-opacity=".4" stroke-width="2.200" stroke-linecap="round"/><path d="${gr}" stroke="#FFFFFF" stroke-opacity=".85" stroke-width="3.400" stroke-linecap="round"/>${x.unk ? '' : `<g class="aig" style="transform:rotate(${f(an(v))}deg)"><path d="M120 54V8" stroke="#101216" stroke-width="13" stroke-linecap="round"/><path d="M120 54V10" stroke="#FFFFFF" stroke-width="6.500" stroke-linecap="round"/></g>`}</svg>${x.unk ? '' : `<small>${x.left < 0 ? 'retard' : 'dans'}</small>`}<b>${n}</b><span>${x.unk ? '' : u}</span></div>`;
 }
+/* Les échéances en lignes : une réglette qui se remplit, orange quand ça approche */
+const regle = x => `<em class="rgl" aria-hidden="true"><i class="${x.unk ? '' : x.left <= 0 ? 'bad' : x.low ? 'warn' : ''}" style="width:${x.unk ? 0 : Math.max(5, Math.round((1 - Math.max(0, Math.min(1, x.left / x.every))) * 100))}%"></i></em>`;
 const todoCount = () => { if (S.real && !S.todos.length) return 'Rien pour l\'instant'; const n = S.todos.filter(x => !x.d).length; return n === 0 ? 'Tout est fait' : n + (n > 1 ? ' restants' : ' restant'); };
 const todoBtn = x => `<button data-act="todo" data-arg="${x.id}" aria-pressed="${!!x.d}"><span class="ck">${ic(I.check, 16, 3.5)}</span><span class="lb">${esc(x.t)}</span></button>`;
 
@@ -2283,7 +2331,7 @@ function advice() {
   if (wet) return { lv: 'rain', t: w.k === 'snow' ? 'Neige en ce moment' : 'Pluie en ce moment', s: dry ? 'Accalmie vers ' + hh(dry) + '.' : 'Elle dure encore plusieurs heures.' };
   if (r) return { lv: 'rain', t: 'Pluie vers ' + hh(r), s: r - Date.now() < 54e5 ? 'Prends ta tenue de pluie.' : 'Encore ' + Math.floor((r - Date.now()) / 36e5) + ' h au sec.' };
   if (wind) return { lv: 'warn', t: 'Vent fort' + at(wind), s: 'Attention aux rafales sur les ponts et en doublant.' };
-  return { lv: 'ok', t: 'Route sèche', s: end ? 'Pas de pluie prévue avant ' + hh(end + 36e5) + '.' : 'Pas de pluie en ce moment.' };
+  return { lv: 'ok', t: 'Route sèche', s: end ? 'Pas de pluie avant ' + hh(end + 36e5) + '.' : 'Pas de pluie en ce moment.' };
 }
 function wxIcon(o, s) {
   if (o.k === 'clear' && !o.n) return sun(s);
@@ -2305,7 +2353,9 @@ const CURVE = 'M0 156C28 148 44 112 72 120S116 160 144 132S188 70 222 78S268 136
 const REALMAP = `<div class="d-real none"><canvas class="d-cv"></canvas><div class="d-tl"></div><svg class="tr" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline class="cs"/><polyline class="ln" stroke="currentColor" stroke-width="8"/></svg><svg class="d-pt" viewBox="-36 -36 72 72" aria-hidden="true"><circle r="32" fill="currentColor" opacity=".26"/><g class="ro"><circle r="13" fill="currentColor" stroke="#FFFFFF" stroke-width="5"/></g><path class="ar" d="M0 -23L17 19L0 10L-17 19Z" fill="currentColor" stroke="#FFFFFF" stroke-width="4.500" stroke-linejoin="round"/></svg><div class="d-wait"><b data-clock></b><span></span></div><div class="d-att">© OpenStreetMap</div></div><div class="d-vir" hidden></div><div class="d-bas" hidden><div class="d-eta" hidden><b class="d-nav"></b><span class="d-etat"></span></div><div class="d-rue" hidden><i hidden></i><b></b></div></div>`;
 const DRAWN = `<div class="d-mapin"><svg role="img" aria-label="Zone de navigation" width="540" height="456" viewBox="0 0 540 456" fill="none" stroke-linecap="round" stroke-linejoin="round" style="display:block"><rect width="540" height="456" fill="#1A1D24"/><path d="M-20 240L80 262L230 310L275 455L-20 470Z" fill="#17241D"/><path d="M-20 425C120 385 230 455 380 420S520 335 560 325" stroke="#15253A" stroke-width="34"/><g stroke="#2A303B" stroke-width="7"><path d="M-20 120L160 160L370 80L560 40"/><path d="M-20 240L80 262L230 310"/><path d="M268 430L443 436L560 400"/><path d="M400 235L450 470"/></g><g stroke="#363E4C" stroke-width="13"><path d="M-20 365L230 310L400 235L560 200"/><path d="M100 -20L160 160L230 310L280 470"/><path d="M400 235L370 80L385 -20"/></g><path d="M280 470L230 310" stroke="#6B7483" stroke-width="8"/><path d="M230 310L400 235L370 80L385 -20" stroke="currentColor" stroke-width="20" opacity=".26"/><path d="M230 310L400 235L370 80L385 -20" stroke="currentColor" stroke-width="8"/><path d="M230 310L400 235L370 80L385 -20" stroke="#FFFFFF" stroke-width="3" stroke-dasharray="2 22" opacity=".55"/></svg><i class="d-pulse"></i><i class="d-comet"></i><svg class="d-me" aria-hidden="true" width="34" height="34" viewBox="-17 -17 34 34"><circle r="15" fill="#FFFFFF"/><path d="M-7 -6L9 0L-7 6L-3 0Z" transform="rotate(-24)" fill="#000000"/></svg></div><div class="d-ban"><i>${ic(I.turn, 44, 2.6)}</i><div><b>350 m</b><span>Rue de la République</span></div></div><div class="d-eta"><b class="d-nav"></b><span class="d-etat"></span></div>`;
 /* Appli installée : la vraie carte, et la carte dessinée derrière pour l'exemple du premier lancement */
-const MAP = NATIVE ? REALMAP + `<div class="d-dm">${DRAWN.replace(/<div class="d-ban">.*$/, '')}<div class="d-eta"><b>62</b><span>km/h GPS</span></div></div>` : DRAWN;
+const RT_EX = 'M314 300C314 255.500 354 229 395 210.500C444 188 479 167.500 479 120.500C479 79.500 444 60 416.500 44.500C399 34.500 387 26.500 380.500 17C374 8 372 -4 372 -30';
+const EXEMPLE = () => `<svg width="524" height="456" viewBox="0 0 524 456" fill="none" stroke-linecap="round" stroke-linejoin="round" style="display:block" aria-hidden="true"><rect width="524" height="456" fill="#0C1016"/><path d="M336 -10H540V96C500 62 470 42 440 40S366 24 336 -10ZM-20 196C44 186 92 208 122 250S140 334 90 362S10 372 -20 362Z" fill="#11211A"/><path d="M412 306C450 284 500 292 544 312V476H384C368 430 372 330 412 306Z" fill="#10283E"/><g stroke="#38424F" stroke-width="6"><path d="M-20 338C60 306 112 314 170 352S240 430 250 476M395 210C430 250 470 262 544 272M-20 160C70 170 130 140 190 118S262 40 270 -20M479 120C500 110 520 108 544 106M190 118C230 170 232 220 200 268S172 330 170 352"/></g><path d="M314 300C312 340 290 368 276 398S262 440 262 480" stroke="#5B6C86" stroke-width="9"/><path d="${RT_EX}" stroke="currentColor" stroke-opacity=".2" stroke-width="38"/><path d="${RT_EX}" stroke="currentColor" stroke-opacity=".28" stroke-width="25"/><path d="${RT_EX}" stroke="#05070A" stroke-width="17"/><path d="${RT_EX}" stroke="currentColor" stroke-width="12"/><path d="M315.500 280C321 248 354 229 388 213.500" stroke="#FFFFFF" stroke-width="4.500"/><circle cx="314" cy="300" r="25" fill="#FFFFFF"/><path d="M314 284L326.500 312L314 306L301.500 312Z" fill="currentColor" stroke="currentColor" stroke-width="3"/></svg><div class="d-vir">${virSvg('virage', 'd')}<div><b>120<small>m</small></b><span>Virage à droite</span></div></div><div class="d-bas"><div class="d-eta"><b>62</b><span class="d-etat">km/h <small>GPS</small></span></div><div class="d-rue"><i style="background:#FFD338;color:#111111">D${'\u202f'}617</i><b>Route du col</b></div></div>`;
+const MAP = () => NATIVE ? REALMAP + `<div class="d-dm">${EXEMPLE()}</div>` : DRAWN;
 /* Position en pixels du monde (projection des cartes en tuiles de 256) */
 const ZM = 15, wpx = (la, lo) => { const n = 256 * 2 ** ZM, r = Math.sin(la * Math.PI / 180); return [(lo + 180) / 360 * n, (0.5 - Math.log((1 + r) / (1 - r)) / (4 * Math.PI)) * n]; };
 let trail = [], trailOn = false;
@@ -2497,9 +2547,9 @@ const P = {
     const m = maint(), n = m.next, f = fuelInfo(), known = m.items.some(x => !x.unk);
     const fuel = f.unk ? msg(I.drop, S.fuelKm === null ? 'Note ton premier plein' : 'Encore un plein à noter', 'Sur le téléphone. Ton autonomie s\'affichera ici.', 1)
       : `<div class="g dc d-fuel up${f.lv ? ' al' + f.lv : ''}"><div class="d-head"><b>${f.lv ? 'Fais le plein' : 'Autonomie'}</b><i>${ic(I.drop, 32)}</i></div><div class="d-huge"><b>${fmt(f.range)}</b><small>km</small></div><div class="d-gauge" aria-hidden="true"><i style="width:${Math.max(4, Math.round(f.pct * 100))}%"></i></div><p>Plein il y a ${fmt(S.sinceFuel)} km · ${fmt(f.c)} L/100</p></div>`;
-    const lg = m.items.map((x, i) => `<div><i style="background:${RC[i]}"></i><span>${x.short}</span><b class="${x.low ? 'warn' : ''}">${x.unk ? '–' : x.col.replace('dans ', '')}</b></div>`).join('');
+    const autres = m.items.filter(x => x !== n).map(x => `<div><span>${x.short}</span><b class="${x.low ? 'warn' : ''}">${x.unk ? '–' : x.col.replace('dans ', '')}</b></div>`).join('');
     const ent = !known ? msg(I.wrench, 'Entretien à renseigner', 'Deux minutes sur le téléphone, une fois pour toutes.', 1)
-      : `<div class="g dc d-ent up d1"><div class="d-head"><b${n.low ? ' class="warn"' : ''}>Prochain entretien</b><span>${kmTxt(S.km)}</span></div><div><h3>${n.title}</h3><p${n.low ? ' class="warn"' : ''}>${n.txt}</p></div><div class="d-entb"><div class="d-rw">${rings(m.items.map((x, i) => ({ pct: x.pct, color: RC[i], unk: x.unk })), 176, 18, 6)}<i>${ic(I.wrench, 28, 2.2)}</i></div><div class="d-lg">${lg}</div></div></div>`;
+      : `<div class="g dc d-ent up d1"><div class="d-head"><b>${n.court || n.title}</b></div>${cadran(n)}<div class="d-aut">${autres}</div></div>`;
     return `<div class="d-moto">${fuel}${ent}</div>`;
   },
   balade() {
@@ -2538,7 +2588,7 @@ function fadeBg(o, css, full) {
 const dashes = [];
 function makeDash(host, interactive) {
   host.classList.add('dhost');
-  host.innerHTML = `<div class="dash${interactive ? '' : ' ro'}"><div class="d-wall"></div><div class="d-wall d-wall2"></div><div class="d-scn"></div><div class="d-veil"></div><nav class="d-rail" aria-label="Modes d'affichage de la moto"><div class="d-time"></div><div class="d-slots">${MODES.map((m, i) => `<span class="g" style="top:${i * 82}px"></span>`).join('')}<i class="d-ind"></i><div class="d-btns">${MODES.map(m => `<button data-act="mode" data-arg="${m.id}" aria-label="Mode ${m.label}">${ic(m.d, 29, 2.2)}<span>${m.mot || m.label}</span></button>`).join('')}</div></div></nav><div class="d-main"><div class="d-map">${MAP}<div class="d-demo">Exemple</div></div><div class="d-panel"></div><div class="d-alert" hidden></div></div><div class="d-toast" role="status"></div><div class="d-off"><span>Moto déconnectée</span></div></div>`;
+  host.innerHTML = `<div class="dash${interactive ? '' : ' ro'}"><div class="d-wall"></div><div class="d-wall d-wall2"></div><div class="d-scn"></div><div class="d-veil"></div><nav class="d-rail" aria-label="Modes d'affichage de la moto"><div class="d-time"></div><div class="d-slots">${MODES.map((m, i) => `<span class="g" style="top:${i * 82}px"></span>`).join('')}<i class="d-ind"></i><div class="d-btns">${MODES.map(m => `<button data-act="mode" data-arg="${m.id}" aria-label="Mode ${m.label}">${ic(m.d, 29, 2.2)}<span>${m.mot || m.label}</span></button>`).join('')}</div></div></nav><div class="d-main"><div class="d-map">${MAP()}<div class="d-demo">Exemple</div></div><div class="d-panel"></div><div class="d-alert" hidden></div></div><div class="d-toast" role="status"></div><div class="d-off"><span>Moto déconnectée</span></div></div>`;
   const root = host.firstElementChild;
   const d = { host, root, mode: null, sig: '', tm: 0, bg: { a: $('.d-wall', root), b: $('.d-wall2', root) }, veil: $('.d-veil', root), scn: $('.d-scn', root), mapin: NATIVE ? null : $('.d-mapin', root), real: $('.d-real', root), tl: $('.d-tl', root), line: $$('.d-real polyline', root), pt: $('.d-pt', root), alert: $('.d-alert', root), eta: $('.d-eta', root), cv: $('.d-cv', root), vir: $('.d-vir', root), bas: $('.d-bas', root), rue: $('.d-rue', root), mem: {}, tiles: {}, etat: $('.d-etat', root), toast: $('.d-toast', root), tt: 0, time: $('.d-time', root), ind: $('.d-ind', root), btns: $$('.d-btns button', root), map: $('.d-map', root), panel: $('.d-panel', root), nav: $('.d-nav', root) };
   d.fit = () => { root.style.transform = `scale(${host.clientWidth / 960})`; };
@@ -2612,7 +2662,7 @@ const steps = () => !S.real ? [] : [
   { ok: S.fuelKm !== null, t: 'Ton prochain plein', s: 'Note-le à la pompe, en dix secondes.', act: 'plein', arg: '' }];
 const seg = (key, opts, label) => `<span class="seg" role="group" aria-label="${label}">${opts.map(o => `<button data-act="set" data-arg="${key}|${o[0]}" aria-pressed="${S[key] === o[0]}">${o[1] || o[0]}</button>`).join('')}</span>`;
 const R = {
-  homeHd: () => `<div><div class="lbl">${esc(S.pseudo ? 'Salut ' + S.pseudo : bikeLbl())}</div><h1 class="h1">${esc(bikeName())}</h1>${S.dash ? `<div class="st"><i class="dot ${S.conn}"></i><span>${stTxt()}</span></div>` : S.km === null ? '' : `<div class="st"><span>${kmTxt(S.km)}</span></div>`}</div>${S.dash ? `<button class="rb" data-act="tab" data-arg="settings" aria-label="Régler l'écran de la moto">${ic(I.sliders, 22)}</button>` : `<button class="rb" data-act="prefs" data-arg="home" aria-label="Réglages">${ic(I.gear, 22, 1.8)}</button>`}`,
+  homeHd: () => `<div><div class="mqr">${marque()}<span>${esc(S.pseudo ? 'Salut ' + S.pseudo : bikeLbl())}</span></div><h1 class="h1">${esc(bikeName())}</h1>${S.dash ? `<div class="st"><i class="dot ${S.conn}"></i><span>${stTxt()}</span></div>` : S.km === null ? '' : `<div class="st"><span>${kmTxt(S.km)}</span></div>`}</div>${S.dash ? `<button class="rb" data-act="tab" data-arg="settings" aria-label="Régler l'écran de la moto">${ic(I.sliders, 22)}</button>` : `<button class="rb" data-act="prefs" data-arg="home" aria-label="Réglages">${ic(I.gear, 22, 1.8)}</button>`}`,
   /* Avant de partir : la route, l'essence, l'entretien. Trois lignes, une couleur. */
   homeGo: () => {
     if (S.conn === 'on' || S.rec) return '';
@@ -2620,7 +2670,7 @@ const R = {
     const facts = [S.real && w && w.w >= 0 && m.c !== '–' ? 'vent ' + w.w + ' km/h' : '', dn].filter(Boolean).join(' · ');
     return `<${a.act ? 'button data-act="perm" data-arg="loc"' : 'div'} class="goh lv-${a.lv}"><span class="gotx"><b>${a.t}</b><span>${a.s}</span><small>${facts.charAt(0).toUpperCase() + facts.slice(1)}</small></span><span class="gowx">${m.c === '–' ? ic(I.pin, 34, 2) : wxIcon(m, 44) + `<em>${m.c}</em>`}</span></${a.act ? 'button' : 'div'}>`
       + (f.unk ? '' : `<button class="gor" data-act="go" data-arg="ess">${ict(I.drop, f.lv ? COL.bad : COL.fuel)}<span class="gob"><span class="gol"><b>${f.lv ? 'Fais le plein' : 'Autonomie'}</b><em class="${f.lv ? 'warn' : ''}">${fmt(f.range)} km</em></span><span class="fbar sm" aria-hidden="true"><i class="${f.lv ? 'warn' : ''}" style="width:${Math.max(4, Math.round(f.pct * 100))}%"></i></span></span></button>`)
-      + (n.unk ? '' : `<button class="gor" data-act="go" data-arg="ent">${ict(I.wrench, COL.ent)}<span class="ntx"><b>${n.title}</b><span class="${n.low ? 'warn' : ''}">${n.txt}</span></span>${ic(I.chev, 18, 2.6)}</button>`)
+      + (n.unk ? '' : `<button class="gor" data-act="go" data-arg="ent">${ict(I.wrench, COL.ent)}<span class="ntx"><b>${n.court || n.title}</b><span class="${n.low ? 'warn' : ''}">${n.txt}</span></span>${ic(I.chev, 18, 2.6)}</button>`)
       + (du ? `<button class="gor" data-act="go" data-arg="due">${ict(I.doc, COL.due)}<span class="ntx"><b>${du.n}</b><span class="${du.d < 15 ? 'warn' : ''}">${du.d < 0 ? 'date dépassée' : du.d === 0 ? "à renouveler aujourd'hui" : 'à renouveler ' + inDays(S.due[du.k])}</span></span>${ic(I.chev, 18, 2.6)}</button>` : '');
   },
   steps: () => {
@@ -2631,23 +2681,24 @@ const R = {
   },
   homeErr: () => !T.err || S.conn !== 'off' ? '' : `<div class="card errc"><span class="mico" aria-hidden="true">${ic(I.alert, 22, 2.2)}</span><span class="ntx"><b>La moto n'a pas répondu</b><span>${T.err === '1' ? '' : esc(T.err) + '. '}Vérifie : contact mis, écran de la moto sur la page de connexion (MotoPlay), Wi-Fi du téléphone allumé.</span></span><button class="rb sm" data-act="errx" aria-label="Fermer">${ic(I.close, 18, 2.6)}</button></div>`,
   homeLive: () => S.rec ? liveCard() : '',
-  cap: () => { const on = S.conn === 'on'; return `<div><span>${on ? "Sur l'écran de la moto" : 'Aperçu'}</span><b>${on ? MODES.find(x => x.id === S.mode).label : "L'écran de ta moto"}</b></div><span class="capb">${on ? '<button class="stop" data-act="conn">Arrêter</button>' : ''}<button class="rb sm" data-act="full" aria-label="Voir l'écran de la moto en grand">${ic(I.expand, 20, 2.2)}</button></span>`; },
+  choix: () => !NATIVE || S.conn === 'on' ? '' : `<button class="chx" data-act="other"><i aria-hidden="true">${ic(I.ecran, 22, 2.1)}</i><span class="ntx"><b>Choisir l'affichage</b><span>Motiq, Waze, carte, téléphone</span></span>${ic(I.chev, 18, 2.6)}</button>`,
+  cap: () => { const on = S.conn === 'on'; if (NATIVE && !on) return ''; return `<div><span>${on ? "Sur l'écran de la moto" : 'Aperçu'}</span><b>${on ? MODES.find(x => x.id === S.mode).label : "L'écran de ta moto"}</b></div><span class="capb">${on ? '<button class="stop" data-act="conn">Arrêter</button>' : ''}<button class="rb sm" data-act="full" aria-label="Voir l'écran de la moto en grand">${ic(I.expand, 20, 2.2)}</button></span>`; },
   modes: () => MODES.map(x => `<button data-act="mode" data-arg="${x.id}" aria-pressed="${S.mode === x.id}">${ic(x.d, 24)}<span>${x.label}</span></button>`).join(''),
   now: () => { if (S.conn !== 'on') return ''; const t = track(), lock = S.real && !(S.mu && S.mu.ok), n = topAlert(); return `<div class="nrow"><span class="mart" aria-hidden="true">${ic(I.note, 22, 2.2)}${S.mu && S.mu.art ? `<img src="https://tuiles.motiq.invalid/pochette/${encodeURIComponent(S.mu.art)}.jpg" alt="" onerror="this.remove()">` : ''}</span><${lock ? 'button data-act="mediaAsk"' : 'div'} class="ntx"><b>${esc(t.t)}</b><span>${esc([t.a, t.app].filter(Boolean).join(' · '))}</span></${lock ? 'button' : 'div'}><button class="pp" data-act="play" aria-label="Lecture ou pause">${ppIcons(22)}</button></div>${n ? `<div class="sep"></div><button class="nrow" data-act="go" data-arg="${n.k === 'fuel' ? 'ess' : n.k === 'due' ? 'due' : 'ent'}"><span class="mico" aria-hidden="true">${ic(n.ico, 22)}</span><span class="ntx"><b>${n.title}</b><span>${n.txt}</span></span>${ic(I.chev, 18, 2.6)}</button>` : ''}`; },
   natRows: () => [['buttons', 'Boutons du guidon', I.pad, COL.fuel], ['setup', 'Réglages de connexion', I.sliders, COL.trip], ['garage', 'Motos enregistrées', I.wrench, COL.ent]].map(x => navRow('natgo', x[0], x[1], x[2], x[3])).join(''),
   dataRows: () => navRow('bak', '', 'Sauvegarder mes données', I.save, COL.eur) + navRow('bakIn', '', 'Restaurer une sauvegarde', I.back, COL.fuel) + navRow('tab', 'priv', 'Confidentialité', I.shield, COL.due) + '<p class="fine">La sauvegarde contient ta moto, ton carnet, tes pleins et tes réglages. Les tracés GPS restent sur ce téléphone.</p>',
   aboutRows: () => navRow('tab', 'riders', 'Carte des motards (démo)', I.helmet, COL.grey) + navRow('natgo', 'source', 'Code source et licence', I.doc, COL.grey) + navRow('natgo', 'tech', 'Écran technique et journaux', I.gauge, COL.grey),
   homeBot: () => S.conn === 'on'
-    ? `<div class="duo"><button class="btn" data-act="tab" data-arg="remote">${ic(I.pad, 22)}<span>Télécommande</span></button>${NATIVE ? `<button class="btn" data-act="other">${ic(I.cast, 22)}<span>Autre affichage</span></button>` : `<button class="btn" data-act="say" data-arg="À l'arrêt seulement : dans la vraie appli, l'écran du téléphone s'affichera sur la moto.">${ic(I.cast, 22)}<span>Mon téléphone</span></button>`}</div>`
+    ? `<div class="duo"><button class="btn" data-act="tab" data-arg="remote">${ic(I.pad, 22)}<span>Télécommande</span></button>${NATIVE ? `<button class="btn" data-act="other">${ic(I.ecran, 22)}<span>Affichage</span></button>` : `<button class="btn" data-act="say" data-arg="À l'arrêt seulement : dans la vraie appli, l'écran du téléphone s'affichera sur la moto.">${ic(I.cast, 22)}<span>Mon téléphone</span></button>`}</div>`
     : !S.dash ? (S.rec ? '' : `<button class="btn pri" data-act="recGo">${ic(I.play, 20, 0, 'currentColor')}<span>Démarrer un trajet</span></button>`)
-    : NATIVE ? `<button class="btn pri${S.conn === 'busy' ? ' busy' : ''}" data-act="conn"><span>${S.conn === 'busy' ? 'Annuler la connexion' : T.other ? 'Afficher notre tableau de bord' : T.err ? 'Réessayer' : 'Connecter à la moto'}</span></button>${T.other ? '<button class="btn" data-act="natstop">Arrêter cet affichage</button>' : ''}<button class="btn ghost" data-act="other">Waze, carte ou miroir</button>`
+    : NATIVE ? `<button class="btn pri${S.conn === 'busy' ? ' busy' : ''}" data-act="conn"><span>${S.conn === 'busy' ? 'Annuler la connexion' : T.other ? 'Afficher notre tableau de bord' : T.err ? 'Réessayer' : 'Connecter à la moto'}</span></button>${T.other ? '<button class="btn" data-act="natstop">Arrêter cet affichage</button>' : ''}`
     : `<button class="btn pri${S.conn === 'busy' ? ' busy' : ''}" data-act="conn"><span>${S.conn === 'busy' ? 'Connexion…' : 'Connecter à la moto'}</span></button><button class="btn ghost" data-act="say" data-arg="Dans la vraie appli, tu scanneras le QR code affiché sur l'écran de la moto.">Scanner le QR code de la moto</button>`,
   media: () => { const t = track(); return `<div class="mrow"><div class="ntx"><b>${esc(t.t)}</b><span>${esc(t.a)}</span></div><button class="ib" data-act="trk" data-arg="-1" aria-label="Morceau précédent">${ic(I.prev, 24, 2, 'currentColor')}</button><button class="pp" data-act="play" aria-label="Lecture ou pause">${ppIcons(22)}</button><button class="ib" data-act="trk" data-arg="1" aria-label="Morceau suivant">${ic(I.next, 24, 2, 'currentColor')}</button></div><div class="vrow"><button class="ib" data-act="vol" data-arg="-1" aria-label="Baisser le volume">${ic(I.minus, 22, 2.4)}</button><input type="range" id="vol" class="vol" min="0" max="10" step="1" value="${S.vol}" aria-label="Volume"><button class="ib" data-act="vol" data-arg="1" aria-label="Monter le volume">${ic(I.plus, 22, 2.4)}</button></div>`; },
   hero: () => '',
   hero2: () => '',
   bike: () => `<div class="bkr"><div><div class="lbl">${esc(bikeLbl())}</div><b>${esc(bikeName())}</b></div><button class="chipb" data-act="tab" data-arg="bike">Changer</button></div><button class="kmr" data-act="kmEdit" aria-label="${S.km === null ? 'Mettre le kilométrage' : 'Modifier le kilométrage, ' + kmTxt(S.km)}"><b>${S.km === null ? 'Mettre les km' : fmt(Math.round(S.km)) + '<small> km</small>'}</b><span>${S.km === null ? 'Recopie ton compteur : tout se calcule à partir de là.' : S.real || S.kmSet ? 'Au compteur' : 'Exemple : touche pour mettre le tien'}</span>${ic(I.edit, 19, 2.2)}</button>`,
   mseg: () => [['ent', 'Entretien'], ['ess', 'Essence'], ['car', 'Carnet']].map(x => `<button data-act="mseg" data-arg="${x[0]}" aria-pressed="${T.mseg === x[0]}">${x[1]}</button>`).join(''),
-  ent: () => { const m = maint(), n = m.next; return `<div class="enth"><div><div class="lbl${n.low ? ' warn' : ''}">Prochain entretien</div><h3>${n.title}</h3><div class="sub2">${n.unk ? 'Dis quand c\'était la dernière fois' : n.txt}</div></div>${n.unk ? `<button class="chipb pri" data-act="last" data-arg="${n.id}">Renseigner</button>` : `<button class="chipb${n.low ? ' pri' : ''}" data-act="done" data-arg="${n.id}">C'est fait</button>`}</div><div class="entb"><div class="rw">${rings(m.items.map((x, i) => ({ pct: x.unk ? 0 : x.pct, color: RC[i], unk: x.unk })), 124, 12, 4)}<i>${ic(I.wrench, 20, 2.2)}</i></div><div class="lg2">${m.items.map((x, i) => `<${S.real ? `button data-act="last" data-arg="${x.id}"` : 'div'}><i style="background:${RC[i]}"></i><span>${x.short}</span><b class="${x.unk ? 'ask' : x.low ? 'warn' : ''}">${x.unk ? 'à dater' : x.col.replace('dans ', '')}</b></${S.real ? 'button' : 'div'}>`).join('')}</div></div><p class="fine">${S.real ? 'Touche une ligne pour changer la dernière fois. ' : ''}Les intervalles se règlent dans Réglages.</p>`; },
+  ent: () => { const m = maint(), n = m.next; return `<div class="enth">${cadran(n)}<div class="ento"><div class="lbl${n.low ? ' warn' : ''}">Prochain entretien</div><h3>${n.title}</h3>${n.unk ? `<div class="sub2">C'était quand, la dernière fois ?</div><button class="chipb pri" data-act="last" data-arg="${n.id}">Renseigner</button>` : `<button class="chipb${n.low ? ' pri' : ''}" data-act="done" data-arg="${n.id}">C'est fait</button>`}</div></div><div class="lg2">${m.items.map(x => `<${S.real ? `button data-act="last" data-arg="${x.id}"` : 'div'}><span>${x.short}</span>${regle(x)}<b class="${x.unk ? 'ask' : x.low ? 'warn' : ''}">${x.unk ? 'à dater' : x.col.replace('dans ', '')}</b></${S.real ? 'button' : 'div'}>`).join('')}</div><p class="fine">${S.real ? 'Touche une ligne pour changer la dernière fois.' : 'Les intervalles se règlent dans Réglages.'}</p>`; },
   todo: () => `<div class="th"><div><b>À faire</b><span data-tc>${todoCount()}</span></div><button class="rb sm" data-act="todoShow" aria-label="Ajouter une tâche">${ic(I.plus, 20, 2.4)}</button></div>${S.todos.map(todoBtn).join('')}${T.adding ? '<div class="addrow"><input id="newtodo" class="inp" data-enter="todoAdd" maxlength="40" placeholder="Nouvelle tâche" autocomplete="off" aria-label="Nouvelle tâche"><button class="chipb pri" data-act="todoAdd">Ajouter</button></div>' : ''}${S.todos.some(x => x.d) ? '<button class="btn ghost" data-act="todoClear">Effacer les tâches faites</button>' : ''}`,
   fuel: () => {
     const f = fuelInfo();
@@ -2686,8 +2737,8 @@ const R = {
   thCustom: () => `<span class="mico tmi" aria-hidden="true">${ic(I.palette, 22)}</span><span class="ntx"><b>Thème sur mesure</b><span>Tes couleurs, ton fond, le logo de ton club.</span></span><button class="chipb" data-act="thAsk">Bientôt</button>`,
   walls: () => WALLS.map(w => `<button data-act="wall" data-arg="${w.id}" aria-pressed="${S.wall === w.id}" aria-label="${w.id === 'photo' && photo && S.wall === 'photo' ? 'Changer de photo' : 'Fond ' + w.name}"><i style="background:${w.id === 'photo' ? (photo ? `url(${photo}) center/cover` : 'rgba(255,255,255,.10)') : w.css}">${w.id === 'photo' && !photo ? ic(I.photo, 24) : ''}</i><span>${w.id === 'photo' && photo && S.wall === 'photo' ? 'Changer' : w.name}</span></button>`).join(''),
   look: () => `<div class="row"><b>Assombrir le fond</b><input type="range" id="dim" min="15" max="75" step="5" value="${S.dim}" aria-label="Assombrir le fond"></div><div class="row stk"><b>Couleur</b><span class="sw" role="group" aria-label="Couleur d'accent">${accList().map(a => `<button data-act="accent" data-arg="${a[0]}" aria-label="${a[1]}" aria-pressed="${S.accent === a[0]}"><i style="background:${a[0]}"></i></button>`).join('')}</span></div>`,
-  prefs: () => `${NATIVE ? '' : `<div class="row"><b>Navigation</b>${seg('nav', [['Waze'], ['Google Maps']], 'Appli de navigation')}</div><div class="row"><b>Musique</b>${seg('media', [['Spotify'], ['YouTube Music']], 'Appli de musique')}</div>`}<div class="row stk"><b>Au démarrage, afficher</b>${seg('home', [['route', 'Route'], ['stats', 'Trajet'], ['moto', 'Ma moto'], ['balade', 'Horloge']], 'Écran au démarrage')}</div>${NATIVE ? `<div class="row stk"><b>Couleur de la carte</b>${seg('carte', [['auto', 'Jour et nuit'], ['claire', 'Claire'], ['sombre', 'Sombre']], 'Couleur de la carte')}</div>` + navRow('mediaAsk', '', 'Titre de la musique', '', '', S.mu && S.mu.ok ? 'Autorisé' : 'À autoriser') : ''}`,
-  wid: () => [['autonomie', 'Autonomie'], ['meteo', 'Météo'], ['musique', 'Musique'], ['parcouru', 'Distance parcourue']].map(w => `<button class="row" role="switch" aria-checked="${!!S.widgets[w[0]]}" data-act="wid" data-arg="${w[0]}"><b>${w[1]}</b><span class="tg" aria-hidden="true"><i></i></span></button>`).join('') + (NATIVE ? '<p class="fine">Météo : MET Norway (CC BY 4.0). Ta position est arrondie à 1 km avant l\'envoi.</p>' : '') + (thWid() ? `<p class="fine" style="margin:10px 0 2px">Le widget du thème ${effTh().name} remplace la météo. Pour le couper : onglet Thèmes, Options.</p>` : ''),
+  prefs: () => `${NATIVE ? '' : `<div class="row"><b>Navigation</b>${seg('nav', [['Waze'], ['Google Maps']], 'Appli de navigation')}</div><div class="row"><b>Musique</b>${seg('media', [['Spotify'], ['YouTube Music']], 'Appli de musique')}</div>`}<div class="row stk"><b>Au démarrage, afficher</b>${seg('home', [['route', 'Route'], ['stats', 'Trajet'], ['moto', 'Ma moto'], ['balade', 'Horloge']], 'Écran au démarrage')}</div>${NATIVE ? `<div class="row stk"><b>Couleur de la carte</b>${seg('carte', [['auto', 'Jour et nuit'], ['claire', 'Claire'], ['sombre', 'Sombre']], 'Couleur de la carte')}</div><button class="row" role="switch" aria-checked="${S.virage !== false}" data-act="virT"><span class="mtl"><b>Prochain virage</b><small>Indicatif : la route et les panneaux passent avant.</small></span><span class="tg" aria-hidden="true"><i></i></span></button>` + navRow('mediaAsk', '', 'Titre de la musique', '', '', S.mu && S.mu.ok ? 'Autorisé' : 'À autoriser') : ''}`,
+  wid: () => [['autonomie', 'Autonomie'], ['meteo', 'Météo'], ['musique', 'Musique'], ['parcouru', 'Distance parcourue']].map(w => `<button class="row" role="switch" aria-checked="${!!S.widgets[w[0]]}" data-act="wid" data-arg="${w[0]}"><b>${w[1]}</b><span class="tg" aria-hidden="true"><i></i></span></button>`).join('') + (NATIVE ? '<p class="fine">Pour la météo, ta position est arrondie à 1 km avant l\'envoi à MET Norway.</p>' : '') + (thWid() ? `<p class="fine" style="margin:10px 0 2px">Le widget du thème ${effTh().name} remplace la météo. Pour le couper : onglet Thèmes, Options.</p>` : ''),
   prof: () => `<label class="row" for="pseudo2"><b>Pseudo</b><input id="pseudo2" class="inp sm" maxlength="20" value="${esc(S.pseudo)}" placeholder="Ton pseudo" autocomplete="off"></label>${navRow('tab', 'bike', 'Ma moto', '', '', esc(bikeFull()))}${S.dash && NATIVE ? navRow('tab', 'settings', 'Écran de la moto', '', '', 'Décor et widgets') : ''}${NATIVE ? '' : navRow('quick', '', 'Compte', '', '', 'Connexion rapide')}`,
   bikeArt: () => S.dash ? `<span class="lbl">${esc(S.bike.brand)}</span><b>${esc(S.bike.model)}</b>` : `<span class="lbl">Autre moto</span><b>${esc(ownName() || 'À toi de la nommer')}</b>`,
   brands: () => Object.keys(BIKES).map(b => `<button data-act="brand" data-arg="${b}" aria-pressed="${S.dash && S.bike.brand === b}">${b}</button>`).join('') + `<button data-act="brand" data-arg="__autre" aria-pressed="${!S.dash}">Autre</button>`,
@@ -2704,7 +2755,7 @@ const R = {
   rides: () => {
     const l = S.real ? TR.map(x => ({ id: x.id || String(x.t), d: ldate(x.t), h: hmT(x.t), km: Math.round(x.km * 10) / 10, min: Math.round(x.min) })) : S.rides.map((x, i) => Object.assign({ id: 'ex' + i, h: '' }, x)), n = T.rn || 5;
     if (!l.length) return `<div class="nil">${ict(I.route, COL.trip, 24)}<b>Aucun trajet pour l'instant</b><span>Démarre un trajet avant de rouler, ou connecte la moto : il s'enregistre tout seul.</span></div>`;
-    return l.slice(0, n).map(x => `<button class="row two" data-act="ride" data-arg="${esc(x.id)}"><span><b>${dFr(x.d)}${x.h ? ' <small class="in">' + x.h + '</small>' : ''}</b><small>${dur(x.min)} · ${x.min ? Math.round(x.km / x.min * 60) : 0} km/h de moyenne</small></span><span class="rv"><b class="amt">${fmt(x.km)} km</b>${ic(I.chev, 18, 2.6)}</span></button>`).join('') + (l.length > n ? `<button class="btn ghost" data-act="moreR">Voir plus</button>` : '');
+    return l.slice(0, n).map(x => `<button class="row two rdr" data-act="ride" data-arg="${esc(x.id)}"><i class="rub" aria-hidden="true">${ruban(x.id)}</i><span><b>${dFr(x.d)}${x.h ? ' <small class="in">' + x.h + '</small>' : ''}</b><small>${dur(x.min)} · ${x.min ? Math.round(x.km / x.min * 60) : 0} km/h</small></span><span class="rv"><b class="amt">${fmt(x.km)} km</b>${ic(I.chev, 18, 2.6)}</span></button>`).join('') + (l.length > n ? `<button class="btn ghost" data-act="moreR">Voir plus</button>` : '');
   },
   /* Un trajet : sa trace, ses chiffres, une image à partager */
   rdHd: () => { const r = T.ride; return r ? `<button class="rb sm" data-act="tab" data-arg="trips" aria-label="Revenir aux trajets">${ic(I.left, 22, 2.4)}</button><div><h1 class="h1">${dFr(ldate(r.t))}</h1><p class="sub">${hmT(r.t)} · ${esc(bikeName())}</p></div>` : ''; },
@@ -2729,14 +2780,14 @@ const liveCard = () => `<div class="card recc"><div class="st"><i class="dot on"
 /* ---------- Appli téléphone : écrans ---------- */
 const dots = n => `<div class="obt">${n ? `<button class="rb sm" data-act="step" data-arg="${n - 1}" aria-label="Étape précédente">${ic(I.left, 22, 2.4)}</button>` : ''}<div class="dots" role="img" aria-label="Étape ${n + 1} sur 3">${[0, 1, 2].map(i => `<i class="${i === n ? 'on' : ''}"></i>`).join('')}</div></div>`;
 const navRow = (act, arg, t, ico, k, v) => `<button class="row nv" data-act="${act}"${arg ? ` data-arg="${arg}"` : ''}>${ico ? ict(ico, k, 18) : ''}<b>${t}</b><span class="rv">${v ? `<span>${v}</span>` : ''}${ic(I.chev, 18, 2.6)}</span></button>`;
-const pv = (cap, cls) => `<div class="card pv fd ${cls || ''}"><div class="pvw"><div data-slot="mini"></div><button class="pvb" data-act="full" aria-label="Voir l'écran de la moto en grand"></button></div>${cap || ''}</div>`;
+const pv = (cap, cls, haut) => `<div class="card pv fd ${cls || ''}">${haut || ''}<div class="pvw"><div data-slot="mini"></div><button class="pvb" data-act="full" aria-label="Voir l'écran de la moto en grand"></button></div>${cap || ''}</div>`;
 const bikeScreen = (top, bottom) => `<div class="col sb"><div class="grp">${top}<div class="card bikebig fd"><div data-r="hero2"></div><div class="bname" data-r="bikeArt"></div></div><div class="seg full fd" role="group" aria-label="Marque" data-r="brands"></div><div class="models fd" role="group" aria-label="Modèle" data-r="models"></div><p class="fine fd">Compatibilité d'après la liste publique du projet open-cfmoto. « Communauté » signifie confirmée par des utilisateurs. Ta moto n'y est pas ? Choisis « Autre ».</p></div><div class="foot fd">${bottom}</div></div>`;
 const SC = {
-  ob0: () => `<div class="col sb"><div class="grp">${dots(0)}<div class="fd"><h1 class="h1 xl">Ta moto, suivie et à ta façon.</h1><p class="sub">Un carnet qui se remplit presque tout seul. Et ton tableau de bord sur l'écran de la moto, s'il est compatible.</p></div>${pv()}<ul class="feat fd"><li>${ict(I.nav, COL.fuel)}<span><b>Carte, musique, météo</b> sur l'écran de la moto</span></li><li>${ict(I.wrench, COL.ent)}<span><b>Entretien et trajets</b> suivis pour toi</span></li><li>${ict(I.eur, COL.eur)}<span><b>Budget du mois</b> et coût au kilomètre</span></li></ul></div><div class="grp fd"><label class="lbl" for="pseudo">Ton pseudo</label><input id="pseudo" class="inp" data-enter="start" maxlength="20" autocomplete="off" placeholder="Par exemple Lou" value="${esc(S.pseudo)}"><button class="btn pri" data-act="start">Commencer</button>${NATIVE ? '' : '<div class="duo"><button class="btn" data-act="quick" data-arg="Google">Avec Google</button><button class="btn" data-act="quick" data-arg="Facebook">Avec Facebook</button></div>'}<p class="fine">${NATIVE ? 'Tes réglages et tes trajets restent sur ce téléphone.' : 'Prototype : rien n\'est envoyé. Connexion rapide simulée.'}</p></div></div>`,
+  ob0: () => `<div class="col sb"><div class="grp"><div class="obm">${marque()}${dots(0)}</div><div class="fd"><h1 class="h1 xl">La route devant toi.<br>La moto à jour.</h1><p class="sub">Le prochain virage sur l'écran de ta moto, s'il est compatible. Son carnet sur ton téléphone.</p></div>${pv()}<ul class="feat fd"><li>${ict(I.nav, COL.fuel)}<span><b>Carte, essence, musique</b> en un coup d'œil</span></li><li>${ict(I.wrench, COL.ent)}<span><b>Entretien et trajets</b> suivis pour toi</span></li><li>${ict(I.eur, COL.eur)}<span><b>Budget du mois</b> et coût au kilomètre</span></li></ul></div><div class="grp fd"><label class="lbl" for="pseudo">Ton pseudo</label><input id="pseudo" class="inp" data-enter="start" maxlength="20" autocomplete="off" placeholder="Par exemple Lou" value="${esc(S.pseudo)}"><button class="btn pri" data-act="start">Commencer</button>${NATIVE ? '' : '<div class="duo"><button class="btn" data-act="quick" data-arg="Google">Avec Google</button><button class="btn" data-act="quick" data-arg="Facebook">Avec Facebook</button></div>'}<p class="fine">${NATIVE ? 'Tes réglages et tes trajets restent sur ce téléphone.' : 'Prototype : rien n\'est envoyé. Connexion rapide simulée.'}</p></div></div>`,
   ob1: () => bikeScreen(`${dots(1)}<div class="fd"><h1 class="h1">Ta moto</h1><p class="sub">Pour adapter l'écran et le suivi d'entretien.</p></div>`, `<span data-r="obFoot" style="display:contents"></span>`),
   ob2: () => `<div class="col sb"><div class="grp">${dots(2)}<div class="fd"><h1 class="h1">Ton décor</h1><p class="sub">Animé sur le téléphone, fixe sur la moto. Tu pourras en changer.</p></div>${S.dash ? pv() : ''}<div class="tmg ob fd" data-r="obTh"></div></div><div class="foot fd"><button class="btn pri" data-act="finish">Terminer</button></div></div>`,
   bike: () => bikeScreen(`<div class="hd fd" style="align-items:center;justify-content:flex-start;gap:12px"><button class="rb sm" data-act="bikeCancel" aria-label="Annuler et revenir">${ic(I.left, 22, 2.4)}</button><h1 class="h1" style="font-size:27px">Changer de moto</h1></div>`, `<button class="btn pri" data-act="bikeOk">Enregistrer</button>`),
-  home: () => `<div class="col home"><div class="hd fd" data-r="homeHd"></div><div class="fd" data-r="homeErr"></div><div class="fd" data-r="homeLive"></div><div class="card go fd" data-r="homeGo"></div><div class="grp hbot fd" data-r="homeBot"></div><div class="card stc fd" data-r="steps"></div>${S.dash ? `${pv('<div class="cap" data-r="cap"></div>', 'pvc')}<div class="modes fd" role="group" aria-label="Choisir l'affichage" data-r="modes"></div>` : ''}<div class="card now fd" data-r="now"></div></div>`,
+  home: () => `<div class="col home"><div class="hd fd" data-r="homeHd"></div><div class="fd" data-r="homeErr"></div><div class="fd" data-r="homeLive"></div><div class="card go fd" data-r="homeGo"></div><div class="grp hbot fd" data-r="homeBot"></div><div class="card stc fd" data-r="steps"></div>${S.dash ? `${pv('<div class="cap" data-r="cap"></div>', 'pvc', '<div data-r="choix"></div>')}<div class="modes fd" role="group" aria-label="Choisir l'affichage" data-r="modes"></div>` : ''}<div class="card now fd" data-r="now"></div></div>`,
   remote: () => `<div class="col sb"><div class="hd fd" style="align-items:center;justify-content:flex-start;gap:12px"><button class="rb sm" data-act="tab" data-arg="home" aria-label="Revenir à l'accueil">${ic(I.left, 22, 2.4)}</button><h1 class="h1">Télécommande</h1></div>${pv('', 'small')}<div class="grp fd"><div class="padw" role="group" aria-label="Croix directionnelle"><button class="u" data-act="pad" data-arg="up" aria-label="Haut">${ic(I.up, 32, 2.6)}</button><button class="dn" data-act="pad" data-arg="down" aria-label="Bas">${ic(I.down, 32, 2.6)}</button><button class="l" data-act="pad" data-arg="left" aria-label="Gauche">${ic(I.left, 32, 2.6)}</button><button class="r" data-act="pad" data-arg="right" aria-label="Droite">${ic(I.right, 32, 2.6)}</button><button class="ok" data-act="pad" data-arg="ok" aria-label="OK, valider">OK</button></div><p class="hint" data-r="hint"></p></div><div class="grp fd"><div class="tri"><button data-act="pad" data-arg="back">${ic(I.back, 22)}<span>Retour</span></button><button data-act="pad" data-arg="menu">${ic(I.grid, 22)}<span>Applis</span></button><button data-act="say" data-arg="${NATIVE ? 'Commande vocale : pas encore disponible.' : 'Dans la vraie appli, ce bouton lancera l\'assistant vocal du téléphone.'}">${ic(I.mic, 22)}<span>Vocal</span></button></div><div class="card media" data-r="media"></div></div></div>`,
   moto: () => `<div class="col"><div class="hd fd" style="align-items:center"><h1 class="h1">Ma moto</h1><button class="rb" data-act="prefs" data-arg="moto" aria-label="Réglages">${ic(I.gear, 22, 1.8)}</button></div><div class="seg full fd" role="group" aria-label="Partie de Ma moto" data-r="mseg"></div><div class="card alertc fd" data-r="alert"></div>
 <div class="grp sec" data-sec="ent"><div class="card ent" data-r="ent"></div><div class="card bikec binfo" data-r="bike"></div><div class="card todo" data-r="todo"></div><div class="lbl" id="papiers">Papiers</div><div class="card pad" data-r="due"></div></div>
@@ -2745,9 +2796,9 @@ const SC = {
   trips: () => `<div class="col"><div class="fd"><h1 class="h1">Trajets</h1></div><div class="fd" data-r="tripBot"></div><div class="card wk fd" data-r="week"></div><div class="card tri3 fd" data-r="tot"></div><div class="lbl fd">Derniers trajets</div><div class="card pad fd" data-r="rides"></div></div>`,
   ride: () => `<div class="col"><div class="hd rdh fd" data-r="rdHd"></div><div class="card trc fd" data-r="rdMap"></div><div class="card pad fd" data-r="rdSt"></div><div class="grp fd"><button class="btn pri" data-act="rdShare">${ic(I.share, 20, 2.2)}<span>Partager en image</span></button>${NATIVE ? `<button class="btn" data-act="rdOsm">${ic(I.pin, 20, 2.2)}<span>Voir sur la carte</span></button>` : ''}<button class="btn ghost del" data-act="rdDel">Supprimer ce trajet</button></div></div>`,
   prefs: () => `<div class="col"><div class="hd fd" style="align-items:center"><h1 class="h1">Réglages</h1><button class="chipb pri" data-act="prefsOk">Terminé</button></div><div class="card pad fd" data-r="prof"></div><div class="lbl fd">Rappels</div><div class="card pad fd" data-r="notif"></div><div class="lbl fd">Réservoir et entretien</div><div class="card pad fd" data-r="setFuel"></div>${NATIVE ? (S.dash ? '<div class="lbl fd">Connexion à la moto</div><div class="card pad fd" data-r="natRows"></div>' : '') + '<div class="lbl fd">Mes données</div><div class="card pad fd" data-r="dataRows"></div><div class="lbl fd">À propos</div><div class="card pad fd" data-r="aboutRows"></div>' : ''}<div class="grp fd">${NATIVE ? '' : `<button class="btn" data-act="notifDemo">${ic(I.bell, 22)}<span>Voir un exemple de rappel</span></button>`}<button class="btn${NATIVE ? ' danger' : ' ghost'}" data-act="reset">${NATIVE ? 'Tout réinitialiser' : 'Réinitialiser le prototype'}</button></div></div>`,
-  priv: () => { const it = (i, k, t, s) => `<div class="pvr">${ict(i, k, 19)}<span><b>${t}</b><span>${s}</span></span></div>`; return `<div class="col"><div class="hd rdh fd"><button class="rb sm" data-act="tab" data-arg="prefs" aria-label="Revenir aux réglages">${ic(I.left, 22, 2.4)}</button><div><h1 class="h1">Confidentialité</h1></div></div><p class="sub fd" style="margin:0">Pas de compte, pas de publicité, pas de statistiques. Motiq ne reçoit rien.</p><div class="lbl fd">Reste sur ton téléphone</div><div class="card pad fd">${it(I.route, COL.trip, 'Tes trajets', 'Tracés, vitesses et dates. Tu les effaces un par un dans Trajets.')}${it(I.wrench, COL.ent, 'Ton carnet et tes pleins', 'Ils sortent seulement si tu touches Partager ou Sauvegarder.')}${it(I.lock, COL.grey, 'Le Wi-Fi de ta moto', 'Son mot de passe reste ici, même dans la sauvegarde Google.')}</div><div class="lbl fd">Sort de ton téléphone</div><div class="card pad fd">${it(I.pin, COL.fuel, 'La zone de carte affichée', 'Demandée à OpenStreetMap quand une carte est à l\'écran.')}${it(I.drop, COL.fuel, 'Ta position, arrondie à 1 km', 'Envoyée à MET Norway pour la météo, toutes les 30 minutes environ.')}${it(I.nav, COL.eur, 'Tes recherches d\'adresse', 'Seulement si tu te sers de la carte intégrée : Photon, Nominatim, OSRM.')}</div><p class="fine fd">Comme tout site, ces services voient aussi ton adresse IP. Waze et Google Maps suivent leurs propres règles. Météo : MET Norway (CC BY 4.0). Cartes : © contributeurs OpenStreetMap. Le texte complet est livré avec le code source.</p></div>`; },
+  priv: () => { const it = (i, k, t, s) => `<div class="pvr">${ict(i, k, 19)}<span><b>${t}</b><span>${s}</span></span></div>`; return `<div class="col"><div class="hd rdh fd"><button class="rb sm" data-act="tab" data-arg="prefs" aria-label="Revenir aux réglages">${ic(I.left, 22, 2.4)}</button><div><h1 class="h1">Confidentialité</h1></div></div><p class="sub fd" style="margin:0">Pas de compte, pas de publicité, pas de statistiques. Motiq ne reçoit rien.</p><div class="lbl fd">Reste sur ton téléphone</div><div class="card pad fd">${it(I.route, COL.trip, 'Tes trajets', 'Tracés, vitesses et dates. Tu les effaces un par un dans Trajets.')}${it(I.wrench, COL.ent, 'Ton carnet et tes pleins', 'Ils sortent seulement si tu touches Partager ou Sauvegarder.')}${it(I.lock, COL.grey, 'Le Wi-Fi de ta moto', 'Son mot de passe reste ici, même dans la sauvegarde Google.')}</div><div class="lbl fd">Sort de ton téléphone</div><div class="card pad fd">${it(I.pin, COL.fuel, 'La zone de carte affichée', 'Demandée à OpenFreeMap par carrés de 1,7 km environ, quand une carte est à l\'écran.')}${it(I.drop, COL.fuel, 'Ta position, arrondie à 1 km', 'Envoyée à MET Norway pour la météo, toutes les 30 minutes environ.')}${it(I.nav, COL.eur, 'Tes recherches d\'adresse', 'Seulement si tu te sers de la carte intégrée : Photon, Nominatim, OSRM.')}</div><p class="fine fd">Comme tout site, ces services voient aussi ton adresse IP. Waze et Google Maps suivent leurs propres règles. Météo : MET Norway (CC BY 4.0). Carte : OpenFreeMap, © OpenMapTiles, données © contributeurs OpenStreetMap. Le texte complet est livré avec le code source.</p></div>`; },
   themes: () => `<div class="col"><div class="hd fd" style="align-items:flex-end"><div><h1 class="h1">Thèmes</h1><p class="sub">Un décor animé, une couleur, une ambiance.</p></div><div class="tmn" data-r="thNow"></div></div><div class="seg full fd" role="group" aria-label="Filtrer les thèmes" data-r="thSeg"></div><div class="tmg fd" data-r="thGrid"></div><div class="lbl fd">Options</div><div class="card pad tmo fd" data-r="thOpt"></div><div class="card tmx fd" data-r="thCustom"></div><p class="fine fd">Sur l'écran de la moto, le décor reste fixe pour ne pas distraire. Pour régler le fond et la couleur à la main : icône en haut à droite de l'accueil.</p></div>`,
-  settings: () => `<div class="col"><div class="hd fd" style="align-items:center"><h1 class="h1">Écran de la moto</h1><button class="chipb pri" data-act="tab" data-arg="home">Terminé</button></div><div class="stick fd">${pv()}</div><div class="lbl fd">Fond d'écran</div><div class="walls fd" data-r="walls"></div><div class="card pad fd" data-r="look"></div><div class="lbl fd">Affichage</div><div class="card pad fd" data-r="prefs"></div><div class="lbl fd">Widgets du mode Route</div><div class="card pad fd" data-r="wid"></div>${NATIVE ? '' : '<div class="grp fd"><div class="cl"><claude-comment></claude-comment><claude-share></claude-share></div></div>'}</div>`
+  settings: () => `<div class="col"><div class="hd fd" style="align-items:center"><h1 class="h1">Écran de la moto</h1><button class="chipb pri" data-act="tab" data-arg="home">Terminé</button></div><div class="stick fd">${pv()}</div><div class="lbl fd">Fond d'écran</div><div class="walls fd" data-r="walls"></div><div class="card pad fd" data-r="look"></div><div class="lbl fd">Affichage</div><div class="card pad fd" data-r="prefs"></div><div class="lbl fd">Widgets du mode Route</div><div class="card pad fd" data-r="wid"></div>${NATIVE ? '<p class="fine fd">Carte : OpenFreeMap, © OpenMapTiles, données © contributeurs OpenStreetMap. Météo : MET Norway (CC BY 4.0).</p>' : '<div class="grp fd"><div class="cl"><claude-comment></claude-comment><claude-share></claude-share></div></div>'}</div>`
 };
 
 /* ---------- Rendu ---------- */
@@ -2936,6 +2987,31 @@ function trimTrack(pts, id) {
   return r.length > 2 ? r : [];
 }
 const EXTRACK = Array.from({ length: 90 }, (_, i) => { const t = i / 89; return [45.9 + t * .16 + Math.sin(t * 9) * .022, 6.12 + t * .1 + Math.cos(t * 7) * .045 + Math.sin(t * 23) * .006]; });
+/* Petite trace d'un trajet, en ruban comme le signe. Chaque trajet n'est relu qu'une fois, un par un, quand la liste est à l'écran. */
+const MKEY = 'motoproto.rubans';
+let RUB = null, rubTm = 0;
+function ruban(id) {
+  if (!RUB) { try { RUB = JSON.parse(store.get(MKEY) || '{}') || {}; } catch (e) { RUB = {}; } }
+  const d = RUB[id];
+  if (d === undefined && !rubTm) rubTm = setTimeout(lisRuban, 350);
+  if (!d) return ic(I.route, 22, 2);
+  const z = d.slice(d.lastIndexOf('L') + 1).split(' ');
+  return `<svg viewBox="0 0 60 46" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${d}" stroke="currentColor" stroke-opacity=".25" stroke-width="7"/><path d="${d}" stroke="currentColor" stroke-width="3.200"/><circle cx="${z[0]}" cy="${z[1]}" r="3.600" fill="#FFFFFF"/></svg>`;
+}
+function lisRuban() {
+  rubTm = 0;
+  if (S.tab !== 'trips' || document.hidden) return;
+  const l = (S.real ? TR.map(x => x.id || String(x.t)) : S.rides.map((x, i) => 'ex' + i)).slice(0, T.rn || 5), id = l.find(x => RUB[x] === undefined);
+  if (id === undefined) return;
+  let p = [];
+  try { p = NATIVE ? JSON.parse(nat('track', id) || '[]') : EXTRACK; } catch (e) { p = []; }
+  RUB[id] = '';
+  if (p.length > 5) { const k = Math.max(1, Math.floor(p.length / 44)), q = fitTrack(p, 60, 46, 6).filter((x, i, a) => i % k === 0 || i === a.length - 1); RUB[id] = q.map((x, i) => (i ? 'L' : 'M') + x[0].toFixed(1) + ' ' + x[1].toFixed(1)).join(''); }
+  const garde = Object.keys(RUB); if (garde.length > 80) garde.slice(0, garde.length - 60).forEach(x => { delete RUB[x]; });
+  store.set(MKEY, JSON.stringify(RUB));
+  refresh();
+  rubTm = setTimeout(lisRuban, 40);
+}
 /* Image 1080 x 1350 : le décor choisi, la trace en blanc, les chiffres. Ni carte, ni adresse, ni vitesse max. */
 async function shareCanvas(r, hide) {
   const W = 1080, H = 1350, c = document.createElement('canvas'), x = c.getContext('2d'), f = (w, s) => { x.font = w + ' ' + s + 'px Inter, sans-serif'; };
@@ -2965,7 +3041,11 @@ async function shareCanvas(r, hide) {
   const km = fmt(r.km >= 100 ? Math.round(r.km) : Math.round(r.km * 10) / 10);
   f(700, 230); x.letterSpacing = '-12px'; x.fillText(km, 66, 1112); const kw = x.measureText(km).width; f(600, 78); x.letterSpacing = '-1px'; x.fillText('km', 66 + kw + 14, 1112);
   let px = 80; [[dur(r.min), 'en selle'], [(r.min > 0 ? Math.round(r.km / r.min * 60) : 0) + ' km/h', 'de moyenne']].forEach(q => { f(700, 56); x.letterSpacing = '-1.500px'; x.fillText(q[0], px, 1214); const w = x.measureText(q[0]).width; f(500, 34); x.letterSpacing = '0px'; x.globalAlpha = .85; x.fillText(q[1], px, 1264); x.globalAlpha = 1; px += Math.max(w, x.measureText(q[1]).width) + 70; });
-  f(700, 44); x.letterSpacing = '-1px'; x.textAlign = 'right'; x.fillText('Motiq', W - 80, 1264); x.textAlign = 'left';
+  /* le signe et le nom, comme dans l'appli */
+  f(700, 50); x.letterSpacing = '-2.500px'; const nw = x.measureText('Motiq').width; x.fillText('Motiq', W - 80 - nw, 1262);
+  x.save(); x.translate(W - 80 - nw - 74, 1190); x.scale(1.02, 1.02); x.translate(-20, -4); x.lineCap = 'round';
+  const sg = new Path2D(SIGNE); x.strokeStyle = '#FFFFFF'; x.globalAlpha = .26; x.lineWidth = 15; x.stroke(sg); x.globalAlpha = 1; x.lineWidth = 8.5; x.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--a').trim() || '#0A84FF'; x.stroke(sg);
+  x.beginPath(); x.arc(33.8, 77.7, 7.2, 0, 7); x.fillStyle = '#FFFFFF'; x.fill(); x.beginPath(); x.arc(33.8, 77.7, 2.9, 0, 7); x.fillStyle = x.strokeStyle; x.fill(); x.restore();
   return c;
 }
 async function shareView() {
@@ -3048,13 +3128,18 @@ const A = {
   start() { const p = $('#pseudo'); S.pseudo = p ? p.value.trim().slice(0, 20) : ''; S.step = 1; nav(); },
   step(n) { S.step = +n; nav(); },
   finish() { S.onboarded = true; S.tab = 'home'; S.mode = S.home; nav(); toast(S.pseudo ? 'Bienvenue ' + S.pseudo + ' !' : 'Bienvenue !'); },
-  other() { sheet(`<h2>Autre affichage sur la moto</h2><p class="sub" style="margin:0">Ces écrans viennent de l'appli d'origine : ils n'ont pas encore notre design.</p><div class="grp"><button class="btn" data-act="natgo" data-arg="aa">${ic(I.nav, 22)}<span>Waze ou Google Maps</span></button><button class="btn" data-act="natgo" data-arg="map">${ic(I.route, 22)}<span>Carte et itinéraire intégrés</span></button><button class="btn" data-act="natgo" data-arg="mirror">${ic(I.cast, 22)}<span>Miroir du téléphone</span></button><button class="btn ghost" data-act="sheetx">Annuler</button></div>`); },
+  other() {
+    const c = (act, arg, i, k, t, x) => `<button class="chc" data-act="${act}" data-arg="${arg}">${i.length > 200 ? `<i class="ict" style="--k:${k}" aria-hidden="true">${i.replace('<svg ', '<svg class="mqs" ')}</i>` : ict(i, k, 24)}<span class="ntx"><b>${t}</b><span>${x}</span></span>${ic(I.chev, 18, 2.6)}</button>`;
+    sheet(`<h2>Sur l'écran de la moto</h2><p class="sub" style="margin:0">Motiq reste ton écran de départ. Tu peux en changer quand tu veux.</p><div class="card chl">${c('notre', '', signe, '#14181F', 'Motiq', 'Prochain virage, carte, essence et entretien.')}${c('natgo', 'aa', I.nav, COL.fuel, 'Waze ou Google Maps', 'Guidage, trafic et alertes, avec Android Auto.')}${c('natgo', 'map', I.route, '#1E8E3E', 'Itinéraire', 'Cherche une adresse ou suis une trace GPX.')}${c('natgo', 'mirror', I.cast, '#7A3FD1', 'Mon téléphone', "Tout son écran, à l'identique. À l'arrêt seulement.")}</div><button class="btn ghost" data-act="sheetx">Annuler</button>`);
+  },
+  notre() { A.sheetx(); if (S.conn === 'off') A.conn(); },
   natgo(k) { A.sheetx(); nat(k); },
   mediaAsk() {
     if (S.mu && S.mu.ok) { nat('mediaAccess'); return; }
     sheet(`<h2>Titre de la musique</h2><p class="sub" style="margin:0">Android range ça dans « Accès aux notifications ». L'appli y lit seulement le titre en cours, jamais tes notifications.</p><p class="sub" style="margin:0">Interrupteur gris ? Ouvre les réglages Android de l'appli, touche les trois points en haut à droite, puis « Autoriser les paramètres restreints ».</p><div class="grp"><button class="btn pri" data-act="natgo" data-arg="mediaAccess">Ouvrir le réglage</button><button class="btn" data-act="sheetx">Plus tard</button></div>`);
   },
   natstop() { nat('stop'); },
+  virT() { S.virage = S.virage === false; update(); },
   conn() {
     T.err = '';
     if (NATIVE) { if (S.conn === 'off') { S.conn = 'busy'; T.cdet = ''; T.other = false; update(); nat('connect'); } else nat('stop'); return; }
@@ -3325,7 +3410,7 @@ const A = {
   full() { if (!fullDash) fullDash = makeDash($('#fulldash'), true); $('#full').classList.add('on'); layoutFull(); fullDash.update(); },
   unfull() { $('#full').classList.remove('on'); },
   reset() { sheet(`<h2>Tout remettre à zéro ?</h2><p class="sub" style="margin:0">Ton profil, ta moto, tes réglages et tes photos seront effacés de cet appareil.${NATIVE ? ' La moto enregistrée pour la connexion sera oubliée aussi. Tes trajets, eux, sont gardés : tu peux les supprimer dans « Tous les trajets ».' : ''}</p><div class="grp"><button class="btn danger" data-act="resetOk">Tout effacer</button><button class="btn ghost" data-act="sheetx">Annuler</button></div>`); },
-  resetOk() { A.sheetx(); store.del(KEY); store.del(PKEY); store.del(PSKEY); store.del(BKEY); photo = ''; photoS = ''; bphoto = ''; setOwn(); thEnd(); const keep = { mu: S.mu, wx: S.wx, pos: S.pos, perm: S.perm }; T.ride = null; T.mseg = 'ent'; T.err = ''; S = clone(DEF); if (NATIVE) Object.assign(S, keep); if (NATIVE) { S.conn = 'off'; T.other = false; T.cdet = ''; nat('forget'); syncTrips(); } T.ring = false; T.bikeBak = null; nav(); toast(NATIVE ? 'Tout est remis à zéro' : 'Prototype remis à zéro'); }
+  resetOk() { A.sheetx(); store.del(KEY); store.del(PKEY); store.del(PSKEY); store.del(BKEY); store.del('motoproto.rubans'); RUB = null; photo = ''; photoS = ''; bphoto = ''; setOwn(); thEnd(); const keep = { mu: S.mu, wx: S.wx, pos: S.pos, perm: S.perm }; T.ride = null; T.mseg = 'ent'; T.err = ''; S = clone(DEF); if (NATIVE) Object.assign(S, keep); if (NATIVE) { S.conn = 'off'; T.other = false; T.cdet = ''; nat('forget'); syncTrips(); } T.ring = false; T.bikeBak = null; nav(); toast(NATIVE ? 'Tout est remis à zéro' : 'Prototype remis à zéro'); }
 };
 /* CARTE-DEBUT */
 /* ---------- Onglet Motards : zones, écran et actions ---------- */
