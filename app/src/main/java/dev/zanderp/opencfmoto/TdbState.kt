@@ -32,6 +32,16 @@ object TdbState {
     /** Bike page: show a short message on the dash (any thread). */
     @Volatile var sayListener: ((String) -> Unit)? = null
 
+    /**
+     * Phone page: the rider pressed something on the bike (any thread). A handlebar button ("next",
+     * "prev", "ok", "back", "menu", "left"…) or a tap on the bike's touchscreen ("act:mode|moto").
+     */
+    @Volatile var inputListener: ((String) -> Unit)? = null
+
+    fun input(what: String) {
+        try { inputListener?.invoke(what) } catch (_: Exception) {}
+    }
+
     /** Phone page: [dashLive] changed (any thread). */
     @Volatile var liveListener: (() -> Unit)? = null
 

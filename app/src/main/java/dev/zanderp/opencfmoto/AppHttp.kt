@@ -10,6 +10,7 @@ import android.net.NetworkCapabilities
 import android.net.NetworkRequest
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import okhttp3.Dns
 import okhttp3.OkHttpClient
 import java.io.IOException
@@ -31,9 +32,12 @@ import java.util.concurrent.TimeUnit
  * pinned to a validated internet network — preferably cellular — via [internetNetwork].
  */
 object AppHttp {
+    /** Our own repository: map services must be able to reach us, not the original author. */
+    const val SOURCE_URL = "https://github.com/GitMins2/open-cfmoto"
+
     /** Identifying UA required by the OSM/Nominatim/Overpass usage policies. */
     val USER_AGENT: String =
-        "OpenCfMoto/${BuildConfig.VERSION_NAME} (moto dash map; +https://github.com/zanderp/open-cfmoto)"
+        "Motiq/${BuildConfig.VERSION_NAME} (moto dash map, modified OpenCfMoto; +$SOURCE_URL)"
 
     private const val MAX_RESPONSE_BYTES = 8 * 1024 * 1024 // guard against runaway responses
     /** Long road routes (steps + full geometry) routinely exceed 8 MB on public demos. */
@@ -49,20 +53,29 @@ object AppHttp {
     @Volatile private var mapLibreReady = false
     private val mainHandler = Handler(Looper.getMainLooper())
 
+    /** Last time something needed the uplink (elapsedRealtime). */
+    @Volatile private var neededAt = 0L
+
     /** Called once from [OpenCfMotoApp] so we can reach an internet-capable network while riding. */
     fun init(ctx: Context) {
         appContext = ctx.applicationContext
-        ensureCellularUplink()
     }
 
     /**
      * Keep a cellular (or other internet) network requested so Android doesn't park mobile data
      * while the process default route is the bike's captive Wi‑Fi.
+     *
+     * Everything that is about to go online calls this. It used to hold the request for as long as the
+     * app was alive, which kept mobile data awake for nothing. Now the request exists only while the
+     * bike's Wi‑Fi is up or being joined, or when the phone's own connection has no internet and a map
+     * asks for pictures; [watch] gives it back [IDLE_MS] after the last need.
      */
+    @Synchronized
     fun ensureCellularUplink() {
         val cm = appContext?.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
             ?: return
-        if (cellularCallback != null) return
+        neededAt = SystemClock.elapsedRealtime()
+        if (cellularCallback != null || !uplinkNeeded()) return
         val cb = object : ConnectivityManager.NetworkCallback() {
             override fun onAvailable(network: Network) {
                 heldCellular = network
@@ -98,6 +111,54 @@ object AppHttp {
                 cellularCallback = null
             }
         }
+        mainHandler.removeCallbacks(watch)
+        if (cellularCallback != null) mainHandler.postDelayed(watch, CHECK_MS)
+    }
+
+    /** Gives mobile data back once nothing needs it any more. */
+    private val watch = object : Runnable {
+        override fun run() {
+            if (cellularCallback == null) return
+            val now = SystemClock.elapsedRealtime()
+            if (bikeLinked()) neededAt = now
+            if (now - neededAt >= IDLE_MS) releaseUplink() else mainHandler.postDelayed(this, CHECK_MS)
+        }
+    }
+
+    @Synchronized
+    private fun releaseUplink() {
+        val cb = cellularCallback ?: return
+        cellularCallback = null
+        heldCellular = null
+        val cm = appContext?.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
+        try { cm?.unregisterNetworkCallback(cb) } catch (_: Exception) {}
+        LogBus.log("[NET] uplink released: the bike is gone and nothing is loading")
+        applyMapLibreClientAsync()
+    }
+
+    /**
+     * The bike's Wi‑Fi is up, or being joined. "Reconnecting" and "waiting for the bike" do not count on
+     * their own: the bike may be parked for hours, and [BikeWifi] asks again as soon as it is back.
+     */
+    private fun bikeLinked(): Boolean {
+        if (BikeWifi.currentNetwork != null || BikeWifiP2p.isConnected) return true
+        return when (ConnectionState.phase) {
+            Phase.STARTING_AA, Phase.AA_VIDEO_LIVE, Phase.JOINING_WIFI, Phase.PXC_CONNECTING,
+            Phase.STREAMING, Phase.MIRRORING -> true
+            else -> false
+        }
+    }
+
+    /** False when the phone's own connection (home Wi‑Fi, plain mobile data) is enough. */
+    private fun uplinkNeeded(): Boolean = bikeLinked() || !defaultOnline()
+
+    private fun defaultOnline(): Boolean {
+        val cm = appContext?.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
+            ?: return false
+        if (cm.boundNetworkForProcess != null) return false // still pinned to the bike
+        val caps = cm.getNetworkCapabilities(cm.activeNetwork ?: return false) ?: return false
+        return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+            caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
     }
 
     /**
@@ -148,10 +209,13 @@ object AppHttp {
         return cm.getNetworkCapabilities(n)?.hasTransport(NetworkCapabilities.TRANSPORT_VPN) == true
     }
 
-    /** Open the URL over a validated-internet network when one exists, else the process default. */
+    /**
+     * Open the URL over a validated-internet network when one exists, else the process default. Away
+     * from the bike the default is the right choice: home Wi‑Fi costs no mobile data.
+     */
     private fun open(url: String): HttpURLConnection {
         val u = URL(url)
-        val net = internetNetwork()
+        val net = if (uplinkNeeded()) internetNetwork() else null
         val conn = net?.openConnection(u) ?: u.openConnection()
         return conn as HttpURLConnection
     }
@@ -203,7 +267,8 @@ object AppHttp {
 
     @Synchronized
     private fun rebuildMapLibreClient(): OkHttpClient {
-        val net = internetNetwork()
+        // Away from the bike: no pin, so that the map follows when the phone changes network.
+        val net = if (uplinkNeeded()) internetNetwork() else null
         val builder = OkHttpClient.Builder()
             .connectTimeout(20, TimeUnit.SECONDS)
             .readTimeout(30, TimeUnit.SECONDS)
@@ -232,6 +297,9 @@ object AppHttp {
         }
         return client
     }
+
+    private const val IDLE_MS = 3 * 60_000L
+    private const val CHECK_MS = 30_000L
 
     private val lastCallByHost = ConcurrentHashMap<String, Long>()
 

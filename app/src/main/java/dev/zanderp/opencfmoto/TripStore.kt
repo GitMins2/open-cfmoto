@@ -20,6 +20,10 @@ object TripStore {
         File(ctx.applicationContext.filesDir, "trips").apply { if (!exists()) mkdirs() }
 
     fun save(ctx: Context, trip: Trip) {
+        runCatching { File(dir(ctx), "${trip.id}.json").writeText(encode(trip)) }
+    }
+
+    internal fun encode(trip: Trip): String {
         val obj = JSONObject()
             .put("id", trip.id)
             .put("start", trip.start)
@@ -32,8 +36,12 @@ object TripStore {
             pts.put(JSONArray().put(p.lat).put(p.lon).put(p.time).put(p.speedMs.toDouble()))
         }
         obj.put("points", pts)
-        runCatching { File(dir(ctx), "${trip.id}.json").writeText(obj.toString()) }
+        return obj.toString()
     }
+
+    /** Ids of the saved trips (file names only: nothing is parsed). */
+    fun ids(ctx: Context): List<String> =
+        dir(ctx).list { _, name -> name.endsWith(".json") }?.map { it.removeSuffix(".json") } ?: emptyList()
 
     /** All saved trips, most recent first. */
     fun list(ctx: Context): List<Trip> {
@@ -50,7 +58,7 @@ object TripStore {
         runCatching { File(dir(ctx), "$id.json").delete() }
     }
 
-    private fun parse(file: File): Trip? = runCatching {
+    internal fun parse(file: File): Trip? = runCatching {
         val o = JSONObject(file.readText())
         val ptsArr = o.optJSONArray("points") ?: JSONArray()
         val points = ArrayList<TrackPoint>(ptsArr.length())

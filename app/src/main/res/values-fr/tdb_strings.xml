@@ -18,4 +18,10 @@
     <string name="tdb_trip_idle">Démarre quand tu roules</string>
     <string name="tdb_phone_battery">Téléphone %1$d %%</string>
     <string name="tdb_phone_charging">Téléphone %1$d %% · en charge</string>
+    <string name="tdb_trip_channel">Enregistrement des trajets</string>
+    <string name="tdb_trip_title">Trajet en cours</string>
+    <string name="tdb_trip_text">Ton trajet s\'enregistre sur ce téléphone uniquement.</string>
+    <string name="tdb_trip_stop">Arrêter et enregistrer</string>
+    <string name="tdb_media_access">Motiq : afficher la musique en cours</string>
+    <string name="tdb_reminders_channel">Rappels d\'entretien</string>
 </resources>

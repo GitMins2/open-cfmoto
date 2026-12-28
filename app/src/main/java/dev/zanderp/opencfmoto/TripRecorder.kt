@@ -32,6 +32,8 @@ class TripRecorder(private val appContext: Context) : LocationListener {
         val maxSpeedMs: Float,
         val hasFix: Boolean,
         val accuracyM: Int,
+        val startedAt: Long = 0L,
+        val idleMs: Long = 0L,
     )
 
     @Volatile var onStats: ((Stats) -> Unit)? = null
@@ -47,6 +49,8 @@ class TripRecorder(private val appContext: Context) : LocationListener {
     private var movingTimeMs = 0L
     private var maxSpeedMs = 0f
     private var startTime = 0L
+    private var activeAt = 0L // last time the bike moved, or when recording started (elapsedRealtime)
+    private var checkpointAt = 0L
     private var lastFix: Location? = null
     private var lastFixAt = 0L
     private var lastMovingAt = 0L
@@ -65,6 +69,7 @@ class TripRecorder(private val appContext: Context) : LocationListener {
         if (recording) return true
         if (!hasPermission() || lm == null || !gpsAvailable()) return false
         resetLeg()
+        activeAt = SystemClock.elapsedRealtime()
         recording = true
         try {
             lm.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1000L, 0f, this)
@@ -82,6 +87,8 @@ class TripRecorder(private val appContext: Context) : LocationListener {
         try { lm?.removeUpdates(this) } catch (_: Exception) {}
         recording = false
         finalizeLeg(save = true)
+        TripCheckpoint.clear(appContext)
+        TripService.stop(appContext)
         curSpeedKmh = 0
         hasFix = false
         emit()
@@ -92,6 +99,8 @@ class TripRecorder(private val appContext: Context) : LocationListener {
         try { lm?.removeUpdates(this) } catch (_: Exception) {}
         recording = false
         resetLeg()
+        TripCheckpoint.clear(appContext)
+        TripService.stop(appContext)
         curSpeedKmh = 0
         hasFix = false
         emit()
@@ -105,6 +114,8 @@ class TripRecorder(private val appContext: Context) : LocationListener {
         maxSpeedMs = maxSpeedMs,
         hasFix = hasFix,
         accuracyM = lastAccuracy,
+        startedAt = startTime,
+        idleMs = if (recording) SystemClock.elapsedRealtime() - activeAt else 0L,
     )
 
     override fun onLocationChanged(location: Location) {
@@ -122,10 +133,11 @@ class TripRecorder(private val appContext: Context) : LocationListener {
             distanceMeters += d
             movingTimeMs += dtMs
         }
-        if (moving) lastMovingAt = now
+        if (moving) { lastMovingAt = now; activeAt = now }
         else if (lastMovingAt > 0 && now - lastMovingAt > IDLE_SPLIT_MS && distanceMeters > 0) {
             // Parked long enough — bank this leg and start a fresh one, staying in recording mode.
             finalizeLeg(save = true)
+            TripCheckpoint.clear(appContext)
             resetLeg()
             speedMs = 0f
         }
@@ -138,6 +150,10 @@ class TripRecorder(private val appContext: Context) : LocationListener {
         points.add(TrackPoint(location.latitude, location.longitude, System.currentTimeMillis(), speedMs))
         lastFix = location
         lastFixAt = now
+        if (moving && now - checkpointAt > CHECKPOINT_MS) {
+            checkpointAt = now
+            legSoFar()?.let { TripCheckpoint.write(appContext, it) }
+        }
         emit()
     }
 
@@ -157,10 +173,10 @@ class TripRecorder(private val appContext: Context) : LocationListener {
         lastMovingAt = 0L
     }
 
-    private fun finalizeLeg(save: Boolean) {
-        if (!save) return
-        if (distanceMeters < MIN_SAVE_DISTANCE_M || movingTimeMs < MIN_SAVE_TIME_MS || points.size < 2) return
-        val trip = Trip(
+    /** The current leg as a trip, or null while it is too short to be worth keeping. */
+    private fun legSoFar(): Trip? {
+        if (distanceMeters < MIN_SAVE_DISTANCE_M || movingTimeMs < MIN_SAVE_TIME_MS || points.size < 2) return null
+        return Trip(
             id = startTime.toString(),
             start = startTime,
             end = System.currentTimeMillis(),
@@ -169,6 +185,11 @@ class TripRecorder(private val appContext: Context) : LocationListener {
             maxSpeedMs = maxSpeedMs,
             points = ArrayList(points),
         )
+    }
+
+    private fun finalizeLeg(save: Boolean) {
+        if (!save) return
+        val trip = legSoFar() ?: return
         TripStore.save(appContext, trip)
         LogBus.log("[trip] saved ride ${trip.distanceText()} in ${trip.durationText()}")
         try { onTripSaved?.invoke(trip) } catch (_: Exception) {}
@@ -183,5 +204,6 @@ class TripRecorder(private val appContext: Context) : LocationListener {
         private const val IDLE_SPLIT_MS = 3 * 60_000L    // parked > 3 min → split into a new leg
         private const val MIN_SAVE_DISTANCE_M = 100.0    // don't save trivial legs
         private const val MIN_SAVE_TIME_MS = 15_000L
+        private const val CHECKPOINT_MS = 2 * 60_000L    // a crash loses two minutes at most
     }
 }

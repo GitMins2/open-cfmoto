@@ -49,6 +49,26 @@ complete record):
                 shows its dashboard part. The original screen stays reachable
                 for Android Auto, mirroring and setup.
 
+  * 2026-12-27  Real rides in the "Trajets" tab (from the original recorder), no
+                invented starting data any more, fuel use worked out from two
+                full tanks. Map services now see this version's own name and
+                repository; Wi-Fi passwords are left out of cloud backups.
+                Rides keep recording with the phone locked (TripService).
+  * 2026-12-27  Real music (title, artist, controls) and real weather on the phone
+                and on the bike dashboard.
+  * 2026-12-27  Real street map (OpenStreetMap pictures) with the current position
+                and the ride so far, instead of the drawn sample map.
+  * 2026-12-27  Real phone notifications for the maintenance reminders.
+  * 2026-12-28  Bike screen redrawn for reading at a glance (large figures, light map by
+                day, low-fuel and ice warnings on every screen); handlebar buttons and the
+                bike's touchscreen now drive our dashboard. Fuel log with prices, cost per
+                kilometre, maintenance log that can be printed, exported and backed up,
+                ride details and a picture to share. Mobile data is requested only while
+                the bike is connected.
+
+Weather data: MET Norway (https://api.met.no), licensed under CC BY 4.0.
+Map pictures: (c) OpenStreetMap contributors (https://www.openstreetmap.org/copyright).
+
 Third-party material added by the modified version:
 
   * Inter typeface (Latin subset, embedded in assets/tdb/index.html).

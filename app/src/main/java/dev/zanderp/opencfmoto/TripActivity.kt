@@ -87,7 +87,7 @@ class TripActivity : AppCompatActivity() {
             != PackageManager.PERMISSION_GRANTED
         ) {
             ActivityCompat.requestPermissions(
-                this, arrayOf(Manifest.permission.ACCESS_FINE_LOCATION), REQ_LOCATION,
+                this, arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION), REQ_LOCATION,
             )
             return
         }
@@ -136,7 +136,7 @@ class TripActivity : AppCompatActivity() {
         window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         // A manual (non-projected) recording should be banked when the rider leaves; a projected ride
         // keeps logging in the foreground service.
-        if (!AndroidAutoService.isRunning && recorder.recording) recorder.stopAndSave()
+        if (!AndroidAutoService.isRunning && !TripAutoLog.manual && !TdbState.dashLive && recorder.recording) recorder.stopAndSave()
         super.onDestroy()
     }
 

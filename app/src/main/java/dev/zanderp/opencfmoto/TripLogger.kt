@@ -12,7 +12,10 @@ object TripLogger {
 
     fun get(context: Context): TripRecorder =
         instance ?: synchronized(this) {
-            instance ?: TripRecorder(context.applicationContext).also { instance = it }
+            instance ?: TripRecorder(context.applicationContext).also {
+                TripCheckpoint.recover(context.applicationContext) // a ride cut short by a crash
+                instance = it
+            }
         }
 
     val current: TripRecorder? get() = instance

@@ -1,3 +1,6 @@
+> **Motiq (modified version):** this page describes the original OpenCfMoto. The page that applies to
+> Motiq is [CONFIDENTIALITE.md](CONFIDENTIALITE.md) (French).
+
 # OpenCfMoto — Privacy & Permissions
 
 _Last updated: 2026-07-29_

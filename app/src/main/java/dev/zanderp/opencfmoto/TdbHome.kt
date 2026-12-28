@@ -16,6 +16,7 @@ import android.webkit.JavascriptInterface
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
@@ -41,9 +42,10 @@ class TdbHome(
     private val log: (String) -> Unit,
     private val onConnect: () -> Unit,
     private val onStop: () -> Unit,
-    /** Other things the page can ask for: "aa", "map", "mirror", "setup", "garage", "forget". */
+    /** Other things the page can ask for: "aa", "map", "mirror", "setup", "garage", "buttons", "trips", "source", "mediaAccess", "location", "gps", "notif", "forget". */
     private val onAction: (String) -> Unit,
-    private val pickImage: ((Uri?) -> Unit) -> Unit,
+    /** Android's file picker: kind of file (MIME type), then what to do with the choice. */
+    private val pickFile: (String, (Uri?) -> Unit) -> Unit,
 ) {
     private val main = Handler(Looper.getMainLooper())
     private val container = FrameLayout(activity)
@@ -51,12 +53,24 @@ class TdbHome(
     private var pageReady = false
     private var lastSent = ""
     private var lastPhase: Phase = ConnectionState.phase
+    private var lastTrip = ""
+    private var lastTripIds: List<String>? = null
+    private var lastDashLive = false
+    private var tripService = false
+    private var lastMedia = ""
+    private var lastPos = ""
+    private var lastWeather = ""
+    private var lastPerm = ""
     private var destroyed = false
 
     private val poll = object : Runnable {
         override fun run() {
             if (destroyed) return
             publish()
+            publishTrip()
+            publishExtras()
+            publishPosition()
+            publishPerm()
             main.postDelayed(this, POLL_MS)
         }
     }
@@ -99,6 +113,9 @@ class TdbHome(
             w.webViewClient = object : WebViewClient() {
                 override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean =
                     !request.url.toString().startsWith(ASSET_PREFIX)
+
+                override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =
+                    TdbTiles.intercept(activity.applicationContext, request.url.toString())
             }
             w.webChromeClient = object : WebChromeClient() {
                 override fun onShowFileChooser(
@@ -106,10 +123,12 @@ class TdbHome(
                     filePathCallback: ValueCallback<Array<Uri>>,
                     fileChooserParams: FileChooserParams,
                 ): Boolean {
+                    // A backup can carry any type depending on the app that kept it: the page checks its content.
+                    val kind = if (fileChooserParams.acceptTypes.any { "json" in it }) "*/*" else "image/*"
                     try {
-                        pickImage { uri -> filePathCallback.onReceiveValue(if (uri != null) arrayOf(uri) else null) }
+                        pickFile(kind) { uri -> filePathCallback.onReceiveValue(if (uri != null) arrayOf(uri) else null) }
                     } catch (e: Exception) {
-                        log("[TDB] image picker: $e")
+                        log("[TDB] file picker: $e")
                         filePathCallback.onReceiveValue(null)
                     }
                     return true
@@ -128,8 +147,11 @@ class TdbHome(
                 FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT),
             )
             web = w
-            w.loadUrl(ASSET_PREFIX + "index.html")
+            // Text size chosen in Android's settings: the page enlarges its own texts, not the bike preview.
+            val textSize = activity.resources.configuration.fontScale
+            w.loadUrl(ASSET_PREFIX + "index.html?fs=" + String.format(java.util.Locale.US, "%.2f", textSize))
             TdbState.liveListener = { main.post { publish() } }
+            TdbState.inputListener = { what -> main.post { onInput(what) } }
             main.postDelayed(poll, POLL_MS)
             log("[TDB] home screen loaded")
         } catch (e: Exception) {
@@ -178,6 +200,7 @@ class TdbHome(
         destroyed = true
         main.removeCallbacks(poll)
         TdbState.liveListener = null
+        TdbState.inputListener = null
         try {
             container.removeAllViews()
             web?.destroy()
@@ -189,6 +212,119 @@ class TdbHome(
     private fun forcePublish() {
         lastSent = ""
         publish()
+        lastTrip = ""
+        publishTrip()
+        lastMedia = ""
+        lastWeather = ""
+        publishExtras()
+        lastPos = ""
+        publishPosition()
+        lastPerm = ""
+        publishPerm()
+    }
+
+    /** A handlebar button or a tap on the bike's touchscreen (see [TdbState.input]): the page acts on it. */
+    private fun onInput(what: String) {
+        val w = web ?: return
+        if (!pageReady || destroyed) return
+        val js = if (what.startsWith("act:")) {
+            val (name, arg) = what.removePrefix("act:").split("|", limit = 2) + ""
+            "window.__tdbAct&&__tdbAct(${JSONObject.quote(name)},${JSONObject.quote(arg)})"
+        } else {
+            "window.__tdbPad&&__tdbPad(${JSONObject.quote(what)})"
+        }
+        try { w.evaluateJavascript(js, null) } catch (_: Exception) {}
+    }
+
+    /** What the page needs to say exactly what is missing: `{"loc":1,"gps":1,"notif":0}`. */
+    private fun publishPerm() {
+        val w = web ?: return
+        if (!pageReady || destroyed) return
+        try {
+            val loc = activity.checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) ==
+                android.content.pm.PackageManager.PERMISSION_GRANTED
+            val gps = (activity.getSystemService(android.content.Context.LOCATION_SERVICE) as android.location.LocationManager)
+                .isProviderEnabled(android.location.LocationManager.GPS_PROVIDER)
+            val json = "{\"loc\":${if (loc) 1 else 0},\"gps\":${if (gps) 1 else 0},\"notif\":${if (TdbReminders.allowed(activity)) 1 else 0}}"
+            if (json == lastPerm) return
+            lastPerm = json
+            w.evaluateJavascript("window.__tdbPerm&&__tdbPerm($json)", null)
+        } catch (e: Exception) {
+            log("[TDB] permissions: $e")
+        }
+    }
+
+    /** Where to centre the map: the newest position the phone already knows. Never turns the GPS on by itself. */
+    @SuppressLint("MissingPermission")
+    private fun publishPosition() {
+        val w = web ?: return
+        if (!pageReady || destroyed) return
+        try {
+            val granted = activity.checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) ==
+                android.content.pm.PackageManager.PERMISSION_GRANTED
+            val lm = activity.getSystemService(android.content.Context.LOCATION_SERVICE) as android.location.LocationManager
+            val here = if (!granted) null else listOf(
+                android.location.LocationManager.GPS_PROVIDER, android.location.LocationManager.NETWORK_PROVIDER,
+            ).mapNotNull { lm.getLastKnownLocation(it) }.maxByOrNull { it.time }
+            val json = if (here == null) "null" else
+                String.format(java.util.Locale.US, "{\"la\":%.5f,\"lo\":%.5f,\"at\":%d}", here.latitude, here.longitude, here.time)
+            if (json == lastPos) return
+            lastPos = json
+            w.evaluateJavascript("window.__tdbPos&&__tdbPos($json)", null)
+        } catch (e: Exception) {
+            log("[TDB] position: $e")
+        }
+    }
+
+    /** Send the music being played and the weather, each only when it changed. */
+    private fun publishExtras() {
+        val w = web ?: return
+        if (!pageReady || destroyed) return
+        try {
+            val media = TdbMedia.json(activity)
+            if (media != lastMedia) {
+                lastMedia = media
+                w.evaluateJavascript("window.__tdbMedia&&__tdbMedia($media)", null)
+            }
+            TdbWeather.refresh(activity)
+            val weather = TdbWeather.json
+            if (weather.isNotEmpty() && weather != lastWeather) {
+                lastWeather = weather
+                w.evaluateJavascript("window.__tdbWx&&__tdbWx($weather)", null)
+            }
+        } catch (e: Exception) {
+            log("[TDB] media/weather: $e")
+        }
+    }
+
+    /** Send the ride in progress, and say when the list of saved trips changed (saved, deleted, split). */
+    private fun publishTrip() {
+        val w = web ?: return
+        if (!pageReady || destroyed) return
+        try {
+            // Our dashboard went on or off the bike: start or bank the automatic recording.
+            if (TdbState.dashLive != lastDashLive) {
+                lastDashLive = TdbState.dashLive
+                TripAutoLog.sync(activity)
+            }
+            val ids = TripStore.ids(activity)
+            val changed = ids != lastTripIds
+            val live = TdbTrips.liveJson()
+            // Keep the GPS alive with the phone locked for as long as a ride is being recorded.
+            val recording = TripLogger.current?.recording == true
+            // The recorder stops the service itself. [tripService]: already asked for this one, do not insist.
+            if (!recording || TripService.running) tripService = false
+            else if (!tripService) {
+                tripService = true
+                TripService.start(activity)
+            }
+            if (!changed && live == lastTrip) return
+            lastTripIds = ids
+            lastTrip = live
+            w.evaluateJavascript("window.__tdbTrip&&__tdbTrip($live,$changed)", null)
+        } catch (e: Exception) {
+            log("[TDB] trips: $e")
+        }
     }
 
     /**
@@ -210,7 +346,8 @@ class TdbHome(
         }
         val isError = phase == Phase.ERROR && lastPhase != Phase.ERROR
         lastPhase = phase
-        val shown = if (state == "on" || isError) detail else ""
+        // While connecting, the page says which step we are at.
+        val shown = if (state == "busy") phase.name else if (state == "on" || isError) detail else ""
         val sig = "$state|$shown"
         if (sig == lastSent && !isError) return
         lastSent = sig
@@ -277,9 +414,145 @@ class TdbHome(
         @JavascriptInterface
         fun setup() = action("setup")
 
+        /** The original screen for the handlebar buttons (what each press does, or volume as usual). */
+        @JavascriptInterface
+        fun buttons() = action("buttons")
+
         /** The original saved-bikes screen. */
         @JavascriptInterface
         fun garage() = action("garage")
+
+        /** Android's screen where the rider allows us to see what is playing. */
+        @JavascriptInterface
+        fun mediaAccess() = action("mediaAccess")
+
+        /** Everything to remind the rider of later, as JSON (see [TdbReminders.update]). */
+        @JavascriptInterface
+        fun reminders(json: String) {
+            try { TdbReminders.update(activity.applicationContext, json) } catch (e: Exception) { log("[TDB] reminders: $e") }
+        }
+
+        /** A ride just ended: tell the rider now, unless they are looking at our screen (the page shows it). */
+        @JavascriptInterface
+        fun remindNow(title: String, text: String) {
+            main.post {
+                if (!activity.hasWindowFocus()) TdbReminders.show(activity, "trajet", title.take(80), text.take(160))
+            }
+        }
+
+        /** A trial reminder, asked for in our settings: shown even with our screen in front. */
+        @JavascriptInterface
+        fun notifTest(title: String, text: String) {
+            main.post { TdbReminders.show(activity, "essai", title.take(80), text.take(160)) }
+        }
+
+        /** "loc": position (or the GPS switch when it is already allowed), "notif": notifications. */
+        @JavascriptInterface
+        fun askPerm(what: String) {
+            main.post {
+                val allowed = activity.checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) ==
+                    android.content.pm.PackageManager.PERMISSION_GRANTED
+                try { onAction(if (what == "notif") "notif" else if (allowed) "gps" else "location") } catch (e: Exception) { log("[TDB] permission: $e") }
+            }
+        }
+
+        /** The state we last received from the page, in case the page has lost its own copy. */
+        @JavascriptInterface
+        fun getState(): String = TdbState.json
+
+        /** Maintenance log or backup, as a text file. */
+        @JavascriptInterface
+        fun shareFile(name: String, mime: String, text: String) {
+            if (!TdbShare.textMime(mime) || text.length > 5_000_000) return
+            main.post {
+                try { TdbShare.send(activity, name, mime, text.toByteArray()) } catch (e: Exception) { log("[TDB] share: $e") }
+            }
+        }
+
+        /** Picture of a ride, drawn by the page. */
+        @JavascriptInterface
+        fun shareImage(name: String, dataUrl: String) {
+            val bytes = TdbShare.jpeg(dataUrl) ?: return
+            main.post {
+                try { TdbShare.send(activity, name, "image/jpeg", bytes) } catch (e: Exception) { log("[TDB] share: $e") }
+            }
+        }
+
+        /** Print the page's paper layout (Android offers "Save as PDF"). */
+        @JavascriptInterface
+        fun print(title: String) {
+            main.post {
+                val w = web
+                if (w != null) try { TdbShare.print(activity, w, title) } catch (e: Exception) { log("[TDB] print: $e") }
+            }
+        }
+
+        /** "play", "next" or "prev". */
+        @JavascriptInterface
+        fun mediaKey(what: String) {
+            main.post {
+                try { TdbMedia.key(activity, what) } catch (e: Exception) { log("[TDB] media: $e") }
+                main.postDelayed({ publishExtras() }, 400)
+            }
+        }
+
+        /** Music volume, 0 to 10. */
+        @JavascriptInterface
+        fun mediaVolume(step: Int) {
+            main.post { try { TdbMedia.volume(activity, step) } catch (e: Exception) { log("[TDB] volume: $e") } }
+        }
+
+        /** Source code and licence (the AGPL asks for an easy way to get them). */
+        @JavascriptInterface
+        fun source() = action("source")
+
+        /** The original list of saved trips (map, GPX export, delete). */
+        @JavascriptInterface
+        fun allTrips() = action("trips")
+
+        /** Track of one saved trip (see [TdbTrips.trackJson]). Runs on WebView's own thread. */
+        @JavascriptInterface
+        fun track(id: String): String =
+            try { TdbTrips.trackJson(activity.applicationContext, id) } catch (_: Exception) { "[]" }
+
+        /** The original map screen of one trip. */
+        @JavascriptInterface
+        fun tripMap(id: String) {
+            if (id.isNotEmpty() && id.all { it.isDigit() }) main.post {
+                try { TripMapActivity.start(activity, id) } catch (e: Exception) { log("[TDB] trip map: $e") }
+            }
+        }
+
+        /** The rider confirmed it on the page. */
+        @JavascriptInterface
+        fun tripDelete(id: String) {
+            if (id.isNotEmpty() && id.all { it.isDigit() }) TripStore.delete(activity.applicationContext, id)
+        }
+
+        /** Saved trips as JSON (see [TdbTrips.listJson]). Runs on WebView's own thread, not the main one. */
+        @JavascriptInterface
+        fun trips(): String =
+            try { TdbTrips.listJson(activity.applicationContext) } catch (_: Exception) { "[]" }
+
+        @JavascriptInterface
+        fun tripStart() {
+            main.post {
+                val result = try { TripAutoLog.startManual(activity) } catch (e: Exception) { log("[TDB] trip: $e"); "err" }
+                if (result == "perm") onAction("location")
+                if (result != "ok") {
+                    try { web?.evaluateJavascript("window.__tdbTripErr&&__tdbTripErr(${JSONObject.quote(result)})", null) } catch (_: Exception) {}
+                }
+                publishTrip()
+            }
+        }
+
+        @JavascriptInterface
+        fun tripStop() {
+            main.post {
+                try { TripAutoLog.stopManual() } catch (e: Exception) { log("[TDB] trip: $e") }
+                publishTrip()
+            }
+        }
 
         /** "Reset everything": stop the link and forget the saved bikes. */
         @JavascriptInterface

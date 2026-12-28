@@ -63,7 +63,7 @@ class MainActivity : AppCompatActivity() {
     /** "Tableau de bord moto" home screen (web UI) shown on top of this original screen. */
     private var tdbHome: TdbHome? = null
     private var tdbPickCallback: ((Uri?) -> Unit)? = null
-    /** Image picker for the web UI (wallpaper photo). */
+    /** File picker for the web UI (wallpaper photo, backup to restore). */
     private val tdbPickImage = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         val cb = tdbPickCallback
         tdbPickCallback = null
@@ -1060,6 +1060,7 @@ class MainActivity : AppCompatActivity() {
     private fun joinWifi(qr: QrData, gateOnAaSteady: Boolean) {
         if (!WifiGate.ensureEnabledOrPrompt(this)) return
         ConnectionState.set(Phase.JOINING_WIFI)
+        AppHttp.ensureCellularUplink() // mobile data takes a few seconds to come up: ask before the bike's Wi‑Fi is in
         val transport = AppSettings.transport(this)
         // Phone-hosts-hotspot (Zontes action=128 / no SoftAP pwd): dash joins the phone.
         if (qr.supportsPhoneHotspot && qr.pwd.isEmpty()) {
@@ -1384,7 +1385,7 @@ class MainActivity : AppCompatActivity() {
             != PackageManager.PERMISSION_GRANTED
         ) {
             ActivityCompat.requestPermissions(
-                this, arrayOf(Manifest.permission.ACCESS_FINE_LOCATION), 1,
+                this, arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION), 1,
             )
         }
     }
@@ -1802,11 +1803,11 @@ class MainActivity : AppCompatActivity() {
                 onConnect = { startDashboardOnBikeOrScan() },
                 onStop = { stopEverything() },
                 onAction = { what -> tdbAction(what) },
-                pickImage = { callback ->
+                pickFile = { kind, callback ->
                     tdbPickCallback?.invoke(null)
                     tdbPickCallback = callback
                     try {
-                        tdbPickImage.launch("image/*")
+                        tdbPickImage.launch(kind)
                     } catch (e: Exception) {
                         tdbPickCallback = null
                         callback(null)
@@ -1833,6 +1834,16 @@ class MainActivity : AppCompatActivity() {
             "mirror" -> onMirrorPressed()
             "setup" -> SetupActivity.start(this)
             "garage" -> GarageActivity.start(this)
+            "trips" -> TripsListActivity.start(this)
+            "source" -> startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(AppHttp.SOURCE_URL)))
+            "mediaAccess" -> startActivity(Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+            "location" -> tdbAskLocation()
+            "gps" -> startActivity(Intent(android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS))
+            "notif" -> startActivity(
+                Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                    .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, packageName),
+            )
+            "buttons" -> startActivity(Intent(this, ControlsActivity::class.java))
             "forget" -> {
                 // "Reset everything" in our settings: back to a first launch for the bike link too.
                 stopEverything()
@@ -1841,6 +1852,21 @@ class MainActivity : AppCompatActivity() {
                 log("[TDB] reset: link stopped, saved bikes forgotten")
             }
             else -> log("[TDB] unknown action '$what'")
+        }
+    }
+
+    /** Android stops asking after two refusals: then only the app's own settings page can help. */
+    private fun tdbAskLocation() {
+        val prefs = getSharedPreferences("tdb_perms", MODE_PRIVATE)
+        val refusedForGood = prefs.getBoolean("location_asked", false) &&
+            !ActivityCompat.shouldShowRequestPermissionRationale(this, Manifest.permission.ACCESS_FINE_LOCATION)
+        if (refusedForGood) {
+            startActivity(
+                Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)),
+            )
+        } else {
+            prefs.edit().putBoolean("location_asked", true).apply()
+            ensureLocationPermission()
         }
     }
 

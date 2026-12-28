@@ -15,6 +15,7 @@ import android.webkit.ConsoleMessage
 import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
@@ -24,7 +25,10 @@ import org.json.JSONObject
  * The bike screen as a web page: the same UI file as the phone ([TdbHome]) opened with `?dash=1`,
  * which draws only the dashboard and follows the state pushed by the phone page ([TdbState]).
  * Lives inside the dashboard Presentation ([VideoPipeline.setupDashboardPresentation]).
- * Read-only: touches are not forwarded yet (the phone is the remote control). Main thread only.
+ *
+ * The page decides nothing: handlebar buttons ([MapInputBridge], fed by [MediaButtonBridge]) and taps on
+ * the bike's touchscreen ([DashboardSession]) go to the phone page through [TdbState.input], and the new
+ * state comes back like any other change. Main thread only.
  */
 @SuppressLint("SetJavaScriptEnabled")
 class TdbDashWeb(
@@ -37,6 +41,9 @@ class TdbDashWeb(
     private val web: WebView = WebView(displayContext)
     @Volatile private var ready = false
     private var released = false
+
+    private val keySink: (Int) -> Unit = { code -> buttonName(code)?.let { TdbState.input(it) } }
+    private val scrollSink: (Int) -> Unit = { delta -> TdbState.input(if (delta > 0) "next" else "prev") }
 
     init {
         web.setBackgroundColor(Color.BLACK)
@@ -55,6 +62,9 @@ class TdbDashWeb(
         web.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean =
                 !request.url.toString().startsWith(TdbHome.ASSET_PREFIX)
+
+            override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =
+                TdbTiles.intercept(appContext, request.url.toString())
         }
         web.webChromeClient = object : WebChromeClient() {
             override fun onConsoleMessage(message: ConsoleMessage): Boolean {
@@ -86,6 +96,9 @@ class TdbDashWeb(
             }
         }
         web.loadUrl(TdbHome.ASSET_PREFIX + "index.html?dash=1")
+        DashboardSession.setTouchTarget(root)
+        MapInputBridge.keySink = keySink
+        MapInputBridge.scrollSink = scrollSink
         main.postDelayed({
             if (!released && !ready) {
                 log("[DASH] web dashboard not ready after ${READY_TIMEOUT_MS} ms")
@@ -104,6 +117,9 @@ class TdbDashWeb(
         released = true
         TdbState.dashListener = null
         TdbState.sayListener = null
+        DashboardSession.clearTouchTarget(root)
+        if (MapInputBridge.keySink === keySink) MapInputBridge.keySink = null
+        if (MapInputBridge.scrollSink === scrollSink) MapInputBridge.scrollSink = null
         try {
             root.removeAllViews()
             web.destroy()
@@ -115,6 +131,10 @@ class TdbDashWeb(
         @JavascriptInterface
         fun getState(): String = TdbState.json
 
+        /** A tap on the bike's touchscreen: "mode", "app", "trk" or "play", checked again by the phone page. */
+        @JavascriptInterface
+        fun act(name: String, arg: String) = TdbState.input("act:" + name.take(20) + "|" + arg.take(40))
+
         @JavascriptInterface
         fun dashReady() {
             ready = true
@@ -122,7 +142,19 @@ class TdbDashWeb(
         }
     }
 
-    private companion object {
-        const val READY_TIMEOUT_MS = 6000L
+    internal companion object {
+        private const val READY_TIMEOUT_MS = 6000L
+
+        /** Handlebar key (see [dev.zanderp.opencfmoto.aa.AaInput]) → the names the page knows. */
+        fun buttonName(code: Int): String? = when (code) {
+            19 -> "up"
+            20 -> "down"
+            21 -> "left"
+            22 -> "right"
+            23 -> "ok"
+            4 -> "back"
+            3 -> "menu"
+            else -> null // the Assistant key: our dashboard has no voice command
+        }
     }
 }
