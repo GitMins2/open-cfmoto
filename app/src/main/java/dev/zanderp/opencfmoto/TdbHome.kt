@@ -6,6 +6,7 @@ package dev.zanderp.opencfmoto
 
 import android.annotation.SuppressLint
 import android.graphics.Color
+import android.location.Location
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
@@ -62,15 +63,19 @@ class TdbHome(
     private var lastWeather = ""
     private var lastPerm = ""
     private var destroyed = false
+    private var turn = 0
 
     private val poll = object : Runnable {
         override fun run() {
             if (destroyed) return
-            publish()
+            // The position and the speed every second, like the GPS; the rest changes less often.
             publishTrip()
-            publishExtras()
             publishPosition()
-            publishPerm()
+            if (++turn % 2 == 0) {
+                publish()
+                publishExtras()
+                publishPerm()
+            }
             main.postDelayed(this, POLL_MS)
         }
     }
@@ -263,11 +268,11 @@ class TdbHome(
             val granted = activity.checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) ==
                 android.content.pm.PackageManager.PERMISSION_GRANTED
             val lm = activity.getSystemService(android.content.Context.LOCATION_SERVICE) as android.location.LocationManager
-            val here = if (!granted) null else listOf(
-                android.location.LocationManager.GPS_PROVIDER, android.location.LocationManager.NETWORK_PROVIDER,
-            ).mapNotNull { lm.getLastKnownLocation(it) }.maxByOrNull { it.time }
-            val json = if (here == null) "null" else
-                String.format(java.util.Locale.US, "{\"la\":%.5f,\"lo\":%.5f,\"at\":%d}", here.latitude, here.longitude, here.time)
+            val here = if (!granted) null else best(
+                lm.getLastKnownLocation(android.location.LocationManager.GPS_PROVIDER),
+                lm.getLastKnownLocation(android.location.LocationManager.NETWORK_PROVIDER),
+            )
+            val json = if (here == null) "null" else positionJson(here)
             if (json == lastPos) return
             lastPos = json
             w.evaluateJavascript("window.__tdbPos&&__tdbPos($json)", null)
@@ -573,6 +578,27 @@ class TdbHome(
 
     companion object {
         const val ASSET_PREFIX = "file:///android_asset/tdb/"
-        private const val POLL_MS = 1500L
+        private const val POLL_MS = 1000L
+
+        /** A fix from the GPS is worth more than a newer one guessed from Wi-Fi and phone masts, unless it is getting old. */
+        internal fun best(gps: Location?, network: Location?): Location? = when {
+            gps == null -> network
+            network == null || network.time - gps.time < 15_000L -> gps
+            else -> network
+        }
+
+        /**
+         * `{"la":…,"lo":…,"at":…,"ac":accuracy in m,"br":heading in degrees,"v":km/h}`. The last three only
+         * when the phone knows them: the page announces no bend without a good fix.
+         */
+        internal fun positionJson(here: Location): String {
+            val out = StringBuilder(
+                String.format(java.util.Locale.US, "{\"la\":%.6f,\"lo\":%.6f,\"at\":%d", here.latitude, here.longitude, here.time),
+            )
+            if (here.hasAccuracy()) out.append(",\"ac\":").append(Math.round(here.accuracy))
+            if (here.hasSpeed()) out.append(",\"v\":").append(Math.round(here.speed * 3.6f))
+            if (here.hasBearing() && here.hasSpeed() && here.speed > 1.5f) out.append(",\"br\":").append(Math.round(here.bearing) % 360)
+            return out.append('}').toString()
+        }
     }
 }

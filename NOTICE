@@ -65,9 +65,14 @@ complete record):
                 kilometre, maintenance log that can be printed, exported and backed up,
                 ride details and a picture to share. Mobile data is requested only while
                 the bike is connected.
+  * 2026-12-29  Map drawn by the page itself from OpenFreeMap vector tiles: it turns with
+                the road, lights up the road ahead, names it, and announces the next bend
+                when it is sure. OpenStreetMap pictures are kept as a fallback.
 
 Weather data: MET Norway (https://api.met.no), licensed under CC BY 4.0.
-Map pictures: (c) OpenStreetMap contributors (https://www.openstreetmap.org/copyright).
+Vector map: OpenFreeMap (https://openfreemap.org), (c) OpenMapTiles (https://openmaptiles.org),
+  data from OpenStreetMap (https://www.openstreetmap.org/copyright). Drawn by assets/tdb/index.html.
+Map pictures, only when that service does not answer: (c) OpenStreetMap contributors.
 
 Third-party material added by the modified version:
 

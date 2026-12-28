@@ -38,7 +38,7 @@ Rien ne part sans que tu touches le bouton et que tu choisisses où l'envoyer.
 
 | Service | Quand | Ce qui est transmis |
 | --- | --- | --- |
-| OpenStreetMap, OpenFreeMap | Affichage d'une carte, y compris sur l'écran Projection | La zone affichée. Les images restent sur le téléphone pour ne pas être redemandées ; les plus anciennes sont effacées quand il y en a trop |
+| OpenFreeMap (et OpenStreetMap si OpenFreeMap ne répond pas) | Affichage d'une carte, y compris sur l'écran de la moto | La zone affichée, par carrés d'environ 1,7 km : le service peut donc voir par où tu passes, à cette précision. Aucun nom, aucun compte. Les carrés restent 30 jours sur le téléphone pour ne pas être redemandés ; les plus anciens sont effacés quand il y en a trop |
 | Photon (Komoot), Nominatim (OpenStreetMap) | Recherche d'une adresse | Le texte cherché, parfois la zone autour de toi |
 | OSRM, Valhalla (FOSSGIS), OpenRouteService si tu ajoutes ta clé | Calcul d'un itinéraire | Le départ, l'arrivée et les étapes |
 | Overpass | Lieux proches, routes sinueuses | La zone de recherche |
