@@ -119,7 +119,8 @@ html.paused .i-pause,html:not(.paused) .i-play{display:none}
 .d-slots>span{position:absolute;left:0;width:80px;height:74px;border-radius:24px}
 .d-ind{position:absolute;left:0;top:0;width:80px;height:74px;border-radius:24px;background:#FFFFFF;transition:transform .4s cubic-bezier(.2,.8,.2,1)}
 .d-btns{position:relative;display:flex;flex-direction:column;gap:8px}
-.d-btns button{width:80px;height:74px;border-radius:24px;display:flex;align-items:center;justify-content:center;color:#FFFFFF;transition:color .3s,transform .15s}
+.d-btns button{width:80px;height:74px;border-radius:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding-top:2px;color:#FFFFFF;transition:color .3s,transform .15s}
+.d-btns button span{font-size:18px;font-weight:700;letter-spacing:-.02em;line-height:1}
 .d-btns button[aria-pressed="true"]{color:#000000}
 .d-btns button:active{background:rgba(255,255,255,.2)}
 .d-main{position:relative;flex:1;min-width:0;display:flex;overflow:hidden;border-radius:28px;transition:opacity .25s}
@@ -137,7 +138,7 @@ html.paused .i-pause,html:not(.paused) .i-play{display:none}
 .d-ban span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:21px;line-height:1.2;font-weight:600;color:#EBEBF5;overflow:hidden;margin-top:4px}
 .d-eta{position:absolute;left:12px;bottom:12px;max-width:calc(100% - 24px);box-sizing:border-box;overflow:hidden;display:flex;align-items:baseline;gap:8px;background:rgba(0,0,0,.82);border-radius:22px;padding:8px 20px 10px;white-space:nowrap;font-size:22px;font-weight:600;color:#EBEBF5}
 .d-eta b{color:#FFFFFF;font-weight:700}
-html.native .d-eta b{font-size:52px;letter-spacing:-.04em;line-height:1}
+html.native .d-eta b{font-size:54px;letter-spacing:-.045em;line-height:1}
 .d-panel{flex:none;height:456px;transition:opacity .12s}
 .d-panel.out{opacity:0}
 .d-panel.enter .up{animation:up .45s cubic-bezier(.2,.8,.2,1) both}
@@ -785,8 +786,30 @@ html.native .d-prog{visibility:hidden}
 button.ntx{min-height:48px;text-align:left}
 .d-clock em.warn{color:var(--warn)}
 .d-demo{display:none;position:absolute;right:12px;bottom:12px;z-index:3;padding:6px 14px;border-radius:14px;background:rgba(0,0,0,.72);color:#FFFFFF;font-size:20px;font-weight:600}
-/* Vraie carte (appli installée) : images OpenStreetMap, claires le jour et assombries la nuit, position au centre, trace du trajet.
-   Sans réseau, la grille reste et défile : on voit qu'on avance, et la trace continue. */
+/* Vraie carte (appli installée) : dessinée par VC sur un canevas, une fois par seconde au plus. Rien d'autre ne bouge.
+   Plan B : les images d'OpenStreetMap, claires le jour et assombries la nuit. Sans réseau, la grille reste et défile : on voit qu'on avance. */
+.d-cv{position:absolute;left:0;top:0;display:none}
+.d-real.vec .d-cv{display:block}
+.d-real.vec::before,.d-real.vec .d-tl,.d-real.vec .d-pt,.d-real.vec svg.tr{display:none!important}
+/* Le prochain virage : le signe de Motiq, un ruban et son point blanc. La forme dit le virage, le chiffre dit quand. */
+.d-vir{position:absolute;left:12px;top:12px;height:100px;box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:0 24px 0 12px;border-radius:26px;background:rgba(10,12,17,.94);color:#FFFFFF;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.13),0 6px 18px rgba(0,0,0,.28)}
+.d-vir[hidden],.d-bas[hidden],.d-rue[hidden]{display:none}
+.d-vir>svg{flex:none;color:var(--a)}
+.d-vir b{display:block;font-size:54px;font-weight:700;letter-spacing:-.045em;line-height:.92;white-space:nowrap}
+.d-vir small{font-size:.5em;font-weight:600;letter-spacing:0;margin-left:5px;color:#DADDE4}
+.d-vir span{display:block;font-size:23px;font-weight:600;line-height:1.1;margin-top:5px;color:#F2F4F8;white-space:nowrap}
+/* Bas de la carte : la vitesse, puis le nom de la route où l'on est */
+.d-bas{position:absolute;left:12px;right:12px;bottom:12px;height:82px;box-sizing:border-box;display:flex;align-items:center;border-radius:26px;background:rgba(10,12,17,.94);color:#FFFFFF;overflow:hidden;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.13)}
+.d-bas.seul{right:auto}
+.d-bas .d-eta{position:static;background:none;border-radius:0;padding:0 20px;flex:none;max-width:none}
+.d-rue{flex:1;min-width:0;height:54px;display:flex;align-items:center;gap:12px;padding:0 20px}
+.d-bas .d-etat{display:flex;flex-direction:column;font-size:22px;line-height:1.02;color:#F2F4F8}
+.d-bas .d-etat small{font-size:17px;font-weight:600;color:#B9C0CC}
+.d-bas .d-eta{align-items:center;gap:9px}
+.d-eta:not([hidden])+.d-rue{border-left:2px solid rgba(255,255,255,.2)}
+.d-rue i{flex:none;font-style:normal;font-size:27px;font-weight:700;letter-spacing:-.01em;line-height:1;padding:7px 11px 8px;border-radius:9px;box-shadow:inset 0 0 0 2px rgba(0,0,0,.2)}
+.d-rue b{min-width:0;font-size:31px;font-weight:700;letter-spacing:-.03em;line-height:1.06;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.m-stats .d-rue{padding:0 16px;gap:9px}.m-stats .d-rue i{font-size:22px;padding:6px 9px 7px}
 .d-real{position:absolute;inset:0;overflow:hidden;background:#1A1D24}
 .d-real::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.07) 0 2px,transparent 2px 84px) 0 var(--gy,0px),repeating-linear-gradient(90deg,rgba(255,255,255,.07) 0 2px,transparent 2px 84px) var(--gx,0px) 0;background-size:auto 84px,84px auto}
 .d-real.day{background:#E9E6E0}
@@ -802,7 +825,10 @@ button.ntx{min-height:48px;text-align:left}
 .d-pt.dir .ro{display:none}
 .d-real.old .d-pt{color:#8E8E93}
 .d-att{position:absolute;right:12px;bottom:12px;padding:4px 11px;border-radius:12px;background:rgba(0,0,0,.72);color:#E4E4EA;font-size:14px;font-weight:600}
-.d-real.offl .d-att{font-size:20px;padding:8px 16px;border-radius:16px;color:#FFFFFF}
+.d-real.vec .d-att{right:20px;bottom:98px;padding:0;background:none;font-size:13px;color:#A9B3C1;text-shadow:0 0 3px #05070A,0 0 3px #05070A}
+.d-real.vec.day .d-att{color:#3E4653;text-shadow:0 0 3px #FFFFFF,0 0 3px #FFFFFF}
+.d-real.vec.nob .d-att{bottom:14px}
+.d-real.offl .d-att,.d-real.vec.offl .d-att{color:#FFFFFF;background:rgba(8,10,14,.93);text-shadow:none;font-size:20px;padding:8px 16px;border-radius:16px;color:#FFFFFF}
 .d-wait{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:0 28px;text-align:center;background:#15171C;color:#FFFFFF}
 .d-wait b{font-size:150px;font-weight:600;letter-spacing:-.07em;line-height:.9}
 .d-wait span{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:600;color:#E4E4EA;line-height:1.25;text-align:left}
@@ -1068,6 +1094,525 @@ body>*:not(#print){display:none!important}
 @media (prefers-reduced-motion:reduce){.sec>*,.trc .tl,.trc .te,.btn.busy::after,.bars i{animation:none}}
 </style>
 
+<script>/* VC-DEBUT */
+/* ===== Carte vectorielle =====
+   Tuiles OpenFreeMap (schéma OpenMapTiles) lues, dessinées et suivies ici, sans bibliothèque.
+   Tout se compte en « unités » : 4096 par tuile au zoom 14, soit 40 cm environ en France.
+   VC.lire : une tuile. VC.poser : ses routes entrent dans la grille. VC.caler : la route sous les roues.
+   VC.suivre : la route devant. VC.virage : le prochain virage. VC.peindre : le dessin. */
+const VC = (() => {
+  const Z = 14, E = 4096, W = 2 ** Z * E, D2R = Math.PI / 180;
+  const unit = (la, lo) => { const r = Math.sin(la * D2R); return [(lo + 180) / 360 * W, (0.5 - Math.log((1 + r) / (1 - r)) / (4 * Math.PI)) * W]; };
+  const mpu = la => 40075016.686 / W * Math.cos(la * D2R);   /* mètres dans une unité */
+  const ecart = (a, b) => { const d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; };
+  const tourne = (a, b) => { let d = (b - a) % 360; if (d > 180) d -= 360; if (d < -180) d += 360; return d; };   /* de a vers b : positif à droite */
+  const cap = (dx, dy) => (Math.atan2(dx, -dy) / D2R + 360) % 360;   /* degrés depuis le nord, y vers le sud */
+
+  /* ----- Lecture d'une tuile (format MVT) -----
+     Une tuile abîmée rend null : toute longueur est bornée avant d'être lue, et une erreur ne sort jamais d'ici. */
+  const RANG = { motorway: 0, trunk: 1, primary: 2, secondary: 3, tertiary: 4, minor: 5, raceway: 5, service: 6, busway: 6 };
+  const COUCHES = { transportation: 1, transportation_name: 1, water: 1, waterway: 1, landcover: 1, landuse: 1 };
+  const UTF = typeof TextDecoder === 'function' ? new TextDecoder() : null;
+  const Trace = typeof Path2D === 'function' ? Path2D : class { moveTo() {} lineTo() {} closePath() {} };
+  function lire(tx, ty, b) {
+    const t = { x: tx, y: ty, L: [], N: [], rt: [], tun: null, riv: null, eau: null, bois: null, ville: null };
+    if (!b || !b.length) return t;   /* pleine mer : une tuile vide est une vraie tuile */
+    let p = 0;
+    const vi = () => { let r = 0, m = 1; for (;;) { if (p >= b.length || m > 1e16) throw new Error('tuile coupée'); const c = b[p++]; r += (c & 127) * m; if (c < 128) return r; m *= 128; } };
+    const bloc = () => { const n = vi(); if (n > b.length - p) throw new Error('tuile coupée'); return n; };
+    const passe = k => { k &= 7; if (k === 0) vi(); else if (k === 1) p += 8; else if (k === 2) p += bloc(); else if (k === 5) p += 4; else throw new Error('tuile illisible'); };
+    const mot = n => { const s = b.subarray(p, p + n); p += n; return UTF.decode(s); };
+    try {
+      while (p < b.length) {
+        const k = vi();
+        if (k !== 26) { passe(k); continue; }
+        const fin = bloc() + p, cles = [], vals = [], objs = [];
+        let nom = '', ext = E;
+        while (p < fin) {
+          const q = vi();
+          if (q === 10) { nom = mot(bloc()); if (!COUCHES[nom]) break; }
+          else if (q === 18) { const n = bloc(); objs.push(p, p + n); p += n; }
+          else if (q === 26) cles.push(mot(bloc()));
+          else if (q === 34) { const n = bloc(); vals.push([p, p + n]); p += n; }
+          else if (q === 40) ext = vi() || E;
+          else passe(q);
+        }
+        if (COUCHES[nom]) couche(t, nom, ext / E, cles, vals, objs);
+        p = fin;
+      }
+    } catch (e) { return null; }
+    return t;
+
+    function valeur(v) {   /* une valeur d'étiquette, lue seulement si on s'en sert */
+      if (!Array.isArray(v)) return v;
+      p = v[0];
+      let r = null;
+      while (p < v[1]) { const q = vi(), f = q >> 3; if (f === 1) r = mot(bloc()); else if (f === 4 || f === 5 || f === 7) r = vi(); else if (f === 6) { const n = vi(); r = n % 2 ? -(n + 1) / 2 : n / 2; } else passe(q); }
+      return r;
+    }
+    function couche(t, nom, ech, cles, vals, objs) {
+      const lus = {};
+      const val = i => { if (!(i in lus)) lus[i] = valeur(vals[i]); return lus[i]; };
+      for (let o = 0; o < objs.length; o += 2) {
+        let gp = 0, gf = 0, type = 0;
+        const fin = objs[o + 1], et = {};
+        p = objs[o];
+        while (p < fin) {
+          const q = vi();
+          if (q === 18) { const e = bloc() + p; while (p < e) { const c = cles[vi()], v = vi(), s = p; if (c && VOULU[c]) { et[c] = val(v); p = s; } } }
+          else if (q === 24) type = vi();
+          else if (q === 34) { const n = bloc(); gp = p; gf = p + n; p = gf; }
+          else passe(q);
+        }
+        if (gf > gp) objet(t, nom, ech, type, et, gp, gf);
+      }
+    }
+    function objet(t, nom, ech, type, et, gp, gf) {
+      if (nom === 'transportation') {
+        const c = RANG[et.class];
+        if (c === undefined || type !== 2 || et.service === 'parking_aisle' || et.service === 'driveway') return;
+        const tun = et.brunnel === 'tunnel', r = et.ramp ? Math.max(c, 4) : c;
+        const tr = tun ? (c < 5 ? t.tun || (t.tun = new Trace()) : null) : t.rt[r] || (t.rt[r] = new Trace());
+        lignes(gp, gf, ech, l => { trait(tr, l); t.L.push({ c, r: et.ramp ? 1 : 0, o: et.oneway === 1 ? 1 : et.oneway === -1 ? -1 : 0, b: tun ? 2 : et.brunnel ? 1 : 0, p: monde(t, l), n: null, mk: null, t }); });
+      } else if (nom === 'transportation_name') {
+        const c = RANG[et.class];
+        if (c === undefined || type !== 2 || !(et.name || et.ref)) return;
+        lignes(gp, gf, ech, l => t.N.push({ n: String(et['name:latin'] || et.name || ''), r: String(et.ref || ''), c, p: monde(t, l) }));
+      } else if (nom === 'waterway') {
+        if (type === 2 && !et.brunnel && (et.class === 'river' || et.class === 'canal')) lignes(gp, gf, ech, l => trait(t.riv || (t.riv = new Trace()), l));
+      } else if (type === 3) {
+        const k = nom === 'water' ? (et.brunnel ? '' : 'eau') : nom === 'landcover' ? (et.class === 'wood' ? 'bois' : '') : /^(residential|commercial|industrial|retail|suburb|quarter|neighbourhood)$/.test(et.class) ? 'ville' : '';
+        if (k) { const tr = t[k] || (t[k] = new Trace()); lignes(gp, gf, ech, l => { if (k !== 'eau' || grand(l)) { trait(tr, l); tr.closePath(); } }, 1); }
+      }
+    }
+    /* Lignes d'un objet, sans les points à moins de 80 cm du précédent. Le premier et le dernier restent : c'est là que les routes se touchent. */
+    function lignes(gp, gf, ech, fait, anneau) {
+      let x = 0, y = 0, l = null, lx = 0, ly = 0;
+      const fini = () => { if (l && l.length >= 4) { if (!anneau && (l[l.length - 2] !== lx || l[l.length - 1] !== ly)) { if (l.length > 4 && Math.hypot(l[l.length - 2] - lx, l[l.length - 1] - ly) < 2) l.length -= 2; l.push(lx, ly); } if (l.length >= 4) fait(l); } l = null; };
+      p = gp;
+      while (p < gf) {
+        const c = vi(), id = c & 7, n = c >> 3;
+        if (id === 7) continue;
+        if ((id !== 1 && id !== 2) || n * 2 > gf - p) throw new Error('tracé illisible');
+        for (let i = 0; i < n; i++) {
+          const a = vi(), d = vi();
+          x += a % 2 ? -(a + 1) / 2 : a / 2; y += d % 2 ? -(d + 1) / 2 : d / 2;
+          const X = x / ech, Y = y / ech;
+          if (id === 1) { fini(); l = [X, Y]; } else if (!l) throw new Error('tracé illisible');
+          else if (Math.abs(X - l[l.length - 2]) + Math.abs(Y - l[l.length - 1]) >= 2) l.push(X, Y);
+          lx = X; ly = Y;
+        }
+      }
+      fini();
+    }
+  }
+  const VOULU = { class: 1, brunnel: 1, ramp: 1, oneway: 1, service: 1, name: 1, 'name:latin': 1, ref: 1 };
+  const grand = l => { let a = 1e9, b = -1e9, c = 1e9, d = -1e9; for (let i = 0; i < l.length; i += 2) { a = Math.min(a, l[i]); b = Math.max(b, l[i]); c = Math.min(c, l[i + 1]); d = Math.max(d, l[i + 1]); } return b - a + d - c > 160; };   /* une piscine n'aide personne à se repérer */
+  const trait = (tr, l) => { if (!tr) return; tr.moveTo(l[0], l[1]); for (let i = 2; i < l.length; i += 2) tr.lineTo(l[i], l[i + 1]); };
+  const monde = (t, l) => { const w = new Float64Array(l.length); for (let i = 0; i < l.length; i += 2) { w[i] = l[i] + t.x * E; w[i + 1] = l[i + 1] + t.y * E; } return w; };
+
+  /* ----- Grille : retrouver les routes autour d'un point ----- */
+  const CASE = 256, grille = new Map(), tuiles = new Map();
+  const cle = (cx, cy) => cx * 1048576 + cy;
+  let tour = 0, version = 0;
+  function poser(t) {
+    const k = t.x + '_' + t.y;
+    if (tuiles.has(k)) oter(k);
+    t.cases = new Set();
+    for (const L of t.L) {
+      const p = L.p; L.mk = new Int32Array(p.length / 2);
+      for (let i = 0; i + 3 < p.length; i += 2) {
+        const x0 = Math.floor(Math.min(p[i], p[i + 2]) / CASE), x1 = Math.floor(Math.max(p[i], p[i + 2]) / CASE), y0 = Math.floor(Math.min(p[i + 1], p[i + 3]) / CASE), y1 = Math.floor(Math.max(p[i + 1], p[i + 3]) / CASE);
+        for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) { const c = cle(x, y); let g = grille.get(c); if (!g) grille.set(c, g = []); g.push(L, i / 2); t.cases.add(c); }
+      }
+    }
+    tuiles.set(k, t); version++;
+  }
+  function oter(k) {
+    const t = tuiles.get(k);
+    if (!t) return;
+    tuiles.delete(k); version++;
+    for (const c of t.cases) { const g = (grille.get(c) || []), h = []; for (let i = 0; i < g.length; i += 2) if (g[i].t !== t) h.push(g[i], g[i + 1]); if (h.length) grille.set(c, h); else grille.delete(c); }
+  }
+  /* fn(ligne, tronçon, distance en unités, position de 0 à 1 sur le tronçon) */
+  function autour(X, Y, r, fn) {
+    tour++;
+    for (let cx = Math.floor((X - r) / CASE), ex = Math.floor((X + r) / CASE); cx <= ex; cx++) for (let cy = Math.floor((Y - r) / CASE), ey = Math.floor((Y + r) / CASE); cy <= ey; cy++) {
+      const g = grille.get(cle(cx, cy));
+      if (g) for (let q = 0; q < g.length; q += 2) {
+        const L = g[q], i = g[q + 1];
+        if (L.mk[i] === tour) continue;
+        L.mk[i] = tour;
+        const p = L.p, j = i * 2, ax = p[j], ay = p[j + 1], dx = p[j + 2] - ax, dy = p[j + 3] - ay, l2 = dx * dx + dy * dy;
+        const u = l2 ? Math.max(0, Math.min(1, ((X - ax) * dx + (Y - ay) * dy) / l2)) : 0, d = Math.hypot(X - ax - u * dx, Y - ay - u * dy);
+        if (d <= r) fn(L, i, d, u);
+      }
+    }
+  }
+  /* Nom et numéro d'un tronçon : la ligne de noms qui passe au même endroit, dans le même sens */
+  function nomDe(L, i) {
+    if (!L.n) L.n = [];
+    if (L.n[i] !== undefined) return L.n[i];
+    const p = L.p, j = i * 2, x = (p[j] + p[j + 2]) / 2, y = (p[j + 1] + p[j + 3]) / 2, a = cap(p[j + 2] - p[j], p[j + 3] - p[j + 1]);
+    let best = null, bd = 6;
+    for (const n of L.t.N) {
+      const q = n.p;
+      for (let k = 0; k + 3 < q.length; k += 2) {
+        const ax = q[k], ay = q[k + 1], bx = q[k + 2], by = q[k + 3];
+        if ((ax < x - 6 && bx < x - 6) || (ax > x + 6 && bx > x + 6) || (ay < y - 6 && by < y - 6) || (ay > y + 6 && by > y + 6)) continue;
+        const dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy, u = l2 ? Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / l2)) : 0, d = Math.hypot(x - ax - u * dx, y - ay - u * dy) + (n.c === L.c ? 0 : 2);
+        const e = ecart(a, cap(dx, dy));
+        if (d < bd && (e < 20 || e > 160)) { bd = d; best = n; }
+      }
+    }
+    return L.n[i] = best;
+  }
+
+  /* ----- La route sous les roues -----
+     Le tronçon le plus proche et bien orienté. av : la route annoncée juste avant, qui départage deux voies voisines.
+     sur : vrai si aucune autre route ne peut être confondue avec elle. */
+  function caler(X, Y, h, m, rayon, av) {
+    let b = null, s = null;
+    const l = [];
+    autour(X, Y, rayon / m, (L, i, d, u) => {
+      const p = L.p, j = i * 2, a = cap(p[j + 2] - p[j], p[j + 3] - p[j + 1]);
+      let e = h === null ? 0 : ecart(h, a), sens = 1;
+      if (e > 90) { e = 180 - e; sens = -1; }
+      if (e > 55) return;
+      let c = d * m + e * e / 120 + (L.c === 6 ? 4 : 0);
+      if (L.o && L.o !== sens) c += 14;
+      if (av && av.has(L)) c -= 5;
+      l.push({ L, i, u, sens, d: d * m, e, c });
+    });
+    l.sort((x, y) => x.c - y.c);
+    b = l[0] || null;
+    if (!b) return null;
+    const bp = point(b);
+    /* une autre route, à côté et presque aussi probable : on n'est sûr de rien */
+    s = l.find(o => o.L !== b.L && o.c < b.c + 4.5 && Math.hypot(point(o)[0] - bp[0], point(o)[1] - bp[1]) * m > 3.5 && !(o.L.o && o.L.o !== o.sens));
+    b.sur = !s; b.x = bp[0]; b.y = bp[1];
+    return b;
+  }
+  const point = o => { const p = o.L.p, j = o.i * 2; return [p[j] + (p[j + 2] - p[j]) * o.u, p[j + 1] + (p[j + 3] - p[j + 1]) * o.u]; };
+
+  /* ----- La route devant -----
+     Part du tronçon calé et avance dans le sens de la marche. À chaque carrefour : même nom ou même numéro, même classe, plus petit angle.
+     Dès que le choix n'est pas net, on s'arrête : fin = 'doute' | 'rond' (rond-point) | 'bout' (impasse ou carte manquante) | 'loin'. */
+  const VU = 34;   /* on juge la direction d'une branche sur 14 m environ */
+  function capApres(L, i, sens, X, Y) {
+    const p = L.p; let k = sens > 0 ? i + 1 : i, r = VU, x = X, y = Y;
+    for (; k >= 0 && k * 2 < p.length; k += sens) { const nx = p[k * 2], ny = p[k * 2 + 1], d = Math.hypot(nx - x, ny - y); if (d >= r) { x += (nx - x) * r / d; y += (ny - y) * r / d; break; } r -= d; x = nx; y = ny; }
+    return { a: cap(x - X, y - Y), x, y, d: Math.hypot(x - X, y - Y) };
+  }
+  /* Le bout de la plus courte des deux branches tombe-t-il sur l'autre ? */
+  function jumeau(a, b, X, Y) {
+    const k = a.d < b.d ? a : b, g = k === a ? b : a, p = g.L.p;
+    let r = k.d + 6, x = X, y = Y;
+    for (let i = g.sens > 0 ? g.i + 1 : g.i; i >= 0 && i * 2 < p.length && r > 0; i += g.sens) {
+      const dx = p[i * 2] - x, dy = p[i * 2 + 1] - y, l2 = dx * dx + dy * dy, u = l2 ? Math.max(0, Math.min(1, ((k.x - x) * dx + (k.y - y) * dy) / l2)) : 0;
+      if (Math.hypot(k.x - x - u * dx, k.y - y - u * dy) < 3.2) return true;
+      r -= Math.sqrt(l2); x = p[i * 2]; y = p[i * 2 + 1];
+    }
+    return false;
+  }
+  /* Les branches utilisables depuis un point, en arrivant avec le cap h */
+  function branches(X, Y, h) {
+    const l = [];
+    autour(X, Y, 2.3, (L, i, d, u) => {
+      const p = L.p, j = i * 2, len = Math.hypot(p[j + 2] - p[j], p[j + 3] - p[j + 1]);
+      for (const sens of [1, -1]) {
+        if ((sens > 0 ? (1 - u) * len : u * len) < 1.9) continue;
+        const c = capApres(L, i, sens, X, Y), v = tourne(h, c.a);
+        const dans = Math.floor(c.x / E) === L.t.x && Math.floor(c.y / E) === L.t.y;
+        const o = { L, i, sens, a: c.a, v, x: c.x, y: c.y, d: c.d, contre: L.o && L.o !== sens, dans };
+        /* la même route, recopiée au bord de la tuile voisine : une seule des deux compte */
+        const jum = l.find(z => z.L.c === L.c && z.L !== L && (z.L.t !== L.t ? ecart(z.a, c.a) < 30 && jumeau(z, o, X, Y) : ecart(z.a, c.a) < 3 && Math.hypot(z.x - c.x, z.y - c.y) < 3));
+        if (!jum) l.push(o); else if (o.dans !== jum.dans ? o.dans : o.d > jum.d + 1) Object.assign(jum, o);
+      }
+    });
+    return l;
+  }
+  const meme = (a, b) => !!a && !!b && ((a.r && a.r === b.r) || (a.n && a.n === b.n));
+  /* Rond-point : en partant par cette branche à sens unique et en tournant toujours du même côté, on revient au même point */
+  function rond(X, Y, b, m) {
+    if (!b.L.o || b.contre) return 0;
+    for (const cote of [-1, 1]) {
+      let L = b.L, i = b.i, sens = b.sens, x = X, y = Y, d = 0, n = 0, a = b.a;
+      const xs = [], ys = [];
+      while (d < 420 && n++ < 60) {
+        const k = sens > 0 ? i + 1 : i, nx = L.p[k * 2], ny = L.p[k * 2 + 1], q = Math.hypot(nx - x, ny - y) * m;
+        /* le point de départ peut être au milieu d'un tronçon */
+        if (d > 25) { const l2 = (nx - x) ** 2 + (ny - y) ** 2, u = l2 ? Math.max(0, Math.min(1, ((X - x) * (nx - x) + (Y - y) * (ny - y)) / l2)) : 0; if (Math.hypot(X - x - u * (nx - x), Y - y - u * (ny - y)) < 4) {
+          const cx = xs.reduce((s, v) => s + v, 0) / xs.length, cy = ys.reduce((s, v) => s + v, 0) / ys.length, r = xs.map((v, z) => Math.hypot(v - cx, ys[z] - cy)), mn = Math.min(...r), mx = Math.max(...r);
+          return xs.length > 5 && mx / mn < 2.2 ? d + q * u : 0; } }
+        d += q; a = cap(nx - x, ny - y); x = nx; y = ny; xs.push(x); ys.push(y);
+        const br = branches(x, y, a).filter(o => o.L.o && !o.contre && Math.abs(o.v) < 110 && o.L.c === b.L.c);
+        if (!br.length) break;
+        br.sort((p, q) => (q.v - p.v) * cote);
+        L = br[0].L; i = br[0].i; sens = br[0].sens;
+      }
+    }
+    return 0;
+  }
+  function suivre(k, m, max) {
+    const P = [k.x, k.y], S = [0], J = [];
+    let L = k.L, i = k.i, sens = k.sens, x = k.x, y = k.y, s = 0, n = 0, nom = nomDe(L, i), fin = 'loin';
+    const vus = new Set();
+    const anneau = L.o && rond(x, y, { L, i, sens, a: cap(L.p[i * 2 + 2] - L.p[i * 2], L.p[i * 2 + 3] - L.p[i * 2 + 1]) }, m);
+    if (anneau) return { P, S, J, fin: 'rond', dans: true, nom, L };
+    while (n++ < 900) {
+      const v = sens > 0 ? i + 1 : i, nx = L.p[v * 2], ny = L.p[v * 2 + 1], d = Math.hypot(nx - x, ny - y) * m;
+      if (s + d >= max) { const u = (max - s) / d; P.push(x + (nx - x) * u, y + (ny - y) * u); S.push(max); break; }
+      if (d > 0) { s += d; x = nx; y = ny; P.push(x, y); S.push(s); }
+      const id = L.t.x + '/' + L.t.y + '/' + L.t.L.indexOf(L) + '/' + v;
+      if (vus.has(id)) { fin = 'doute'; break; }
+      vus.add(id);
+      /* cap d'arrivée, sur les 14 derniers mètres */
+      let q = P.length - 4, r = VU, hx = x, hy = y;
+      for (; q >= 0; q -= 2) { const e = Math.hypot(P[q] - hx, P[q + 1] - hy); if (e >= r) { hx += (P[q] - hx) * r / e; hy += (P[q + 1] - hy) * r / e; break; } r -= e; hx = P[q]; hy = P[q + 1]; }
+      const h = cap(x - hx, y - hy);
+      let br = branches(x, y, h).filter(o => Math.abs(o.v) < 150 && !(o.L === L && o.sens !== sens && Math.abs(o.v) > 100));
+      const pour = br.filter(o => !o.contre);
+      const suite = pour.find(o => o.L === L && o.sens === sens);
+      if (!pour.length) { fin = 'bout'; break; }
+      /* une simple desserte sur le côté n'est pas un carrefour */
+      let l = pour.filter(o => o === suite || o.L.c < 6 || L.c === 6);
+      if (!l.length) l = pour;
+      const rp = L.o ? null : l.find(o => o.L.o && o.L !== L && rond(x, y, o, m));
+      if (rp || (L.o && !suite && l.some(o => o.L.o && rond(x, y, o, m)))) { fin = 'rond'; break; }
+      let b = l[0];
+      if (l.length > 1) {
+        const note = o => { const e = nomDe(o.L, o.i); return Math.abs(o.v) / 30 + (meme(nom, e) ? -2.5 : nom && e ? .8 : 0) + Math.abs(o.L.c - L.c) * .7 + (o.L.r !== L.r ? 1 : 0) + (o === suite ? -.5 : 0); };
+        l.forEach(o => { o.q = note(o); });
+        l.sort((p, q) => p.q - q.q);
+        b = l[0];
+        const e = nomDe(b.L, b.i), av = Math.abs(b.v), droit = l.some(o => o !== b && Math.abs(o.v) < (av > 25 ? av + 35 : av - 12) && o.L.c <= b.L.c + 1);
+        const gros = l.some(o => o !== b && o.L.c < Math.min(L.c, b.L.c));   /* on croise plus important que nous : il faudra sans doute céder le passage */
+        J.push({ s, x, y, droit, v: b.v });
+        if (l[1].q - b.q < 1 || (Math.abs(b.v) > 50 && !meme(nom, e)) || (gros && !(meme(nom, e) && Math.abs(b.v) < 30 && L.c < 5))) { fin = 'doute'; break; }
+      } else if (Math.abs(b.v) > 135) { fin = 'doute'; break; }
+      if (b.L !== L || b.sens !== sens) { L = b.L; i = b.i; sens = b.sens; }
+      else i = b.i;
+      const e = nomDe(L, i);
+      if (e) nom = e;
+      if (sens > 0 ? (i + 1) * 2 >= L.p.length : i < 0) { fin = 'bout'; break; }
+    }
+    return { P, S, J, fin, dans: false, nom: nomDe(k.L, k.i), L: k.L };
+  }
+
+  /* ----- Le prochain virage -----
+     La route est redécoupée tous les 4 m. Un virage : la route tourne du même côté, d'au moins 40 degrés, avec un rayon sous 120 m.
+     Rien n'est annoncé si un carrefour permet d'aller plus droit au même endroit. */
+  function decoupe(r, m, pas) {
+    const n = Math.floor(r.S[r.S.length - 1] / pas), X = new Float64Array(n + 1), Y = new Float64Array(n + 1);
+    for (let i = 0, k = 0; i <= n; i++) {
+      const s = i * pas;
+      while (k + 2 < r.S.length && r.S[k + 1] < s) k++;
+      const d = r.S[k + 1] - r.S[k] || 1, u = Math.max(0, Math.min(1, (s - r.S[k]) / d));
+      X[i] = (r.P[k * 2] + (r.P[k * 2 + 2] - r.P[k * 2]) * u) * m; Y[i] = (r.P[k * 2 + 1] + (r.P[k * 2 + 3] - r.P[k * 2 + 1]) * u) * m;
+    }
+    return { X, Y, n };
+  }
+  function virages(r, m) {
+    const pas = 4, out = [];
+    if (r.S.length < 2) return out;
+    const { X, Y, n } = decoupe(r, m, pas);
+    if (n < 6) return out;
+    const A = new Float64Array(n + 1);
+    for (let i = 0; i <= n; i++) { const a = Math.max(0, i - 2), b = Math.min(n, i + 2), h = cap(X[b] - X[a], Y[b] - Y[a]); A[i] = i ? A[i - 1] + tourne(A[i - 1], h) : h; }
+    const K = i => (A[Math.min(n, i + 1)] - A[Math.max(0, i - 1)]) / (2 * pas);   /* degrés par mètre */
+    const SEUIL = 57.3 / 220;
+    let i = 1;
+    while (i < n) {
+      if (Math.abs(K(i)) < SEUIL) { i++; continue; }
+      const g = Math.sign(K(i)), a = i; let b = i, vide = 0, kmax = 0, j = i;
+      for (; j < n && vide * pas <= 12; j++) { const k = K(j) * g; if (k >= SEUIL) { b = j; vide = 0; kmax = Math.max(kmax, (K(j) + K(Math.min(n - 1, j + 1)) + K(Math.max(1, j - 1))) * g / 3); } else if (k < -SEUIL) break; else vide++; }
+      const angle = Math.abs(A[Math.min(n, b + 1)] - A[Math.max(0, a - 1)]), rayon = 57.3 / Math.max(.01, kmax), s = a * pas, e = b * pas;
+      if ((angle >= 40 && rayon <= 120) || (angle >= 30 && rayon <= 50)) out.push({ s, e, cote: g > 0 ? 'd' : 'g', angle, rayon, x: X[a] / m, y: Y[a] / m, xe: X[Math.min(n, b + 2)] / m, ye: Y[Math.min(n, b + 2)] / m, coupe: e > n * pas - 14, choix: r.J.some(c => c.droit && c.s > s - 15 && c.s < e + 15) });
+      i = Math.max(b + 1, a + 1);
+    }
+    return out;
+  }
+  const genre = v => v.angle >= 125 && v.rayon <= 40 ? 'epingle' : v.rayon <= 40 ? 'serre' : 'virage';
+
+  /* ----- Une position par seconde -----
+     p : { la, lo, at, ac: précision en m, br: cap du GPS, v: km/h }. n garde la mémoire d'une position à l'autre.
+     Règle d'or : au moindre doute, n.vir reste nul. Mieux vaut ne rien dire que se tromper. */
+  const depart = () => ({ x: 0, y: 0, at: 0, v: 0, h: null, vue: null, ax: 0, ay: 0, route: null, av: null, sur: 0, nom: null, vir: null, cand: null, rp: null });
+  function avance(n, p) {
+    const [x, y] = unit(p.la, p.lo), m = mpu(p.la), neuf = !n.at, dt = neuf ? 0 : (p.at - n.at) / 1000;
+    if (!neuf && dt <= 0 && x === n.x && y === n.y && n.tuil === version) return n;
+    const dist = neuf ? 0 : Math.hypot(x - n.x, y - n.y) * m, v = p.v >= 0 ? p.v : dt <= 0 ? n.v : dt < 10 ? dist / dt * 3.6 : 0;
+    const saut = !neuf && dt > 0 && dist > 45 + (Math.max(v, n.v) / 3.6 + 12) * dt * 1.5;   /* la position a sauté */
+    if (neuf || saut) { n.ax = x; n.ay = y; if (saut) { n.route = n.av = n.vir = n.cand = n.rp = null; n.sur = 0; if (!(p.br >= 0)) n.h = null; } }
+    /* cap : celui du GPS dès 8 km/h, sinon le déplacement. À l'arrêt il ne bouge plus. */
+    if (p.br >= 0 && v >= 8) n.h = p.br;
+    else if (Math.hypot(x - n.ax, y - n.ay) * m > (v >= 8 ? 8 : 15)) n.h = cap(x - n.ax, y - n.ay);
+    if (Math.hypot(x - n.ax, y - n.ay) * m > 8) { n.ax = x; n.ay = y; }
+    n.x = x; n.y = y; n.m = m; n.at = p.at; n.v = v; n.tuil = version;
+    const ac = p.ac > 0 ? p.ac : 8, bouge = v >= 5;
+    if (!bouge && n.route && !saut) { n.vir = n.rp = null; return n; }
+    const k = n.h === null || ac > 35 ? null : caler(x, y, n.h, m, Math.max(16, Math.min(30, ac * 1.6)), n.av);
+    const ok = !!k && k.sur && k.d <= Math.max(12, Math.min(20, ac * 1.3)) && k.e <= 40;
+    n.sur = ok ? n.sur + (dt > 0 || neuf ? 1 : 0) : 0;
+    n.k = k;
+    n.route = k && (ok || k.d < 10) ? suivre(k, m, 1200) : null;
+    if (n.route) { n.av = new Set([k.L]); n.nom = n.route.nom; } else { n.av = null; if (!k) n.nom = null; }
+    n.vue = regard(n);
+    prochain(n, ok, v);
+    return n;
+  }
+  /* La carte regarde vers le point de la route à 60 m devant : elle tourne avec le virage, sans trembler */
+  function regard(n) {
+    let a = n.h;
+    const r = n.route;
+    if (r && r.S[r.S.length - 1] > 15) { const d = Math.min(60, r.S[r.S.length - 1]); let i = 1; while (r.S[i] < d) i++; const u = (d - r.S[i - 1]) / (r.S[i] - r.S[i - 1] || 1); a = cap(r.P[i * 2 - 2] + (r.P[i * 2] - r.P[i * 2 - 2]) * u - r.P[0], r.P[i * 2 - 1] + (r.P[i * 2 + 1] - r.P[i * 2 - 1]) * u - r.P[1]); }
+    return a === null ? null : n.vue !== null && ecart(a, n.vue) < 2.5 ? n.vue : a;
+  }
+  const FORCE = { virage: 0, serre: 1, epingle: 2 };
+  function prochain(n, ok, v) {
+    const vu = n.vir || n.cand;
+    let b = null;
+    n.rp = null;
+    if (ok && n.sur >= 2 && v >= (n.vir ? 25 : 27) && !n.route.dans) {
+      const l = virages(n.route, n.m).filter(z => z.s > 12);   /* celui où l'on est déjà ne compte plus */
+      const z = l[0], bout = n.route.S[n.route.S.length - 1];
+      const loin = Math.max(150, Math.min(600, v / 3.6 * 20));   /* pas plus de vingt secondes à l'avance */
+      if (z && z.s <= loin && !z.choix && !z.coupe) b = { x: z.x, y: z.y, xe: z.xe, ye: z.ye, cote: z.cote, angle: z.angle, rayon: z.rayon, genre: genre(z), s: z.s, e: z.e, d: Math.max(10, Math.round((z.s - v / 3.6 * .6) / 10) * 10) };
+      else if (!z && n.route.fin === 'rond' && bout > 25 && bout <= loin) n.rp = { s: bout, d: Math.max(10, Math.round((bout - v / 3.6 * .6) / 10) * 10) };
+    }
+    /* vu deux fois de suite au même endroit avant d'être montré ; ensuite son nom ne change que pour plus prudent */
+    if (b && vu && vu.cote === b.cote && Math.hypot(vu.x - b.x, vu.y - b.y) * n.m < 30) { if (FORCE[vu.genre] > FORCE[b.genre]) b.genre = vu.genre; n.vir = b; n.cand = null; }
+    else { n.vir = null; n.cand = b; }
+  }
+
+  /* ----- Dessin -----
+     De jour : papier clair et routes sombres, comme un road-book, pour rester lisible en plein soleil. De nuit : presque noir, rien n'éblouit.
+     Le décor prend une pointe de la couleur du thème. La route où l'on roule est la seule ligne vive. */
+  const hex = c => [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)];
+  const mele = (a, b, q) => { const x = hex(a), y = Array.isArray(b) ? b : hex(b); return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * q).toString(16).padStart(2, '0')).join(''); };
+  const clair = c => { const [r, g, b] = hex(c).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; };
+  function palette(jour, accent, teinte) {
+    const t = teinte || null;
+    if (jour) {
+      const a = clair(accent) > .42 ? mele(accent, '#000000', .3) : accent;   /* un jaune ou un blanc se perdrait sur le papier : on l'assombrit */
+      return { jour, a, fond: mele('#F4F3EF', accent, .02), ville: mele('#E7E7E3', accent, .02), bois: '#CFE3C3', eau: '#9FCFF2', rt: ['#4F5B70', '#4F5B70', '#5F6B7E', '#6D788A', '#8791A1', '#B3BAC5', '#CDD2D9'], tun: '#A9B1BD', tr: mele(a, '#7B8492', .55), bord: '#FFFFFF', tx: '#101319', hx: 'rgba(255,255,255,.92)' };
+    }
+    const d = c => t ? mele(c, t, .22) : c;
+    return { jour, a: accent, fond: d('#0B0E13'), ville: d('#12161D'), bois: d('#0E1B15'), eau: mele('#0D2438', t || [13, 36, 56], .08), rt: ['#8896AD', '#8896AD', '#75839A', '#647187', '#4C586B', '#333C4A', '#242B36'], tun: '#3A4453', tr: mele(accent, '#4B5565', .6), bord: '#05070A', tx: '#F2F4F8', hx: 'rgba(5,7,10,.9)' };
+  }
+  const LARG = [13, 12, 11, 10, 8.5, 5.5, 3];
+  const alpha = (c, a) => { const [r, g, b] = hex(c); return `rgba(${r},${g},${b},${a})`; };
+  /* v : { x, y : centre en unités, cap, mpp : mètres par pixel de tableau, W, H, k : pixels réels par pixel de tableau, px, py : place de la moto } */
+  function vers(v, m) {
+    const q = m / v.mpp * v.k, a = -v.cap * D2R, c = Math.cos(a) * q, s = Math.sin(a) * q;
+    return { q, c, s, X: (x, y) => v.px * v.k + (x - v.x) * c - (y - v.y) * s, Y: (x, y) => v.py * v.k + (x - v.x) * s + (y - v.y) * c };
+  }
+  /* Les tuiles que la vue touche */
+  function vues(v, m) {
+    const a = v.cap * D2R, c = Math.cos(a) * v.mpp / m, s = Math.sin(a) * v.mpp / m, xs = [], ys = [];
+    for (const [px, py] of [[0, 0], [v.W, 0], [0, v.H], [v.W, v.H]]) { const dx = px - v.px, dy = py - v.py; xs.push(v.x + dx * c - dy * s); ys.push(v.y + dx * s + dy * c); }
+    const l = [];
+    for (let x = Math.floor(Math.min(...xs) / E); x <= Math.floor(Math.max(...xs) / E); x++) for (let y = Math.floor(Math.min(...ys) / E); y <= Math.floor(Math.max(...ys) / E); y++) if (coupe(xs, ys, x * E, y * E)) l.push([x, y]);
+    return l;
+  }
+  /* Une tuile peut être dans le cadre droit de la vue sans toucher la vue tournée */
+  function coupe(xs, ys, tx, ty) {
+    for (const [i, j] of [[0, 1], [0, 2]]) { const ax = xs[j] - xs[i], ay = ys[j] - ys[i], l2 = ax * ax + ay * ay; let mn = 1e9, mx = -1e9; for (const [px, py] of [[tx, ty], [tx + E, ty], [tx, ty + E], [tx + E, ty + E]]) { const u = ((px - xs[i]) * ax + (py - ys[i]) * ay) / l2; mn = Math.min(mn, u); mx = Math.max(mx, u); } if (mx < 0 || mn > 1) return false; }
+    return true;
+  }
+  function peindre(g, v, n, pal, o) {
+    const m = mpu(o.la), T = vers(v, m), k = v.k, W = v.W * k, H = v.H * k, larg = Math.min(1.15, Math.max(.62, Math.sqrt(1.3 / v.mpp)));
+    g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.lineJoin = 'round'; g.lineCap = 'round';
+    g.fillStyle = pal.fond; g.fillRect(0, 0, W, H);
+    const l = vues(v, m).map(([x, y]) => tuiles.get(x + '_' + y)).filter(Boolean);
+    if (!l.length) quadrille(g, v, m, T, pal, k);
+    const place = t => g.setTransform(T.c, T.s, -T.s, T.c, T.X(t.x * E, t.y * E), T.Y(t.x * E, t.y * E));
+    for (const [c, f] of [['ville', pal.ville], ['bois', pal.bois], ['eau', pal.eau]]) { g.fillStyle = f; for (const t of l) if (t[c]) { place(t); g.fill(t[c]); } }
+    g.strokeStyle = pal.eau; for (const t of l) if (t.riv) { place(t); g.lineWidth = 4 * larg * k / T.q; g.stroke(t.riv); }
+    g.strokeStyle = pal.tun; for (const t of l) if (t.tun) { place(t); g.lineWidth = 4 * larg * k / T.q; g.stroke(t.tun); }
+    for (let c = v.mpp > 2 ? 5 : 6; c >= 0; c--) { g.strokeStyle = pal.rt[c]; g.lineWidth = LARG[c] * larg * k / T.q; for (const t of l) if (t.rt[c]) { place(t); g.stroke(t.rt[c]); } }
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    /* la trace déjà faite, au second plan */
+    if (o.trace && o.trace.length > 1) { g.beginPath(); o.trace.forEach((p, i) => { const x = T.X(p[0], p[1]), y = T.Y(p[0], p[1]); if (i) g.lineTo(x, y); else g.moveTo(x, y); }); g.lineTo(v.px * k, v.py * k); g.strokeStyle = pal.tr; g.globalAlpha = .75; g.lineWidth = 7 * larg * k; g.stroke(); g.globalAlpha = 1; }
+    /* la route devant, qui s'éteint au loin */
+    const r = n && n.route;
+    if (r && r.S.length > 1 && !r.dans) {
+      const px = v.px * k, py = v.py * k, loin = Math.max(60, Math.min(r.S[r.S.length - 1] / v.mpp, v.py * 1.12)) * k;
+      const chemin = (a, b) => { const z = new Path2D(); let deb = true; for (let i = 0; i < r.S.length; i++) { if (r.S[i] < a && !(r.S[i + 1] > a)) continue; const X = T.X(r.P[i * 2], r.P[i * 2 + 1]), Y = T.Y(r.P[i * 2], r.P[i * 2 + 1]); if (deb) { z.moveTo(X, Y); deb = false; } else z.lineTo(X, Y); if (r.S[i] > b) break; } return z; };
+      const de = (c, q) => { const f = g.createRadialGradient(px, py, 0, px, py, loin); f.addColorStop(0, alpha(c, q)); f.addColorStop(.62, alpha(c, q)); f.addColorStop(1, alpha(c, 0)); return f; };
+      const z = chemin(0, Infinity), e = Math.max(.8, larg) * k;
+      g.lineWidth = 38 * e; g.strokeStyle = de(pal.a, pal.jour ? .16 : .2); g.stroke(z);
+      g.lineWidth = 25 * e; g.strokeStyle = de(pal.a, pal.jour ? .2 : .26); g.stroke(z);
+      g.lineWidth = 17 * e; g.strokeStyle = de(pal.bord, 1); g.stroke(z);
+      g.lineWidth = 12 * e; g.strokeStyle = de(pal.a, 1); g.stroke(z);
+      if (n.vir) { g.lineWidth = 4.5 * e; g.strokeStyle = '#FFFFFF'; g.stroke(chemin(n.vir.s, n.vir.e)); }
+    }
+    if (o.noms !== false) noms(g, v, n, pal, o, T, l, k);
+    pion(g, v, pal, o, k);
+  }
+  function quadrille(g, v, m, T, pal, k) {
+    const c = 100 / m, n = Math.ceil(Math.hypot(v.W, v.H) * v.mpp / 100) + 1, x0 = Math.round(v.x / c), y0 = Math.round(v.y / c);
+    g.beginPath();
+    for (let i = -n; i <= n; i++) { g.moveTo(T.X((x0 + i) * c, (y0 - n) * c), T.Y((x0 + i) * c, (y0 - n) * c)); g.lineTo(T.X((x0 + i) * c, (y0 + n) * c), T.Y((x0 + i) * c, (y0 + n) * c)); g.moveTo(T.X((x0 - n) * c, (y0 + i) * c), T.Y((x0 - n) * c, (y0 + i) * c)); g.lineTo(T.X((x0 + n) * c, (y0 + i) * c), T.Y((x0 + n) * c, (y0 + i) * c)); }
+    g.strokeStyle = pal.jour ? '#D3D5D6' : '#232A35'; g.lineWidth = 2 * k; g.stroke();
+  }
+  /* La moto : le point blanc du signe « Virage », avec une flèche quand le sens est connu */
+  function pion(g, v, pal, o, k) {
+    const c = o.vieux ? '#8E8E93' : pal.a;
+    g.save(); g.translate(v.px * k, v.py * k); g.scale(k, k);
+    g.fillStyle = pal.jour ? 'rgba(16,19,25,.22)' : 'rgba(0,0,0,.5)'; g.beginPath(); g.arc(0, 0, 29, 0, 7); g.fill();
+    g.fillStyle = '#FFFFFF'; g.beginPath(); g.arc(0, 0, 25, 0, 7); g.fill();
+    g.fillStyle = c; g.beginPath();
+    if (o.sens) { g.moveTo(0, -16); g.lineTo(12.5, 12); g.lineTo(0, 6); g.lineTo(-12.5, 12); g.closePath(); g.lineJoin = 'round'; g.lineWidth = 3; g.strokeStyle = c; g.stroke(); } else g.arc(0, 0, 11, 0, 7);
+    g.fill(); g.restore();
+  }
+  /* Deux à quatre numéros ou noms, toujours droits, jamais sur la route suivie ni sous les panneaux de l'écran. o.libre : zones à éviter, en pixels de tableau. */
+  const panneau = r => { const c = /^A\s?\d/.test(r) || /^N\s?\d/.test(r) ? 'r' : /^[DB]\s?\d/.test(r) ? 'j' : /^E\s?\d/.test(r) ? 'v' : /^M\s?\d/.test(r) || /^S[SP]\s?\d/.test(r) ? 'b' : 'n'; return { t: r.replace(/^([A-Z]{1,2})\s?(\d)/, '$1\u202f$2'), f: { r: '#C8102E', j: '#FFD338', v: '#00854A', b: '#1C6BC0', n: '#FFFFFF' }[c], x: c === 'j' || c === 'n' ? '#111111' : '#FFFFFF' }; };
+  function noms(g, v, n, pal, o, T, l, k) {
+    const act = n && n.nom, mem = o.mem || {}, cand = new Map(), max = o.max || 3;
+    for (const t of l) for (const e of t.N) {
+      if (e.c > 4 || (act && meme(act, e))) continue;
+      const r = e.r.split(';')[0], cle = r || e.n;
+      if (!cle || (!r && e.c > 3)) continue;
+      const p = e.p, w = cand.get(cle) || { cle, r, n: e.n, c: e.c, b: 1e9, x: 0, y: 0 };
+      for (let i = 0; i < p.length; i += 2) {
+        const X = T.X(p[i], p[i + 1]) / k, Y = T.Y(p[i], p[i + 1]) / k;
+        if (X < 50 || X > v.W - 50 || Y < 30 || Y > v.H - 30) continue;
+        const u = mem[cle], d = u && Math.hypot(u[0] - p[i], u[1] - p[i + 1]) < 1 ? -500 : Math.abs(Y - v.py * .42) + Math.abs(X - v.W / 2) * .35;
+        if (d < w.b) { w.b = d; w.x = p[i]; w.y = p[i + 1]; w.X = X; w.Y = Y; w.c = Math.min(w.c, e.c); }
+      }
+      if (w.b < 1e9) cand.set(cle, w);
+    }
+    const mis = (o.libre || []).concat([[v.px - 34, v.py - 40, 68, 80]]), suite = [], R = n && n.route;
+    if (R) for (let i = 0; i < R.S.length; i += 1) suite.push([T.X(R.P[i * 2], R.P[i * 2 + 1]) / k, T.Y(R.P[i * 2], R.P[i * 2 + 1]) / k]);
+    const garde = {};
+    let nb = 0;
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+    for (const w of [...cand.values()].sort((a, b) => (mem[a.cle] ? -1 : 0) - (mem[b.cle] ? -1 : 0) || a.c - b.c || a.b - b.b)) {
+      if (nb >= max) break;
+      const P = w.r ? panneau(w.r) : null, tx = P ? P.t : w.n;
+      if (tx.length > 22) continue;
+      g.font = (P ? '700 ' : '600 ') + Math.round((P ? 20 : 19) * k) + 'px Inter, system-ui, sans-serif';
+      const lw = g.measureText(tx).width / k + (P ? 18 : 6), h = P ? 30 : 26, b = [w.X - lw / 2, w.Y - h / 2, lw, h];
+      if (b[0] < 6 || b[0] + lw > v.W - 6 || b[1] < 6 || b[1] + h > v.H - 6) continue;
+      if (mis.some(q => b[0] < q[0] + q[2] + 8 && b[0] + b[2] + 8 > q[0] && b[1] < q[1] + q[3] + 8 && b[1] + b[3] + 8 > q[1])) continue;
+      if (suite.some((q, i) => { const z = suite[i - 1] || q, u = Math.max(Math.abs(q[0] - z[0]), Math.abs(q[1] - z[1])), nb = Math.min(30, Math.ceil(u / 14)) || 1; for (let j = 0; j <= nb; j++) { const X = z[0] + (q[0] - z[0]) * j / nb, Y = z[1] + (q[1] - z[1]) * j / nb; if (X > b[0] - 13 && X < b[0] + b[2] + 13 && Y > b[1] - 13 && Y < b[1] + b[3] + 13) return true; } return false; })) continue;
+      if (P) { rect(g, b[0] * k, b[1] * k, lw * k, h * k, 7 * k); g.fillStyle = P.f; g.fill(); g.lineWidth = 2 * k; g.strokeStyle = P.x === '#111111' ? 'rgba(17,17,17,.85)' : '#FFFFFF'; g.stroke(); g.fillStyle = P.x; g.fillText(tx, w.X * k, w.Y * k + k); }
+      else { g.lineWidth = 6 * k; g.strokeStyle = pal.hx; g.strokeText(tx, w.X * k, w.Y * k); g.fillStyle = pal.tx; g.fillText(tx, w.X * k, w.Y * k); }
+      mis.push(b); garde[w.cle] = [w.x, w.y]; nb++;
+    }
+    if (o.mem) { for (const c in mem) delete mem[c]; Object.assign(mem, garde); }
+  }
+  const rect = (g, x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+  /* L'échelle suit la vitesse, par paliers. Il faut dépasser le seuil de 6 km/h pour changer : elle n'oscille pas. */
+  const PALIERS = [[0, 1.05], [38, 1.5], [68, 2.2], [98, 3.1]];
+  function echelle(i, v) { let j = i; while (j < PALIERS.length - 1 && v > PALIERS[j + 1][0] + 6) j++; while (j > 0 && v < PALIERS[j][0] - 6) j--; return j; }
+
+  return { ver: () => version, palette, vues, peindre, panneau, echelle, PALIERS, mele, clair, depart, avance, Z, E, W, unit, mpu, ecart, tourne, cap, lire, poser, oter, tuiles, autour, nomDe, caler, suivre, virages, genre, branches, rond, point, decoupe };
+})();
+/* VC-FIN */</script>
+
 <script>
 (() => {
 'use strict';
@@ -1106,8 +1651,8 @@ const I = {
 const ic = (d, s = 24, w = 2, fill = 'none') => `<svg aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 24 24" fill="${fill}" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
 
 const MODES = [
-  { id: 'route', label: 'Route', d: I.nav }, { id: 'stats', label: 'Trajet', d: I.bars }, { id: 'moto', label: 'Ma moto', d: I.wrench },
-  { id: 'balade', label: 'Horloge', d: I.clock }, { id: 'applis', label: 'Applis', d: I.grid }
+  { id: 'route', label: 'Route', d: I.nav }, { id: 'stats', label: 'Trajet', d: I.bars }, { id: 'moto', label: 'Ma moto', mot: 'Moto', d: I.wrench },
+  { id: 'balade', label: 'Horloge', mot: 'Heure', d: I.clock }, { id: 'applis', label: 'Applis', d: I.grid }
 ];
 I.gear = 'M12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8zM19.3 13a7.5 7.5 0 0 0 0-2l2-1.5-2-3.4-2.3.9a7.5 7.5 0 0 0-1.7-1L14.9 3.5h-4l-.4 2.5a7.5 7.5 0 0 0-1.7 1l-2.3-.9-2 3.4 2 1.5a7.5 7.5 0 0 0 0 2l-2 1.5 2 3.4 2.3-.9a7.5 7.5 0 0 0 1.7 1l.4 2.5h4l.4-2.5a7.5 7.5 0 0 0 1.7-1l2.3.9 2-3.4z';
 I.bell = 'M6 9.5a6 6 0 0 1 12 0c0 5.5 2.5 6.5 2.5 6.5h-17S6 15 6 9.5zM10 19.5a2 2 0 0 0 4 0';
@@ -1757,7 +2302,7 @@ const art = (cls = '') => `<div class="d-art ${cls}" aria-hidden="true"><i style
 const ppIcons = s => `<span class="i-pause">${ic(I.pause, s, 0, 'currentColor')}</span><span class="i-play">${ic(I.play, s, 0, 'currentColor')}</span>`;
 const ctl = () => `<div class="d-ctl"><button data-act="trk" data-arg="-1" aria-label="Morceau précédent">${ic(I.prev, 30, 2, 'currentColor')}</button><button class="main" data-act="play" aria-label="Lecture ou pause">${ppIcons(32)}</button><button data-act="trk" data-arg="1" aria-label="Morceau suivant">${ic(I.next, 30, 2, 'currentColor')}</button></div>`;
 const CURVE = 'M0 156C28 148 44 112 72 120S116 160 144 132S188 70 222 78S268 136 302 108S344 48 372 48S428 104 456 84';
-const REALMAP = `<div class="d-real none"><div class="d-tl"></div><svg class="tr" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline class="cs"/><polyline class="ln" stroke="currentColor" stroke-width="8"/></svg><svg class="d-pt" viewBox="-36 -36 72 72" aria-hidden="true"><circle r="32" fill="currentColor" opacity=".26"/><g class="ro"><circle r="13" fill="currentColor" stroke="#FFFFFF" stroke-width="5"/></g><path class="ar" d="M0 -23L17 19L0 10L-17 19Z" fill="currentColor" stroke="#FFFFFF" stroke-width="4.500" stroke-linejoin="round"/></svg><div class="d-wait"><b data-clock></b><span></span></div><div class="d-att">© OpenStreetMap</div></div><div class="d-eta" hidden><b class="d-nav"></b><span class="d-etat"></span></div>`;
+const REALMAP = `<div class="d-real none"><canvas class="d-cv"></canvas><div class="d-tl"></div><svg class="tr" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline class="cs"/><polyline class="ln" stroke="currentColor" stroke-width="8"/></svg><svg class="d-pt" viewBox="-36 -36 72 72" aria-hidden="true"><circle r="32" fill="currentColor" opacity=".26"/><g class="ro"><circle r="13" fill="currentColor" stroke="#FFFFFF" stroke-width="5"/></g><path class="ar" d="M0 -23L17 19L0 10L-17 19Z" fill="currentColor" stroke="#FFFFFF" stroke-width="4.500" stroke-linejoin="round"/></svg><div class="d-wait"><b data-clock></b><span></span></div><div class="d-att">© OpenStreetMap</div></div><div class="d-vir" hidden></div><div class="d-bas" hidden><div class="d-eta" hidden><b class="d-nav"></b><span class="d-etat"></span></div><div class="d-rue" hidden><i hidden></i><b></b></div></div>`;
 const DRAWN = `<div class="d-mapin"><svg role="img" aria-label="Zone de navigation" width="540" height="456" viewBox="0 0 540 456" fill="none" stroke-linecap="round" stroke-linejoin="round" style="display:block"><rect width="540" height="456" fill="#1A1D24"/><path d="M-20 240L80 262L230 310L275 455L-20 470Z" fill="#17241D"/><path d="M-20 425C120 385 230 455 380 420S520 335 560 325" stroke="#15253A" stroke-width="34"/><g stroke="#2A303B" stroke-width="7"><path d="M-20 120L160 160L370 80L560 40"/><path d="M-20 240L80 262L230 310"/><path d="M268 430L443 436L560 400"/><path d="M400 235L450 470"/></g><g stroke="#363E4C" stroke-width="13"><path d="M-20 365L230 310L400 235L560 200"/><path d="M100 -20L160 160L230 310L280 470"/><path d="M400 235L370 80L385 -20"/></g><path d="M280 470L230 310" stroke="#6B7483" stroke-width="8"/><path d="M230 310L400 235L370 80L385 -20" stroke="currentColor" stroke-width="20" opacity=".26"/><path d="M230 310L400 235L370 80L385 -20" stroke="currentColor" stroke-width="8"/><path d="M230 310L400 235L370 80L385 -20" stroke="#FFFFFF" stroke-width="3" stroke-dasharray="2 22" opacity=".55"/></svg><i class="d-pulse"></i><i class="d-comet"></i><svg class="d-me" aria-hidden="true" width="34" height="34" viewBox="-17 -17 34 34"><circle r="15" fill="#FFFFFF"/><path d="M-7 -6L9 0L-7 6L-3 0Z" transform="rotate(-24)" fill="#000000"/></svg></div><div class="d-ban"><i>${ic(I.turn, 44, 2.6)}</i><div><b>350 m</b><span>Rue de la République</span></div></div><div class="d-eta"><b class="d-nav"></b><span class="d-etat"></span></div>`;
 /* Appli installée : la vraie carte, et la carte dessinée derrière pour l'exemple du premier lancement */
 const MAP = NATIVE ? REALMAP + `<div class="d-dm">${DRAWN.replace(/<div class="d-ban">.*$/, '')}<div class="d-eta"><b>62</b><span>km/h GPS</span></div></div>` : DRAWN;
@@ -1806,14 +2351,113 @@ function offline(d) {
 const placeTile = (d, t) => { t.cv.style.left = (t.x - d.org[0]) * TPX + 'px'; t.cv.style.top = (t.y - d.org[1]) * TPX + 'px'; };
 /* Pourquoi il n'y a pas de position : la phrase dit quoi faire */
 const waitTxt = () => { const p = S.perm || {}; return p.loc === 0 ? 'Carte : autorise la position sur le téléphone' : p.gps === 0 ? 'Carte : active la localisation du téléphone' : 'La carte arrive avec ta position'; };
+/* Le signe du prochain virage : même ruban et même point blanc que l'icône de l'appli. Dessiné vers la droite, retourné pour la gauche. */
+const RUBAN = { virage: ['M27 82C27 58 36 42 60 27', 'M45 19L65 23.500L58 43'], serre: ['M24 82V54Q24 32 46 32H68', 'M56 16L73 32L56 48'], epingle: ['M22 82V41A21 21 0 0 1 64 41V60', 'M47 49L64 66L81 49'], rond: ['M48 84V66', ''] };
+const virSvg = (g, c, s = 84) => `<svg aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 96 96" fill="none" stroke-linecap="round" stroke-linejoin="round"><g${c === 'g' ? ' transform="translate(96 0) scale(-1 1)"' : ''}>${[['rgba(255,255,255,.2)', 20, 17], ['currentColor', 12.5, 10]].map(q => `<path d="${RUBAN[g][0]}" stroke="${q[0]}" stroke-width="${q[1]}"/><path d="${RUBAN[g][1]}" stroke="${q[0]}" stroke-width="${q[2]}"/>`).join('')}${g === 'rond' ? '<circle cx="48" cy="40" r="24" stroke="rgba(255,255,255,.2)" stroke-width="20"/><circle cx="48" cy="40" r="24" stroke="currentColor" stroke-width="12.500"/>' : ''}<circle cx="${{ virage: 27, serre: 24, epingle: 22, rond: 48 }[g]}" cy="82" r="10" fill="#FFFFFF"/></g></svg>`;
+const VNOM = { virage: 'Virage', serre: 'Serré', epingle: 'Épingle' };
+/* ----- Carte vectorielle : tuiles demandées, lues une par une, seize gardées en mémoire ----- */
+const NV = VC.depart(), VT = { st: new Map(), file: [], tm: 0, plan: 'v', depuis: 0, ech: 0, cle: '' };
+const tint = th => th ? th.card.split(',').map(Number) : null;
+function vTuile(x, y) {
+  const k = x + '_' + y, t = VT.st.get(k) || { n: 0 };
+  /* image manquée (pas de réseau) : on réessaie après 4 s, puis 8 s, puis toutes les 15 s */
+  if (VC.tuiles.has(k) || t.s === 'load' || (t.s === 'ko' && Date.now() - t.at < Math.min(15e3, 4e3 * t.n))) return;
+  t.s = 'load'; t.n++; VT.st.set(k, t);
+  fetch('https://tuiles.motiq.invalid/14/' + x + '/' + y + '.pbf').then(r => { if (!r.ok) throw r.status; return r.arrayBuffer(); })
+    .then(b => { VT.file.push([k, x, y, b]); if (!VT.tm) VT.tm = setTimeout(vLis, 0); })
+    .catch(() => { t.s = 'ko'; t.at = Date.now(); planB(); redraw(); });
+}
+function vLis() {   /* une seule tuile lue à la fois : le reste de l'écran garde la main */
+  VT.tm = 0;
+  const q = VT.file.shift();
+  if (!q) return;
+  const t = VC.lire(q[1], q[2], new Uint8Array(q[3])), st = VT.st.get(q[0]);
+  if (t) { VC.poser(t); st.s = 'ok'; st.n = 0; VT.plan = 'v'; } else { st.s = 'ko'; st.at = Date.now(); planB(); }
+  if (VC.tuiles.size > 16) { const c = NV.at ? [NV.x / VC.E - .5, NV.y / VC.E - .5] : [q[1], q[2]], l = [...VC.tuiles.values()].sort((a, b) => Math.hypot(b.x - c[0], b.y - c[1]) - Math.hypot(a.x - c[0], a.y - c[1]))[0], k = l.x + '_' + l.y; VC.oter(k); VT.st.delete(k); }
+  if (VT.file.length) VT.tm = setTimeout(vLis, 30);
+  redraw();
+}
+/* Aucune tuile ne vient après deux essais : on tente les anciennes images. Elles restent dix minutes, puis on redemande la carte dessinée. */
+function planB() { if (VT.plan === 'v' && ![...VT.st.values()].some(t => t.s === 'ok') && [...VT.st.values()].some(t => t.s === 'ko' && t.n > 1)) { VT.plan = 'r'; VT.depuis = Date.now(); } }
+const redraw = () => dashes.forEach(d => { if (d.mapW && !T.demo) try { drawMap(d, d.mapW); } catch (e) { console.error('carte : ' + e); } });
+/* Avance d'une position : la route sous les roues, la route devant, le prochain virage */
+function suis() {
+  const p = S.pos, c = p.la + ',' + p.lo + ',' + p.at + ',' + VC.ver();
+  if (c === VT.cle) return;
+  VT.cle = c;
+  VC.avance(NV, { la: +p.la, lo: +p.lo, at: +p.at || Date.now(), ac: +p.ac || 0, br: p.br >= 0 ? +p.br : undefined, v: p.v >= 0 ? +p.v : S.kmh >= 0 ? S.kmh : undefined });
+  VT.ech = VC.echelle(VT.ech, NV.v);
+}
+function drawVec(d, W, run) {
+  const p = S.pos, H = 456, day = mapDay(), th = effTh(), acc = th && (T.tryTh || S.auto) ? th.accent : S.accent, k = Math.max(.4, (d.host.clientWidth || 960) / 960 * (window.devicePixelRatio || 1));
+  suis();
+  const r = NV.route, sur = NV.sur && NV.k, v = { x: sur ? NV.k.x : NV.x, y: sur ? NV.k.y : NV.y, cap: NV.vue || 0, mpp: VC.PALIERS[VT.ech][1] * (W < 400 ? 1.25 : 1), W, H, k, px: W > 400 && W < 700 ? W * .6 : W / 2, py: H * .66 };
+  VC.vues(v, NV.m).forEach(t => vTuile(t[0], t[1]));
+  if (r && r.fin === 'bout') { const n = r.P.length - 2; vTuile(Math.floor(r.P[n] / VC.E), Math.floor(r.P[n + 1] / VC.E)); }
+  const l = [...VT.st.values()], off = l.some(t => t.s === 'ko') && !l.some(t => t.s === 'load') && !VC.vues(v, NV.m).some(t => VC.tuiles.has(t[0] + '_' + t[1]));
+  /* Une image par seconde au plus sur la moto : tout ce qui est redessiné part dans la vidéo */
+  const mise = [W, day, acc, th ? th.id : '', k.toFixed(3), off].join(), etat = [VT.cle, trail.length, !!NV.vir, p.at && Date.now() - p.at < 3e5].join(), now = performance.now(), pause = ONBIKE ? 950 : 300;
+  if (mise === d.vm && etat === d.ve) return;
+  if (mise === d.vm && now - d.vt < pause) { if (!d.vtm) d.vtm = setTimeout(() => { d.vtm = 0; redraw(); }, pause - (now - d.vt) + 5); return; }
+  d.vm = mise; d.ve = etat; d.vt = now;
+  const cw = Math.round(W * k), ch = Math.round(H * k);
+  if (d.cv.width !== cw || d.cv.height !== ch) { d.cv.width = cw; d.cv.height = ch; d.cv.style.width = W + 'px'; d.cv.style.height = H + 'px'; }
+  virage(d, run && S.virage !== false ? NV : null);
+  rue(d, NV.nom, run);
+  const haut = d.vir.hidden ? null : [12, 12, 310, 100], bas = d.bas.hidden ? null : [0, H - 106, W, 106];
+  VC.peindre(d.cv.getContext('2d'), v, S.virage !== false && run ? NV : Object.assign({}, NV, { vir: null }), VC.palette(day, acc, day ? null : tint(th)), { la: +p.la, sens: NV.h !== null, vieux: !(Date.now() - p.at < 3e5), trace: trail.map(q => [q[0] * 8, q[1] * 8]), mem: d.mem, max: W < 400 ? 1 : 3, libre: [haut, bas, [W - 250, H - 122, 250, 24]].filter(Boolean) });
+  if (off !== d.voff) { d.voff = off; d.real.classList.toggle('offl', off); }
+  const at = off ? 'Carte hors ligne' : W < 400 ? '© OpenStreetMap' : '© OpenMapTiles © OpenStreetMap', e = $('.d-att', d.real);
+  if (e.textContent !== at) e.textContent = at;
+}
+/* Prochain virage : rien au moindre doute. Aucun conseil de vitesse. */
+function virage(d, n) {
+  const z = n && n.vir, q = n && !z && n.rp, h = z ? virSvg(z.genre, z.cote) + `<div><b>${z.d}<small>m</small></b><span>${VNOM[z.genre]} à ${z.cote === 'd' ? 'droite' : 'gauche'}</span></div>` : q ? virSvg('rond') + `<div><b>${q.d}<small>m</small></b><span>Rond-point</span></div>` : '';
+  if (d.virh !== h) { d.virh = h; d.vir.innerHTML = h; d.vir.hidden = !h; }
+}
+function rue(d, n, run) {
+  const r = n && n.r.split(';')[0], h = n ? r + '|' + n.n : '', i = $('i', d.rue), b = $('b', d.rue);
+  if (d.rueh !== h) {
+    d.rueh = h; d.rue.hidden = !h; i.hidden = !r; b.textContent = n ? n.n : ''; if (r) { const c = VC.panneau(r); i.textContent = c.t; i.style.background = c.f; i.style.color = c.x; }
+  }
+  d.bas.hidden = !h && !run;
+  /* la plus grande taille où aucun mot n'est coupé, sur deux lignes au plus */
+  const place = n && !d.bas.hidden ? h + '|' + run + '|' + d.mapW : '';
+  if (place && d.ruep !== place) {
+    d.ruep = place;
+    const w = (d.mapW || 524) - 24 - (run ? $('.d-eta', d.bas).offsetWidth : 0) - (r ? i.offsetWidth + 12 : 0) - 42, g = d.cv.getContext('2d');
+    let t = 31;
+    for (; t > 19; t -= 2) {
+      g.font = '700 ' + t + 'px Inter, system-ui, sans-serif';
+      const m = n.n.split(/(?<=[ -])/).map(x => g.measureText(x).width * .97);
+      let l = 1, c = 0;
+      m.forEach(x => { if (c && c + x > w) { l++; c = 0; } c += x; });
+      if (Math.max(...m) <= w && l <= (t > 25 ? 1 : 2)) break;
+    }
+    b.style.fontSize = t + 'px';
+  }
+  d.bas.classList.toggle('seul', !h);
+  d.real.classList.toggle('nob', d.bas.hidden);
+}
 function drawMap(d, W) {
+  d.mapW = W;
   const box = d.real, p = S.pos;
   box.classList.toggle('none', !p);
   const run = S.rec && T.fix !== false && S.kmh >= 0 && S.mode === 'route';
   d.eta.hidden = !run || !p;
-  if (run) { d.nav.textContent = Math.round(S.kmh); d.etat.textContent = 'km/h GPS'; }
-  if (!p) { const s = $('.d-wait span', box), h = ic(I.pin, 26, 2.2) + `<em style="font-style:normal">${waitTxt()}</em>`; if (s._h !== h) { s._h = h; s.innerHTML = h; } $('.d-wait b', box).textContent = clock(); return; }
+  if (run) { d.nav.textContent = Math.round(S.kmh); d.etat.innerHTML = 'km/h <small>GPS</small>'; }
+  if (!p) { d.bas.hidden = d.vir.hidden = true; d.virh = d.rueh = d.ruep = ''; const s = $('.d-wait span', box), h = ic(I.pin, 26, 2.2) + `<em style="font-style:normal">${waitTxt()}</em>`; if (s._h !== h) { s._h = h; s.innerHTML = h; } $('.d-wait b', box).textContent = clock(); return; }
   if (!W || (!ONBIKE && (document.hidden || !d.host.getClientRects().length))) return;   /* carte pas à l'écran : aucune image demandée */
+  if (VT.plan === 'r' && Date.now() - VT.depuis > 6e5) { VT.plan = 'v'; VT.st.clear(); }
+  box.classList.toggle('vec', VT.plan === 'v');
+  if (VT.plan === 'v') { box.classList.toggle('day', mapDay()); d.day = null; drawVec(d, W, run); return; }
+  drawImages(d, W, run);
+}
+/* Plan B : les images d'OpenStreetMap, nord en haut */
+function drawImages(d, W, run) {
+  const box = d.real, p = S.pos;
+  virage(d, null); rue(d, null, run); d.vm = '';
+  VC.vues({ x: NV.x, y: NV.y, cap: 0, mpp: 1.5, W: 60, H: 60, px: 30, py: 30 }, NV.m || .4).forEach(t => vTuile(t[0], t[1]));   /* la carte dessinée reprend dès que son service répond */
   box.classList.toggle('old', !(Date.now() - p.at < 3e5));
   const day = mapDay();
   if (day !== d.day) { d.day = day; box.classList.toggle('day', day); Object.values(d.tiles).forEach(t => { if (t.st === 'ok') paintTile(t, day); }); }
@@ -1894,9 +2538,9 @@ function fadeBg(o, css, full) {
 const dashes = [];
 function makeDash(host, interactive) {
   host.classList.add('dhost');
-  host.innerHTML = `<div class="dash${interactive ? '' : ' ro'}"><div class="d-wall"></div><div class="d-wall d-wall2"></div><div class="d-scn"></div><div class="d-veil"></div><nav class="d-rail" aria-label="Modes d'affichage de la moto"><div class="d-time"></div><div class="d-slots">${MODES.map((m, i) => `<span class="g" style="top:${i * 82}px"></span>`).join('')}<i class="d-ind"></i><div class="d-btns">${MODES.map(m => `<button data-act="mode" data-arg="${m.id}" aria-label="Mode ${m.label}">${ic(m.d, 30)}</button>`).join('')}</div></div></nav><div class="d-main"><div class="d-map">${MAP}<div class="d-demo">Exemple</div></div><div class="d-panel"></div><div class="d-alert" hidden></div></div><div class="d-toast" role="status"></div><div class="d-off"><span>Moto déconnectée</span></div></div>`;
+  host.innerHTML = `<div class="dash${interactive ? '' : ' ro'}"><div class="d-wall"></div><div class="d-wall d-wall2"></div><div class="d-scn"></div><div class="d-veil"></div><nav class="d-rail" aria-label="Modes d'affichage de la moto"><div class="d-time"></div><div class="d-slots">${MODES.map((m, i) => `<span class="g" style="top:${i * 82}px"></span>`).join('')}<i class="d-ind"></i><div class="d-btns">${MODES.map(m => `<button data-act="mode" data-arg="${m.id}" aria-label="Mode ${m.label}">${ic(m.d, 29, 2.2)}<span>${m.mot || m.label}</span></button>`).join('')}</div></div></nav><div class="d-main"><div class="d-map">${MAP}<div class="d-demo">Exemple</div></div><div class="d-panel"></div><div class="d-alert" hidden></div></div><div class="d-toast" role="status"></div><div class="d-off"><span>Moto déconnectée</span></div></div>`;
   const root = host.firstElementChild;
-  const d = { host, root, mode: null, sig: '', tm: 0, bg: { a: $('.d-wall', root), b: $('.d-wall2', root) }, veil: $('.d-veil', root), scn: $('.d-scn', root), mapin: NATIVE ? null : $('.d-mapin', root), real: $('.d-real', root), tl: $('.d-tl', root), line: $$('.d-real polyline', root), pt: $('.d-pt', root), alert: $('.d-alert', root), eta: $('.d-eta', root), tiles: {}, etat: $('.d-etat', root), toast: $('.d-toast', root), tt: 0, time: $('.d-time', root), ind: $('.d-ind', root), btns: $$('.d-btns button', root), map: $('.d-map', root), panel: $('.d-panel', root), nav: $('.d-nav', root) };
+  const d = { host, root, mode: null, sig: '', tm: 0, bg: { a: $('.d-wall', root), b: $('.d-wall2', root) }, veil: $('.d-veil', root), scn: $('.d-scn', root), mapin: NATIVE ? null : $('.d-mapin', root), real: $('.d-real', root), tl: $('.d-tl', root), line: $$('.d-real polyline', root), pt: $('.d-pt', root), alert: $('.d-alert', root), eta: $('.d-eta', root), cv: $('.d-cv', root), vir: $('.d-vir', root), bas: $('.d-bas', root), rue: $('.d-rue', root), mem: {}, tiles: {}, etat: $('.d-etat', root), toast: $('.d-toast', root), tt: 0, time: $('.d-time', root), ind: $('.d-ind', root), btns: $$('.d-btns button', root), map: $('.d-map', root), panel: $('.d-panel', root), nav: $('.d-nav', root) };
   d.fit = () => { root.style.transform = `scale(${host.clientWidth / 960})`; };
   d.say = msg => { d.toast.textContent = msg; d.toast.classList.add('on'); root.classList.add('says'); clearTimeout(d.tt); d.tt = setTimeout(() => { d.toast.classList.remove('on'); root.classList.remove('says'); }, 2600); };
   d.calc = () => JSON.stringify([S.mu, S.wx, S.tank, S.iv, S.mode, S.track, S.media, S.widgets, S.mode === 'route' ? [thWid(), wx()] : 0, S.cur, S.mode === 'applis' ? [T.ring, T.foc] : 0, S.rec, S.count, S.sinceFuel, S.conso, S.fuelKm, S.fuelAdd, S.fills.length, S.mode === 'moto' ? [S.km, S.lastChain, S.lastOil, S.tyreDays, S.lastTyre, iso(0)] : 0, !!T.demo]);
