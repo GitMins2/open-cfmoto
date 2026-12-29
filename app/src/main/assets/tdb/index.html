@@ -182,7 +182,7 @@ html.paused .d-art i,html.paused .d-prog i{animation-play-state:paused}
 .d-val small{font-size:.46em;font-weight:600;color:var(--tx3);letter-spacing:0;margin-left:3px}
 .d-val span{font-size:22px;font-weight:600;line-height:1.12;color:#E4E4EA}
 .d-val strong{font-weight:700;color:#FFFFFF}.al1 .d-val strong{color:#000000}
-.d-val em{display:flex;align-items:center;gap:6px;font-style:normal;font-weight:700;margin-top:5px;white-space:nowrap}
+.d-val em{display:flex;align-items:center;gap:5px;font-style:normal;font-weight:700;letter-spacing:-.02em;margin-left:-2px;white-space:nowrap;color:#FFFFFF}.al1 .d-val em{color:#000000}
 .d-val em svg,.d-fuel em svg{flex:none}
 .d-fuel em{display:flex;align-items:center;gap:9px;font-style:normal;font-size:28px;font-weight:700}
 .d-col.q3 .d-val b{font-size:42px}
@@ -2689,7 +2689,7 @@ function suis() {
 }
 /* « Station à 1,5 km » et une flèche vers elle. En ligne droite : la route est un peu plus longue. */
 const pompeTxt = s => s.d < 950 ? Math.round(s.d / 50) * 50 + ' m' : fmt(Math.round(s.d / 100) / 10) + ' km';
-const pompeFl = (s, z) => s.a === null ? '' : `<svg aria-hidden="true" width="${z}" height="${z}" viewBox="0 0 24 24" fill="currentColor" style="transform:rotate(${Math.round(s.a / 45) * 45}deg)"><path d="M12 2l7.500 18L12 16.200 4.500 20z"/></svg>`;
+const pompeFl = (s, z) => s.a === null ? '' : `<svg aria-hidden="true" width="${z}" height="${z}" viewBox="2 1 20 20" fill="currentColor" style="overflow:visible;transform:rotate(${Math.round(s.a / 45) * 45}deg)"><path d="M12 2l7.500 18L12 16.200 4.500 20z"/></svg>`;
 const pompeDit = s => `Station la plus proche : ${esc(s.n || 'sans nom')}, à ${pompeTxt(s)} en ligne droite`;
 const pompeLa = () => NV.st && NV.st[0] && Date.now() - VT.vu < 12e4 ? NV.st[0] : null;
 /* Pendant le guidage, la moto passe plus bas et à droite, et la vue s'élargit juste assez : un carrefour à 300 m ou moins reste à 90 px au moins sous le panneau, avec le début de la rue suivante.
@@ -2830,7 +2830,7 @@ const P = {
   moto() {
     const m = maint(), n = m.next, f = fuelInfo(), known = m.items.some(x => !x.unk);
     const fuel = f.unk ? msg(I.drop, S.fuelKm === null ? 'Note ton premier plein' : 'Encore un plein à noter', 'Sur le téléphone. Ton autonomie s\'affichera ici.', 1)
-      : `<div class="g dc d-fuel up${f.lv ? ' al' + f.lv : ''}"><div class="d-head"><b>${f.lv ? 'Fais le plein' : 'Autonomie'}</b><i>${ic(I.drop, 32)}</i></div><div class="d-huge"><b>${fmt(f.range)}</b><small>km</small></div><div class="d-jau" aria-hidden="true"><span>E</span><div class="d-gauge"><i style="width:${Math.max(4, Math.round(f.pct * 100))}%"></i></div><span>F</span></div><p>${(s => s ? `<em>${pompeFl(s, 26)}Station à ${pompeTxt(s)}</em>` : `Plein il y a ${fmt(S.sinceFuel)} km · ${fmt(f.c)} L/100`)(f.lv && pompeLa())}</p></div>`;
+      : `<div class="g dc d-fuel up${f.lv ? ' al' + f.lv : ''}"><div class="d-head"><b>${f.lv ? 'Fais le plein' : 'Autonomie'}</b><i>${ic(I.drop, 32)}</i></div><div class="d-huge"><b>${fmt(f.range)}</b><small>km</small></div><div class="d-jau" aria-hidden="true"><span>E</span><div class="d-gauge"><i style="width:${Math.max(4, Math.round(f.pct * 100))}%"></i></div><span>F</span></div><p>${(s => s ? `<em>${pompeFl(s, 32)}Station à ${pompeTxt(s)}</em>` : `Plein il y a ${fmt(S.sinceFuel)} km · ${fmt(f.c)} L/100`)(f.lv && pompeLa())}</p></div>`;
     const autres = m.items.filter(x => x !== n).map(x => `<div><span>${x.short}</span><b class="${NIV[x.lv]}">${x.unk ? '–' : x.col.replace('dans ', '')}</b></div>`).join('');
     const ent = !known ? msg(I.wrench, 'Entretien à renseigner', 'Deux minutes sur le téléphone, une fois pour toutes.', 1)
       : `<div class="g dc d-ent up d1"><div class="d-head"><b>${n.court || n.title}</b></div>${cadran(n)}<div class="d-aut">${autres}</div></div>`;
@@ -2851,7 +2851,7 @@ function routeTiles() {
   const w = S.widgets, t = track(), m = meteo(), f = fuelInfo(), tw = m.w || m.fort ? null : thWid(), l = [];
   if (tw && tw.val !== '–') l.push(band(ic(tw.ico, 36), tw.val, tw.lab, { k: 'var(--a)' }));
   else if ((w.meteo || m.w || m.fort) && m.c !== '–') l.push(band(wxIcon(m, 42), m.c, m.av ? `<strong>${m.l}</strong>` : m.l, { al: m.w ? 1 : 0 }));
-  if (w.autonomie && !f.unk) { const s = f.lv && pompeLa(); l.push(band(ic(I.drop, 36), fmt(f.range) + '<small> km</small>', f.lv ? 'Fais le plein' + (s ? `<em>${pompeFl(s, 20)}Station ${pompeTxt(s)}</em>` : '') : 'Autonomie', { al: f.lv, bar: f.pct })); }
+  if (w.autonomie && !f.unk) { const s = f.lv && pompeLa(); l.push(band(ic(I.drop, 36), fmt(f.range) + '<small> km</small>', s ? `<em>${pompeFl(s, 28)}Station ${pompeTxt(s)}</em>` : f.lv ? 'Fais le plein' : 'Autonomie', { al: f.lv, bar: f.pct })); }
   if ((w.parcouru || (w.autonomie && f.unk)) && (!S.real || S.rec || S.count)) l.push(band(ic(I.route, 36), fmt(S.cur.km) + '<small> km</small>', S.real && !S.rec ? 'Dernier trajet' : 'Parcouru'));
   /* Musique : deux vrais boutons, pause et suivant. Avec trois tuiles dessous, le titre laisse sa place. */
   const mu = w.musique && hasTrack();
