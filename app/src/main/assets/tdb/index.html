@@ -2673,11 +2673,13 @@ const msg = (ico, t, s, half) => `<div class="g dc d-msg up"${half === 1 ? ' sty
 const hasTrack = () => !S.real || !!(S.mu && S.mu.t);
 /* Tuile du mode Route. al : 0 normal, 1 orange, 2 rouge ; bar : jauge de 0 à 1 */
 const band = (ico, val, lab, o = {}) => `<div class="g dc d-band up d1${o.al ? ' al' + o.al : ''}"><i class="d-ico"${o.k ? ` style="color:${o.k}"` : ''}>${ico}</i><div class="d-val"><b>${val}</b>${o.bar === undefined ? '' : `<div class="d-fbar" aria-hidden="true"><i style="width:${Math.max(5, Math.round(o.bar * 100))}%"></i></div>`}<span>${lab}</span></div></div>`;
+/* Il fait sec, mais la pluie arrive dans les quatre heures : l'heure vaut mieux que « Éclaircies » */
+const pluieA = () => S.real && wfresh() && !wetNow(S.wx) ? rainAt(S.wx, 4) : 0;
 /* Colonne de droite du mode Route : seulement ce qui est connu. Une alerte météo passe avant le widget du thème. */
 function routeTiles() {
   const w = S.widgets, t = track(), m = wx(), f = fuelInfo(), tw = m.w ? null : thWid(), l = [];
   if (tw && tw.val !== '–') l.push(band(ic(tw.ico, 36), tw.val, tw.lab, { k: 'var(--a)' }));
-  else if ((w.meteo || m.w) && m.c !== '–') l.push(band(wxIcon(m, 42), m.c, m.l, { al: m.w ? 1 : 0 }));
+  else if ((w.meteo || m.w) && m.c !== '–') { const r = pluieA(); l.push(band(wxIcon(m, 42), m.c, r && !m.w ? 'Pluie vers ' + hh(r) : m.l, { al: m.w ? 1 : 0 })); }
   if (w.autonomie && !f.unk) { const s = f.lv && pompeLa(); l.push(band(ic(I.drop, 36), fmt(f.range) + '<small> km</small>', f.lv ? 'Fais le plein' + (s ? `<em>${pompeFl(s, 20)}Station ${pompeTxt(s)}</em>` : '') : 'Autonomie', { al: f.lv, bar: f.pct })); }
   if ((w.parcouru || (w.autonomie && f.unk)) && (!S.real || S.rec || S.count)) l.push(band(ic(I.route, 36), fmt(S.cur.km) + '<small> km</small>', S.real && !S.rec ? 'Dernier trajet' : 'Parcouru'));
   const mu = w.musique && hasTrack();
@@ -2704,7 +2706,7 @@ function makeDash(host, interactive) {
   const d = { host, root, mode: null, sig: '', tm: 0, bg: { a: $('.d-wall', root), b: $('.d-wall2', root) }, veil: $('.d-veil', root), scn: $('.d-scn', root), mapin: NATIVE ? null : $('.d-mapin', root), real: $('.d-real', root), tl: $('.d-tl', root), line: $$('.d-real polyline', root), pt: $('.d-pt', root), alert: $('.d-alert', root), eta: $('.d-eta', root), cv: $('.d-cv', root), vir: $('.d-vir', root), bas: $('.d-bas', root), rue: $('.d-rue', root), mem: {}, tiles: {}, etat: $('.d-etat', root), toast: $('.d-toast', root), tt: 0, time: $('.d-time', root), ind: $('.d-ind', root), btns: $$('.d-btns button', root), map: $('.d-map', root), panel: $('.d-panel', root), nav: $('.d-nav', root) };
   d.fit = () => { root.style.transform = `scale(${host.clientWidth / 960})`; };
   d.say = msg => { d.toast.textContent = msg; d.toast.classList.add('on'); root.classList.add('says'); clearTimeout(d.tt); d.tt = setTimeout(() => { d.toast.classList.remove('on'); root.classList.remove('says'); }, 2600); };
-  d.calc = () => JSON.stringify([S.mu, S.wx, S.tank, S.iv, S.mode, S.track, S.media, S.widgets, S.mode === 'route' ? [thWid(), wx()] : 0, S.mode === 'route' || S.mode === 'moto' ? (s => s && [pompeTxt(s), Math.round(s.a / 45)])(fuelInfo().lv && pompeLa()) : 0, S.cur, S.mode === 'applis' ? [T.ring, T.foc] : 0, S.rec, S.count, S.sinceFuel, S.conso, S.fuelKm, S.fuelAdd, S.fills.length, S.mode === 'moto' ? [S.km, S.lastChain, S.lastOil, S.tyreDays, S.lastTyre, iso(0)] : 0, !!T.demo]);
+  d.calc = () => JSON.stringify([S.mu, S.wx, S.tank, S.iv, S.mode, S.track, S.media, S.widgets, S.mode === 'route' ? [thWid(), wx(), pluieA()] : 0, S.mode === 'route' || S.mode === 'moto' ? (s => s && [pompeTxt(s), Math.round(s.a / 45)])(fuelInfo().lv && pompeLa()) : 0, S.cur, S.mode === 'applis' ? [T.ring, T.foc] : 0, S.rec, S.count, S.sinceFuel, S.conso, S.fuelKm, S.fuelAdd, S.fills.length, S.mode === 'moto' ? [S.km, S.lastChain, S.lastOil, S.tyreDays, S.lastTyre, iso(0)] : 0, !!T.demo]);
   /* Premier lancement : on dessine l'exemple, avec le décor déjà choisi, puis on remet le vrai état */
   d.update = () => {
     const keep = S;
