@@ -1705,7 +1705,7 @@ const VC = (() => {
   }
   const rect = (g, x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
   /* L'échelle suit la vitesse, par paliers. Il faut dépasser le seuil de 6 km/h pour changer : elle n'oscille pas. */
-  const PALIERS = [[0, 1.05], [38, 1.5], [68, 2.2], [98, 3.1]];
+  const PALIERS = [[0, 1.05], [36, 1.45], [78, 2], [105, 3]];   /* vingt à trente secondes de route devant soi */
   function echelle(i, v) { let j = i; while (j < PALIERS.length - 1 && v > PALIERS[j + 1][0] + 6) j++; while (j > 0 && v < PALIERS[j][0] - 6) j--; return j; }
 
   /* ----- Un trajet entier, nord en haut -----
@@ -2491,7 +2491,7 @@ const RUBAN = { virage: ['M27 82C27 58 36 42 60 27', 'M45 19L65 23.500L58 43'], 
 const virSvg = (g, c, s = 84) => `<svg aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 96 96" fill="none" stroke-linecap="round" stroke-linejoin="round"><g${c === 'g' ? ' transform="translate(96 0) scale(-1 1)"' : ''}>${[['rgba(255,255,255,.2)', 20, 17], ['currentColor', 12.5, 10]].map(q => `<path d="${RUBAN[g][0]}" stroke="${q[0]}" stroke-width="${q[1]}"/><path d="${RUBAN[g][1]}" stroke="${q[0]}" stroke-width="${q[2]}"/>`).join('')}${g === 'rond' ? '<circle cx="48" cy="40" r="24" stroke="rgba(255,255,255,.2)" stroke-width="20"/><circle cx="48" cy="40" r="24" stroke="currentColor" stroke-width="12.500"/>' : ''}<circle cx="${{ virage: 27, serre: 24, epingle: 22, rond: 48 }[g]}" cy="82" r="10" fill="#FFFFFF"/></g></svg>`;
 const VNOM = { virage: 'Virage', serre: 'Serré', epingle: 'Épingle' };
 /* ----- Carte vectorielle : tuiles demandées, lues une par une, seize gardées en mémoire ----- */
-const NV = VC.depart(), VT = { st: new Map(), file: [], tm: 0, plan: 'v', depuis: 0, ech: 0, cle: '' };
+const NV = VC.depart(), VT = { st: new Map(), file: [], tm: 0, plan: 'v', depuis: 0, ech: 0, echN: 0, nb: 0, cle: '' };
 const tint = th => th ? th.card.split(',').map(Number) : null;
 function vTuile(x, y) {
   const k = x + '_' + y, t = VT.st.get(k) || { n: 0 };
@@ -2521,10 +2521,13 @@ function suis() {
   if (c === VT.cle) return;
   VT.cle = c;
   /* Plus de position depuis quatre secondes et demie (tunnel, GPS coupé) : on retire l'annonce, elle ne vaut plus rien */
-  const q = p.la + ',' + p.lo + ',' + p.at;
+  const q = p.la + ',' + p.lo + ',' + p.at, neuf = q !== VT.pos;
+  if (neuf) VT.nb++;
   if (q !== VT.pos) { VT.pos = q; VT.vu = Date.now(); clearTimeout(VT.perte); VT.perte = setTimeout(() => { if (NV.vir || NV.rp) { NV.vir = NV.rp = null; redraw(); } NV.cand = null; NV.sur = 0; }, 4500); }
   VC.avance(NV, { la: +p.la, lo: +p.lo, at: +p.at || Date.now(), ac: +p.ac || 0, br: p.br >= 0 ? +p.br : undefined, v: p.v >= 0 ? +p.v : S.kmh >= 0 ? S.kmh : undefined });
-  VT.ech = VC.echelle(VT.ech, NV.v);
+  /* L'échelle attend cinq secondes au nouveau rythme : dans les lacets, où l'on freine et relance sans cesse, la carte ne zoome pas à tout bout de champ */
+  const ech = VC.echelle(VT.ech, NV.v);
+  if (ech === VT.ech) VT.echN = 0; else if (neuf && (++VT.echN >= 5 || VT.nb < 3)) { VT.ech = ech; VT.echN = 0; }
   /* Essence basse : la station la plus proche. Seulement là, on demande aussi les tuiles voisines (5 km de côté). */
   NV.st = null;
   if (fuelInfo().lv) {
