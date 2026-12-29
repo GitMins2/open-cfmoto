@@ -2103,7 +2103,7 @@ let pushTm = 0;
 let spAt = 0;
 /* Envoi de l'état à l'écran de la moto. pushNow : sans attendre, pour les boutons du guidon (téléphone en poche, Android ralentit les minuteries). */
 const pushNow = () => { if (!NATIVE || ONBIKE) return; clearTimeout(pushTm); nat('pushState', JSON.stringify({ s: S, t: { ring: T.ring, foc: T.foc, th: T.tryTh || '' } })); };
-const pushNative = () => { if (!NATIVE || ONBIKE) return; clearTimeout(pushTm); pushTm = setTimeout(pushNow, 40); };
+const pushNative = () => { if (!NATIVE || ONBIKE) return; clearTimeout(pushTm); if (document.hidden) pushNow(); else pushTm = setTimeout(pushNow, 40); };   /* téléphone en poche : Android ralentit les minuteries, on n'en dépend pas */
 /* L'écran de la moto ne fait que lire l'état : il ne doit jamais écraser celui du téléphone */
 const save = () => { if (ONBIKE) return; store.set(KEY, JSON.stringify(S)); pushNative(); sendReminders(); };
 /* Vraies notifications du téléphone, à 9 h 30 : échéances 30 jours avant, 7 jours avant et le jour même ; pression des pneus à la date prévue */
@@ -3774,7 +3774,7 @@ window.__tdbMedia = o => {
   if (o.vol >= 0 && Date.now() - (T.volAt || 0) > 1500) { S.vol = o.vol; const v = $('#vol'); if (v) v.value = S.vol; }
   update();
 };
-window.__tdbPos = o => { if (!NATIVE || ONBIKE) return; S.pos = o && o.la ? o : null; addTrail(); dashes.forEach(d => d.update()); save(); };
+window.__tdbPos = o => { if (!NATIVE || ONBIKE) return; S.pos = o && o.la ? o : null; addTrail(); dashes.forEach(d => d.update()); if (!o || Date.now() - (T.posAt || 0) > 3e4) { T.posAt = Date.now(); save(); } else pushNative(); };   /* la position part à la moto chaque seconde, mais n'est notée qu'une fois toutes les trente */
 window.__tdbWx = o => { if (NATIVE && !ONBIKE && o) { S.wx = o; update(); } };
 window.__tdbTripErr = k => { if (NATIVE && !ONBIKE) toast(k === 'perm' ? 'Autorise la position, puis touche encore « Démarrer un trajet »' : k === 'gps' ? 'Active la localisation du téléphone pour enregistrer' : 'Le GPS n\'a pas démarré'); };
 /* Bouton Retour d'Android : vrai si la page s'en est occupée */

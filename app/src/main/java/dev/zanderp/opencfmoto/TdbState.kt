@@ -5,6 +5,9 @@
 package dev.zanderp.opencfmoto
 
 import android.content.Context
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
 
 /**
  * Process-global link between the two copies of the web UI (assets/tdb/index.html):
@@ -17,6 +20,12 @@ object TdbState {
     private const val PREFS = "tdb_state"
     private const val KEY_JSON = "state_json"
     private const val MAX_JSON = 1_000_000
+
+    /** The state changes every second while riding: written to the phone's storage every ten seconds at most. */
+    private const val SAVE_EVERY_MS = 10_000L
+    private val later by lazy { Handler(Looper.getMainLooper()) }
+    private var savedAt = -SAVE_EVERY_MS
+    private var waiting = false
 
     /** Latest `{"s":…, "t":…}` pushed by the phone page ("" until the first push or [load]). */
     @Volatile var json: String = ""
@@ -56,11 +65,29 @@ object TdbState {
     fun update(context: Context, newJson: String) {
         if (newJson.isEmpty() || newJson.length > MAX_JSON || newJson == json) return
         json = newJson
+        try { dashListener?.invoke(newJson) } catch (_: Exception) {}
+        keep(context.applicationContext)
+    }
+
+    /** Now if the last time is far enough, otherwise once, a little later, with whatever the state is then. */
+    @Synchronized
+    private fun keep(context: Context) {
+        val wait = savedAt + SAVE_EVERY_MS - SystemClock.elapsedRealtime()
+        if (wait <= 0) save(context)
+        else if (!waiting) {
+            waiting = true
+            later.postDelayed({ save(context) }, wait)
+        }
+    }
+
+    @Synchronized
+    private fun save(context: Context) {
+        waiting = false
+        savedAt = SystemClock.elapsedRealtime()
         try {
-            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY_JSON, newJson).apply()
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY_JSON, json).apply()
         } catch (_: Exception) {
         }
-        try { dashListener?.invoke(newJson) } catch (_: Exception) {}
     }
 
     fun say(message: String) {
