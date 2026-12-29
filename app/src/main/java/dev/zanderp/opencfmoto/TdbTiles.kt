@@ -23,7 +23,7 @@ import java.util.zip.GZIPOutputStream
  *
  * Vector tiles come from OpenFreeMap (free, no key, commercial use allowed; attribution shown by the
  * page). Only what the screen needs is asked for: a tile at a time around the rider and along the road
- * ahead, never a whole area. If that service does not answer, the page falls back on `z/x/y.png`,
+ * ahead, or a dozen at a small scale behind a saved ride; never a whole area in advance. If that service does not answer, the page falls back on `z/x/y.png`,
  * pictures from OpenStreetMap: their rules only allow light use, so they are the exception.
  */
 object TdbTiles {
@@ -38,7 +38,8 @@ object TdbTiles {
     private const val ADDRESS_FRESH_MS = DAY_MS
     private const val VECTOR_FRESH_MS = 30 * DAY_MS
     private const val PICTURE_FRESH_MS = 14 * DAY_MS
-    private const val VECTOR_ZOOM = 14
+    /** 14 for the map around the rider (the finest there is), less for the map behind a whole ride. */
+    private val VECTOR_ZOOMS = 6..14
 
     private const val MAX_VECTOR_PACKED = 2_000_000
     private const val MAX_VECTOR = 8_000_000
@@ -74,12 +75,12 @@ object TdbTiles {
     private fun missing() =
         WebResourceResponse("text/plain", "utf-8", 404, "Not Found", HEADERS, ByteArrayInputStream(ByteArray(0)))
 
-    /** Vector tiles at zoom 14 only, pictures from 3 to 17, and only tiles that exist: the page cannot make us ask for anything else. */
+    /** Vector tiles from zoom 6 to 14, pictures from 3 to 17, and only tiles that exist: the page cannot make us ask for anything else. */
     internal fun parse(address: String): Tile? {
         val m = PATH.matchEntire(address.removePrefix(PREFIX)) ?: return null
         val (z, x, y) = m.destructured.toList().take(3).map { it.toInt() }
         val vector = m.groupValues[4] == "pbf"
-        val side = if (if (vector) z == VECTOR_ZOOM else z in 3..17) 1 shl z else return null
+        val side = if (if (vector) z in VECTOR_ZOOMS else z in 3..17) 1 shl z else return null
         return if (x < side && y < side) Tile(z, x, y, vector) else null
     }
 

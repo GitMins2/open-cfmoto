@@ -29,8 +29,9 @@ sauvegarde Android de ton compte Google, si elle est activée sur ton téléphon
 Rien ne part sans que tu touches le bouton et que tu choisisses où l'envoyer.
 
 - **Le carnet d'entretien**, en PDF ou en tableau. Les prix n'y sont que si tu le demandes.
-- **L'image d'un trajet.** Elle montre la distance, la durée, la moyenne et la forme du parcours, sans carte ni
-  adresse. Par défaut, 300 à 700 m sont coupés au départ et à l'arrivée, pour ne pas montrer où tu habites.
+- **L'image d'un trajet.** Elle montre la distance, la durée, la moyenne et la forme du parcours, sans adresse.
+  La carte n'y est que si tu la demandes. Par défaut, 300 à 700 m sont coupés au départ et à l'arrivée, pour ne pas
+  montrer où tu habites.
 - **Une sauvegarde** de tes notes et réglages. Elle ne contient ni tes tracés GPS, ni le Wi-Fi de ta moto. Le
   fichier n'est pas chiffré : range-le dans un endroit à toi.
 

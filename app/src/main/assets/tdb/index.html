@@ -175,6 +175,9 @@ html.paused .d-art i,html.paused .d-prog i{animation-play-state:paused}
 .d-val b{font-size:52px;font-weight:700;letter-spacing:-.045em;line-height:.95;white-space:nowrap}
 .d-val small{font-size:.46em;font-weight:600;color:var(--tx3);letter-spacing:0;margin-left:3px}
 .d-val span{font-size:22px;font-weight:600;line-height:1.12;color:#E4E4EA}
+.d-val em{display:flex;align-items:center;gap:6px;font-style:normal;font-weight:700;margin-top:5px;white-space:nowrap}
+.d-val em svg,.d-fuel em svg{flex:none}
+.d-fuel em{display:flex;align-items:center;gap:9px;font-style:normal;font-size:28px;font-weight:700}
 .d-col.q3 .d-val b{font-size:42px}
 .d-col.q3 .d-ico{width:58px;height:58px}
 .d-fbar{height:10px;border-radius:5px;background:rgba(255,255,255,.2);overflow:hidden;margin:2px 0 1px}
@@ -941,6 +944,8 @@ html.dashonly .d-comet,html.dashonly .d-pulse{display:none}
 .fbar{height:12px;border-radius:6px;margin:16px 0 13px}
 .fbar i{border-radius:6px;background:linear-gradient(90deg,#28B84C,#5BE08A)}
 .fbar.sm{display:block;height:7px;margin:0}
+.gost{display:block;font-size:14px;font-weight:500;line-height:1.35;color:var(--tx2)}
+p.gost{margin:0 0 12px;font-size:15px}
 .home .hbot{order:0}
 .home .pvc,.home .modes,.home .now{order:1}
 .home:not(.on) .modes{display:none}
@@ -1064,7 +1069,12 @@ button.row{text-align:left}
 .rdh .h1{font-size:28px}
 .rdh .sub{font-size:15px;margin-top:1px}
 .trc{overflow:hidden;color:var(--a);background:radial-gradient(90% 90% at 50% 40%,color-mix(in srgb,var(--a) 24%,transparent),transparent),rgba(12,12,15,.72)}
-.trc>svg{display:block;width:100%;height:auto}
+.trc{position:relative}
+.trc>svg{position:relative;display:block;width:100%;height:auto}
+.rdf{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity .5s}
+.rdf.on{opacity:1}
+.rdc[hidden]{display:none}
+.rdc{position:absolute;right:12px;bottom:8px;font-size:10px;font-weight:500;color:#AEB7C4;text-shadow:0 0 3px #05070A,0 0 3px #05070A}
 .trc .nil b{color:#FFFFFF}
 .trc .tl{stroke-dasharray:1;animation:draw 1.4s .15s cubic-bezier(.4,0,.2,1) both}
 .trc .te{animation:mpop .4s 1.3s cubic-bezier(.2,.8,.2,1) both;transform-box:fill-box;transform-origin:center}
@@ -1147,11 +1157,11 @@ const VC = (() => {
   /* ----- Lecture d'une tuile (format MVT) -----
      Une tuile abîmée rend null : toute longueur est bornée avant d'être lue, et une erreur ne sort jamais d'ici. */
   const RANG = { motorway: 0, trunk: 1, primary: 2, secondary: 3, tertiary: 4, minor: 5, raceway: 5, service: 6, busway: 6 };
-  const COUCHES = { transportation: 1, transportation_name: 1, water: 1, waterway: 1, landcover: 1, landuse: 1 };
+  const COUCHES = { transportation: 1, transportation_name: 1, water: 1, waterway: 1, landcover: 1, landuse: 1, poi: 1 };
   const UTF = typeof TextDecoder === 'function' ? new TextDecoder() : null;
   const Trace = typeof Path2D === 'function' ? Path2D : class { moveTo() {} lineTo() {} closePath() {} };
   function lire(tx, ty, b) {
-    const t = { x: tx, y: ty, L: [], N: [], rt: [], tun: null, riv: null, eau: null, bois: null, ville: null };
+    const t = { x: tx, y: ty, L: [], N: [], S: [], rt: [], tun: null, riv: null, eau: null, bois: null, ville: null };
     if (!b || !b.length) return t;   /* pleine mer : une tuile vide est une vraie tuile */
     let p = 0;
     const vi = () => { let r = 0, m = 1; for (;;) { if (p >= b.length || m > 1e16) throw new Error('tuile coupée'); const c = b[p++]; r += (c & 127) * m; if (c < 128) return r; m *= 128; } };
@@ -1173,7 +1183,7 @@ const VC = (() => {
           else if (q === 40) ext = vi() || E;
           else passe(q);
         }
-        if (COUCHES[nom]) couche(t, nom, ext / E, cles, vals, objs);
+        if (nom === 'poi') pompes(t, ext / E, cles, vals, objs); else if (COUCHES[nom]) couche(t, nom, ext / E, cles, vals, objs);
         p = fin;
       }
     } catch (e) { return null; }
@@ -1185,6 +1195,26 @@ const VC = (() => {
       let r = null;
       while (p < v[1]) { const q = vi(), f = q >> 3; if (f === 1) r = mot(bloc()); else if (f === 4 || f === 5 || f === 7) r = vi(); else if (f === 6) { const n = vi(); r = n % 2 ? -(n + 1) / 2 : n / 2; } else passe(q); }
       return r;
+    }
+    /* Stations-service : une ville a des milliers de lieux, on ne compare que des numéros et on ne lit que les pompes */
+    function pompes(t, ech, cles, vals, objs) {
+      const kc = cles.indexOf('class'), ks = cles.indexOf('subclass'), kn = cles.indexOf('name');
+      const fuel = vals.findIndex(v => v[1] - v[0] === 6 && b[v[0]] === 10 && b[v[0] + 2] === 102 && b[v[0] + 3] === 117 && b[v[0] + 4] === 101 && b[v[0] + 5] === 108);
+      if (fuel < 0 || kc < 0) return;
+      for (let o = 0; o < objs.length; o += 2) {
+        const fin = objs[o + 1];
+        let c = 0, sc = ks < 0, nom = -1, gp = 0;
+        p = objs[o];
+        while (p < fin) {
+          const q = vi();
+          if (q === 18) { const e = bloc() + p; while (p < e) { const k = vi(), v = vi(); if (k === kc && v === fuel) c = 1; else if (k === ks && v === fuel) sc = 1; else if (k === kn) nom = v; } if (!c || !sc) break; }
+          else if (q === 34) { gp = p; break; } else passe(q);
+        }
+        if (!c || !sc || !gp) continue;
+        p = gp; bloc(); vi();
+        const a = vi(), d = vi(), x = (a % 2 ? -(a + 1) / 2 : a / 2) / ech, y = (d % 2 ? -(d + 1) / 2 : d / 2) / ech;
+        if (x >= 0 && y >= 0 && x < E && y < E) t.S.push({ x: x + t.x * E, y: y + t.y * E, n: nom < 0 ? '' : String(valeur(vals[nom]) || '') });
+      }
     }
     function couche(t, nom, ech, cles, vals, objs) {
       const lus = {};
@@ -1530,6 +1560,13 @@ const VC = (() => {
     else { n.vir = null; n.cand = b; }
   }
 
+  /* Les stations des tuiles en mémoire, la plus proche d'abord. d : mètres en ligne droite, a : direction vue de la moto (0 = devant). */
+  function stations(x, y, m, h, max) {
+    const l = [];
+    for (const t of tuiles.values()) for (const s of t.S) { const d = Math.hypot(s.x - x, s.y - y) * m; if (d < 9000) l.push({ x: s.x, y: s.y, n: s.n, d, a: h === null ? null : tourne(h, cap(s.x - x, s.y - y)) }); }
+    return l.sort((a, b) => a.d - b.d).slice(0, max || 3);
+  }
+
   /* ----- Dessin -----
      De jour : papier clair et routes sombres, comme un road-book, pour rester lisible en plein soleil. De nuit : presque noir, rien n'éblouit.
      Le décor prend une pointe de la couleur du thème. La route où l'on roule est la seule ligne vive. */
@@ -1593,8 +1630,15 @@ const VC = (() => {
       g.lineWidth = 12 * e; g.strokeStyle = de(pal.a, 1); g.stroke(z);
       if (n.vir) { g.lineWidth = 4.5 * e; g.strokeStyle = pal.vif; g.stroke(chemin(n.vir.s, n.vir.e)); }
     }
+    if (o.pompes) o.pompes.forEach(s => pompe(g, T.X(s.x, s.y), T.Y(s.x, s.y), k, o));
     if (o.noms !== false) noms(g, v, n, pal, o, T, l, k);
     pion(g, v, pal, o, k);
+  }
+  /* Une station : goutte noire sur disque orange, la couleur de l'alerte essence */
+  function pompe(g, X, Y, k, o) {
+    g.save(); g.translate(X, Y); g.scale(k, k);
+    g.fillStyle = '#FFFFFF'; g.beginPath(); g.arc(0, 0, 19, 0, 7); g.fill(); g.fillStyle = '#FF9F0A'; g.beginPath(); g.arc(0, 0, 16, 0, 7); g.fill();
+    g.fillStyle = '#000000'; g.beginPath(); g.moveTo(0, -10); g.bezierCurveTo(4, -5, 7, -1, 7, 3); g.arc(0, 3, 7, 0, Math.PI); g.bezierCurveTo(-7, -1, -4, -5, 0, -10); g.fill(); g.restore();
   }
   function quadrille(g, v, m, T, pal, k) {
     const c = 100 / m, n = Math.ceil(Math.hypot(v.W, v.H) * v.mpp / 100) + 1, x0 = Math.round(v.x / c), y0 = Math.round(v.y / c);
@@ -1654,7 +1698,29 @@ const VC = (() => {
   const PALIERS = [[0, 1.05], [38, 1.5], [68, 2.2], [98, 3.1]];
   function echelle(i, v) { let j = i; while (j < PALIERS.length - 1 && v > PALIERS[j + 1][0] + 6) j++; while (j > 0 && v < PALIERS[j][0] - 6) j--; return j; }
 
-  return { ver: () => version, palette, vues, peindre, panneau, echelle, PALIERS, mele, clair, depart, avance, Z, E, W, unit, mpu, ecart, tourne, cap, lire, poser, oter, tuiles, autour, nomDe, caler, suivre, virages, genre, branches, rond, point, decoupe };
+  /* ----- Un trajet entier, nord en haut -----
+     Le cadre, l'échelle et les tuiles (une douzaine au plus, au zoom qui convient), puis les points de la trace en pixels. */
+  function cadre(pts, w, h, marge, haut) {   /* marge : un nombre, ou [côtés, haut et bas] ; haut : remonte la trace d'autant de pixels */
+    const mx = marge[0] || marge, my = marge[1] || marge;
+    const q = pts.map(p => unit(p[0], p[1])), xs = q.map(p => p[0]), ys = q.map(p => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    const s = Math.min(.3, (w - 2 * mx) / Math.max(1, x1 - x0), (h - 2 * my) / Math.max(1, y1 - y0)), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2 + (haut || 0) / s;
+    const nb = z => { const c = E * 2 ** (Z - z); return (Math.floor((cx + w / 2 / s) / c) - Math.floor((cx - w / 2 / s) / c) + 1) * (Math.floor((cy + h / 2 / s) / c) - Math.floor((cy - h / 2 / s) / c) + 1); };
+    let z = Z; while (z > 6 && (E * 2 ** (Z - z) * s < 190 || nb(z) > 16)) z--;
+    const c = E * 2 ** (Z - z), l = [];
+    for (let x = Math.floor((cx - w / 2 / s) / c); x <= Math.floor((cx + w / 2 / s) / c); x++) for (let y = Math.floor((cy - h / 2 / s) / c); y <= Math.floor((cy + h / 2 / s) / c); y++) if (x >= 0 && y >= 0 && x < 2 ** z && y < 2 ** z) l.push([z, x, y]);
+    return { w, h, s, cx, cy, z, l, p: q.map(p => [(p[0] - cx) * s + w / 2, (p[1] - cy) * s + h / 2]) };
+  }
+  function fond(g, c, k, pal, lues) {
+    const L = [3.4, 3, 2.7, 2.1, 1.5, 1, .7], q = c.s * 2 ** (Z - c.z) * k;
+    g.setTransform(1, 0, 0, 1, 0, 0); g.lineJoin = g.lineCap = 'round'; g.fillStyle = pal.fond; g.fillRect(0, 0, c.w * k, c.h * k);
+    const place = t => { const T = E * 2 ** (Z - c.z); g.setTransform(q, 0, 0, q, ((t.x * T - c.cx) * c.s + c.w / 2) * k, ((t.y * T - c.cy) * c.s + c.h / 2) * k); };
+    for (const [n, f] of [['ville', pal.ville], ['bois', pal.bois], ['eau', pal.eau]]) { g.fillStyle = f; for (const t of lues) if (t[n]) { place(t); g.fill(t[n]); } }
+    g.strokeStyle = pal.eau; for (const t of lues) if (t.riv) { place(t); g.lineWidth = 1.4 * k / q; g.stroke(t.riv); }
+    for (let r = 6; r >= 0; r--) { g.strokeStyle = pal.rt[r]; g.lineWidth = L[r] * k / q; for (const t of lues) if (t.rt[r]) { place(t); g.stroke(t.rt[r]); } }
+    g.setTransform(1, 0, 0, 1, 0, 0);
+  }
+
+  return { cadre, fond, stations, ver: () => version, palette, vues, peindre, panneau, echelle, PALIERS, mele, clair, depart, avance, Z, E, W, unit, mpu, ecart, tourne, cap, lire, poser, oter, tuiles, autour, nomDe, caler, suivre, virages, genre, branches, rond, point, decoupe };
 })();
 /* VC-FIN */</script>
 
@@ -2446,10 +2512,24 @@ function suis() {
   VT.cle = c;
   /* Plus de position depuis quatre secondes et demie (tunnel, GPS coupé) : on retire l'annonce, elle ne vaut plus rien */
   const q = p.la + ',' + p.lo + ',' + p.at;
-  if (q !== VT.pos) { VT.pos = q; clearTimeout(VT.perte); VT.perte = setTimeout(() => { if (NV.vir || NV.rp) { NV.vir = NV.rp = null; redraw(); } NV.cand = null; NV.sur = 0; }, 4500); }
+  if (q !== VT.pos) { VT.pos = q; VT.vu = Date.now(); clearTimeout(VT.perte); VT.perte = setTimeout(() => { if (NV.vir || NV.rp) { NV.vir = NV.rp = null; redraw(); } NV.cand = null; NV.sur = 0; }, 4500); }
   VC.avance(NV, { la: +p.la, lo: +p.lo, at: +p.at || Date.now(), ac: +p.ac || 0, br: p.br >= 0 ? +p.br : undefined, v: p.v >= 0 ? +p.v : S.kmh >= 0 ? S.kmh : undefined });
   VT.ech = VC.echelle(VT.ech, NV.v);
+  /* Essence basse : la station la plus proche. Seulement là, on demande aussi les tuiles voisines (5 km de côté). */
+  NV.st = null;
+  if (fuelInfo().lv) {
+    const x = Math.floor(NV.x / VC.E), y = Math.floor(NV.y / VC.E);
+    for (let i = 0; i < 9; i++) vTuile(x + i % 3 - 1, y + Math.floor(i / 3) - 1);
+    NV.st = VC.stations(NV.x, NV.y, NV.m, NV.vue === null ? NV.h : NV.vue, 3);
+  }
+  const k = NV.st && NV.st[0] ? NV.st[0].n + pompeTxt(NV.st[0]) : '';
+  if (k !== VT.pompe) { VT.pompe = k; if (!ONBIKE) setTimeout(refresh, 0); }
 }
+/* « Station à 1,5 km » et une flèche vers elle. En ligne droite : la route est un peu plus longue. */
+const pompeTxt = s => s.d < 950 ? Math.round(s.d / 50) * 50 + ' m' : fmt(Math.round(s.d / 100) / 10) + ' km';
+const pompeFl = (s, z) => s.a === null ? '' : `<svg aria-hidden="true" width="${z}" height="${z}" viewBox="0 0 24 24" fill="currentColor" style="transform:rotate(${Math.round(s.a / 45) * 45}deg)"><path d="M12 2l7.500 18L12 16.200 4.500 20z"/></svg>`;
+const pompeDit = s => `Station la plus proche : ${esc(s.n || 'sans nom')}, à ${pompeTxt(s)} en ligne droite`;
+const pompeLa = () => NV.st && NV.st[0] && Date.now() - VT.vu < 12e4 ? NV.st[0] : null;
 function drawVec(d, W, run) {
   const p = S.pos, H = 456, day = mapDay(), th = effTh(), acc = th && (T.tryTh || S.auto) ? th.accent : S.accent, k = Math.max(.4, (d.host.clientWidth || 960) / 960 * (window.devicePixelRatio || 1));
   suis();
@@ -2467,7 +2547,7 @@ function drawVec(d, W, run) {
   virage(d, run && S.virage !== false ? NV : null);
   rue(d, NV.nom, run);
   const haut = d.vir.hidden ? null : [12, 12, 310, 100], bas = d.bas.hidden ? null : [0, H - 106, W, 106];
-  VC.peindre(d.cv.getContext('2d'), v, S.virage !== false && run ? NV : Object.assign({}, NV, { vir: null }), VC.palette(day, acc, day ? null : tint(th)), { la: +p.la, sens: NV.h !== null, vieux: !(Date.now() - p.at < 3e5), trace: trail.map(q => [q[0] * 8, q[1] * 8]), mem: d.mem, max: W < 400 ? 1 : 3, libre: [haut, bas, [W - 250, H - 122, 250, 24]].filter(Boolean) });
+  VC.peindre(d.cv.getContext('2d'), v, S.virage !== false && run ? NV : Object.assign({}, NV, { vir: null }), VC.palette(day, acc, day ? null : tint(th)), { la: +p.la, sens: NV.h !== null, vieux: !(Date.now() - p.at < 3e5), trace: trail.map(q => [q[0] * 8, q[1] * 8]), mem: d.mem, pompes: NV.st, max: W < 400 ? 1 : 3, libre: [haut, bas, [W - 250, H - 122, 250, 24]].filter(Boolean) });
   if (off !== d.voff) { d.voff = off; d.real.classList.toggle('offl', off); }
   const at = off ? 'Carte hors ligne' : W < 400 ? '© OpenStreetMap' : '© OpenMapTiles © OpenStreetMap', e = $('.d-att', d.real);
   if (e.textContent !== at) e.textContent = at;
@@ -2564,7 +2644,7 @@ const P = {
   moto() {
     const m = maint(), n = m.next, f = fuelInfo(), known = m.items.some(x => !x.unk);
     const fuel = f.unk ? msg(I.drop, S.fuelKm === null ? 'Note ton premier plein' : 'Encore un plein à noter', 'Sur le téléphone. Ton autonomie s\'affichera ici.', 1)
-      : `<div class="g dc d-fuel up${f.lv ? ' al' + f.lv : ''}"><div class="d-head"><b>${f.lv ? 'Fais le plein' : 'Autonomie'}</b><i>${ic(I.drop, 32)}</i></div><div class="d-huge"><b>${fmt(f.range)}</b><small>km</small></div><div class="d-gauge" aria-hidden="true"><i style="width:${Math.max(4, Math.round(f.pct * 100))}%"></i></div><p>Plein il y a ${fmt(S.sinceFuel)} km · ${fmt(f.c)} L/100</p></div>`;
+      : `<div class="g dc d-fuel up${f.lv ? ' al' + f.lv : ''}"><div class="d-head"><b>${f.lv ? 'Fais le plein' : 'Autonomie'}</b><i>${ic(I.drop, 32)}</i></div><div class="d-huge"><b>${fmt(f.range)}</b><small>km</small></div><div class="d-gauge" aria-hidden="true"><i style="width:${Math.max(4, Math.round(f.pct * 100))}%"></i></div><p>${(s => s ? `<em>${pompeFl(s, 26)}Station à ${pompeTxt(s)}</em>` : `Plein il y a ${fmt(S.sinceFuel)} km · ${fmt(f.c)} L/100`)(f.lv && pompeLa())}</p></div>`;
     const autres = m.items.filter(x => x !== n).map(x => `<div><span>${x.short}</span><b class="${x.low ? 'warn' : ''}">${x.unk ? '–' : x.col.replace('dans ', '')}</b></div>`).join('');
     const ent = !known ? msg(I.wrench, 'Entretien à renseigner', 'Deux minutes sur le téléphone, une fois pour toutes.', 1)
       : `<div class="g dc d-ent up d1"><div class="d-head"><b>${n.court || n.title}</b></div>${cadran(n)}<div class="d-aut">${autres}</div></div>`;
@@ -2585,7 +2665,7 @@ function routeTiles() {
   const w = S.widgets, t = track(), m = wx(), f = fuelInfo(), tw = m.w ? null : thWid(), l = [];
   if (tw && tw.val !== '–') l.push(band(ic(tw.ico, 36), tw.val, tw.lab, { k: 'var(--a)' }));
   else if ((w.meteo || m.w) && m.c !== '–') l.push(band(wxIcon(m, 42), m.c, m.l, { al: m.w ? 1 : 0 }));
-  if (w.autonomie && !f.unk) l.push(band(ic(I.drop, 36), fmt(f.range) + '<small> km</small>', f.lv ? 'Fais le plein' : 'Autonomie', { al: f.lv, bar: f.pct }));
+  if (w.autonomie && !f.unk) { const s = f.lv && pompeLa(); l.push(band(ic(I.drop, 36), fmt(f.range) + '<small> km</small>', f.lv ? 'Fais le plein' + (s ? `<em>${pompeFl(s, 20)}Station ${pompeTxt(s)}</em>` : '') : 'Autonomie', { al: f.lv, bar: f.pct })); }
   if ((w.parcouru || (w.autonomie && f.unk)) && (!S.real || S.rec || S.count)) l.push(band(ic(I.route, 36), fmt(S.cur.km) + '<small> km</small>', S.real && !S.rec ? 'Dernier trajet' : 'Parcouru'));
   const mu = w.musique && hasTrack();
   return { n: l.length, h: (mu ? `<div class="g dc d-mini up">${art()}<div class="d-tt"><b>${esc(t.t)}</b><span>${esc(t.a || t.app)}</span></div></div>` : '') + l.join('') };
@@ -2611,7 +2691,7 @@ function makeDash(host, interactive) {
   const d = { host, root, mode: null, sig: '', tm: 0, bg: { a: $('.d-wall', root), b: $('.d-wall2', root) }, veil: $('.d-veil', root), scn: $('.d-scn', root), mapin: NATIVE ? null : $('.d-mapin', root), real: $('.d-real', root), tl: $('.d-tl', root), line: $$('.d-real polyline', root), pt: $('.d-pt', root), alert: $('.d-alert', root), eta: $('.d-eta', root), cv: $('.d-cv', root), vir: $('.d-vir', root), bas: $('.d-bas', root), rue: $('.d-rue', root), mem: {}, tiles: {}, etat: $('.d-etat', root), toast: $('.d-toast', root), tt: 0, time: $('.d-time', root), ind: $('.d-ind', root), btns: $$('.d-btns button', root), map: $('.d-map', root), panel: $('.d-panel', root), nav: $('.d-nav', root) };
   d.fit = () => { root.style.transform = `scale(${host.clientWidth / 960})`; };
   d.say = msg => { d.toast.textContent = msg; d.toast.classList.add('on'); root.classList.add('says'); clearTimeout(d.tt); d.tt = setTimeout(() => { d.toast.classList.remove('on'); root.classList.remove('says'); }, 2600); };
-  d.calc = () => JSON.stringify([S.mu, S.wx, S.tank, S.iv, S.mode, S.track, S.media, S.widgets, S.mode === 'route' ? [thWid(), wx()] : 0, S.cur, S.mode === 'applis' ? [T.ring, T.foc] : 0, S.rec, S.count, S.sinceFuel, S.conso, S.fuelKm, S.fuelAdd, S.fills.length, S.mode === 'moto' ? [S.km, S.lastChain, S.lastOil, S.tyreDays, S.lastTyre, iso(0)] : 0, !!T.demo]);
+  d.calc = () => JSON.stringify([S.mu, S.wx, S.tank, S.iv, S.mode, S.track, S.media, S.widgets, S.mode === 'route' ? [thWid(), wx()] : 0, S.mode === 'route' || S.mode === 'moto' ? (s => s && [pompeTxt(s), Math.round(s.a / 45)])(fuelInfo().lv && pompeLa()) : 0, S.cur, S.mode === 'applis' ? [T.ring, T.foc] : 0, S.rec, S.count, S.sinceFuel, S.conso, S.fuelKm, S.fuelAdd, S.fills.length, S.mode === 'moto' ? [S.km, S.lastChain, S.lastOil, S.tyreDays, S.lastTyre, iso(0)] : 0, !!T.demo]);
   /* Premier lancement : on dessine l'exemple, avec le décor déjà choisi, puis on remet le vrai état */
   d.update = () => {
     const keep = S;
@@ -2687,7 +2767,7 @@ const R = {
     const a = advice(), m = wx(), f = fuelInfo(), n = maint().next, du = dueSoon(30), w = S.wx, su = sunTimes(nowD()), dn = isDay() ? 'nuit dès ' + hm(su.down) : 'jour dès ' + hm(su.up);
     const facts = [S.real && w && w.w >= 0 && m.c !== '–' ? 'vent ' + w.w + ' km/h' : '', dn].filter(Boolean).join(' · ');
     return `<${a.act ? 'button data-act="perm" data-arg="loc"' : 'div'} class="goh lv-${a.lv}"><span class="gotx"><b>${a.t}</b><span>${a.s}</span><small>${facts.charAt(0).toUpperCase() + facts.slice(1)}</small></span><span class="gowx">${m.c === '–' ? ic(I.pin, 34, 2) : wxIcon(m, 44) + `<em>${m.c}</em>`}</span></${a.act ? 'button' : 'div'}>`
-      + (f.unk ? '' : `<button class="gor" data-act="go" data-arg="ess">${ict(I.drop, f.lv ? COL.bad : COL.fuel)}<span class="gob"><span class="gol"><b>${f.lv ? 'Fais le plein' : 'Autonomie'}</b><em class="${f.lv ? 'warn' : ''}">${fmt(f.range)} km</em></span><span class="fbar sm" aria-hidden="true"><i class="${f.lv ? 'warn' : ''}" style="width:${Math.max(4, Math.round(f.pct * 100))}%"></i></span></span></button>`)
+      + (f.unk ? '' : `<button class="gor" data-act="go" data-arg="ess">${ict(I.drop, f.lv ? COL.bad : COL.fuel)}<span class="gob"><span class="gol"><b>${f.lv ? 'Fais le plein' : 'Autonomie'}</b><em class="${f.lv ? 'warn' : ''}">${fmt(f.range)} km</em></span><span class="fbar sm" aria-hidden="true"><i class="${f.lv ? 'warn' : ''}" style="width:${Math.max(4, Math.round(f.pct * 100))}%"></i></span>${f.lv && pompeLa() ? `<small class="gost">${pompeDit(pompeLa())}</small>` : ''}</span></button>`)
       + (n.unk ? '' : `<button class="gor" data-act="go" data-arg="ent">${ict(I.wrench, COL.ent)}<span class="ntx"><b>${n.court || n.title}</b><span class="${n.low ? 'warn' : ''}">${n.txt}</span></span>${ic(I.chev, 18, 2.6)}</button>`)
       + (du ? `<button class="gor" data-act="go" data-arg="due">${ict(I.doc, COL.due)}<span class="ntx"><b>${du.n}</b><span class="${du.d < 15 ? 'warn' : ''}">${du.d < 0 ? 'date dépassée' : du.d === 0 ? "à renouveler aujourd'hui" : 'à renouveler ' + inDays(S.due[du.k])}</span></span>${ic(I.chev, 18, 2.6)}</button>` : '');
   },
@@ -2721,7 +2801,7 @@ const R = {
   fuel: () => {
     const f = fuelInfo();
     if (f.unk) return `<div class="fh"><div><div class="lbl">Autonomie</div><h3>${S.fuelKm === null ? 'Note ton premier plein' : 'Encore un plein, et c\'est bon'}</h3></div></div><p class="sub2">${S.fuelKm === null ? 'Remplis à ras et note les litres. Au plein suivant, ta vraie consommation s\'affiche.' : 'Au prochain plein complet, ta consommation et ton autonomie s\'affichent.'}</p><button class="btn pri" data-act="plein">${ic(I.drop, 20, 2.2)}<span>Noter un plein</span></button>`;
-    return `<div class="fh"><div><div class="lbl${f.lv ? ' warn' : ''}">${f.lv ? 'Fais le plein bientôt' : 'Autonomie estimée'}</div><div class="fbig">${fmt(f.range)}<small> km</small></div></div><button class="chipb pri" data-act="plein">Noter un plein</button></div><div class="fbar" aria-hidden="true"><i class="${f.lv ? 'warn' : ''}" style="width:${Math.max(3, Math.round(f.pct * 100))}%"></i></div><div class="frow"><span>Plein il y a <b>${fmt(S.sinceFuel)} km</b></span><span><b>${fmt(f.c)}</b> L/100 en moyenne</span></div>`;
+    return `<div class="fh"><div><div class="lbl${f.lv ? ' warn' : ''}">${f.lv ? 'Fais le plein bientôt' : 'Autonomie estimée'}</div><div class="fbig">${fmt(f.range)}<small> km</small></div></div><button class="chipb pri" data-act="plein">Noter un plein</button></div><div class="fbar" aria-hidden="true"><i class="${f.lv ? 'warn' : ''}" style="width:${Math.max(3, Math.round(f.pct * 100))}%"></i></div>${f.lv && pompeLa() ? `<p class="gost">${pompeDit(pompeLa())}</p>` : ''}<div class="frow"><span>Plein il y a <b>${fmt(S.sinceFuel)} km</b></span><span><b>${fmt(f.c)}</b> L/100 en moyenne</span></div>`;
   },
   /* Budget : le mois en grand, six mois en barres (touche une barre pour voir le mois), puis le coût au kilomètre */
   bud: () => {
@@ -2778,10 +2858,10 @@ const R = {
   /* Un trajet : sa trace, ses chiffres, une image à partager */
   rdHd: () => { const r = T.ride; return r ? `<button class="rb sm" data-act="tab" data-arg="trips" aria-label="Revenir aux trajets">${ic(I.left, 22, 2.4)}</button><div><h1 class="h1">${dFr(ldate(r.t))}</h1><p class="sub">${hmT(r.t)} · ${esc(bikeName())}</p></div>` : ''; },
   rdMap: () => {
-    const p = T.pts && T.pts.length > 1 ? fitTrack(T.pts, 350, 250, 30) : null;
+    const p = T.pts && T.pts.length > 1 ? VC.cadre(T.pts, 350, 250, 34).p : null;
     if (!p) return `<div class="nil">${ict(I.route, COL.trip, 24)}<b>Pas de tracé</b><span>Ce trajet n'a gardé que ses chiffres.</span></div>`;
     const d = p.map((q, i) => (i ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join(''), z = p[p.length - 1];
-    return `<svg viewBox="0 0 350 250" role="img" aria-label="Tracé du trajet" fill="none" stroke-linecap="round" stroke-linejoin="round"><g stroke="currentColor"><path class="tl" pathLength="1" d="${d}" stroke-width="13" opacity=".16"/><path class="tl" pathLength="1" d="${d}" stroke-width="4.500"/></g><circle cx="${p[0][0].toFixed(1)}" cy="${p[0][1].toFixed(1)}" r="6.500" fill="#30D158" stroke="#FFFFFF" stroke-width="2.500"/><circle class="te" cx="${z[0].toFixed(1)}" cy="${z[1].toFixed(1)}" r="6.500" fill="#FFFFFF" stroke="currentColor" stroke-width="4"/></svg>`;
+    return `<div class="rdf${T.rdBg ? ' on' : ''}"${T.rdBg ? ` style="background-image:url(${T.rdBg})"` : ''}></div><svg viewBox="0 0 350 250" role="img" aria-label="Tracé du trajet" fill="none" stroke-linecap="round" stroke-linejoin="round"><path class="tl" pathLength="1" d="${d}" stroke="#05070A" stroke-opacity=".55" stroke-width="8.500"/><g stroke="currentColor"><path class="tl" pathLength="1" d="${d}" stroke-width="14" opacity=".18"/><path class="tl" pathLength="1" d="${d}" stroke-width="4.800"/></g><circle cx="${p[0][0].toFixed(1)}" cy="${p[0][1].toFixed(1)}" r="6.500" fill="#30D158" stroke="#FFFFFF" stroke-width="2.500"/><circle class="te" cx="${z[0].toFixed(1)}" cy="${z[1].toFixed(1)}" r="6.500" fill="#FFFFFF" stroke="currentColor" stroke-width="4"/></svg><small class="rdc"${T.rdBg ? '' : ' hidden'}>© OpenMapTiles © OpenStreetMap</small>`;
   },
   rdSt: () => { const r = T.ride; if (!r) return ''; const f = S.conso ? r.km * avgConso() / 100 : 0, c = costKm().fu; return [['Distance', fmt(Math.round(r.km * 10) / 10) + ' km'], ['Durée', dur(r.min)], ['Moyenne', (r.min > 0 ? Math.round(r.km / r.min * 60) : 0) + ' km/h'], ['Vitesse max', Math.round(r.max) + ' km/h']].concat(f ? [['Essence, environ', fmt(Math.round(f * 10) / 10) + ' L' + (c ? ' · ' + eur(Math.round(c * r.km * 100) / 100) : '')]] : []).map(x => `<div class="row"><span>${x[0]}</span><b>${x[1]}</b></div>`).join(''); },
   setFuel: () => [['tank', 'Réservoir', 'L', S.tank], ['chain', 'Chaîne, tous les', 'km', S.iv.chain], ['oil', 'Vidange, tous les', 'km', S.iv.oil], ['tyre', 'Pneus, tous les', 'jours', S.iv.tyre]].map(x => `<label class="row" for="iv-${x[0]}"><b class="wrapb">${x[1]}</b><span class="unit"><input id="iv-${x[0]}" class="inp sm num" inputmode="numeric" maxlength="5" autocomplete="off" value="${x[3]}"><i>${x[2]}</i></span></label>`).join(''),
@@ -3005,6 +3085,16 @@ function trimTrack(pts, id) {
   return r.length > 2 ? r : [];
 }
 const EXTRACK = Array.from({ length: 90 }, (_, i) => { const t = i / 89; return [45.9 + t * .16 + Math.sin(t * 9) * .022, 6.12 + t * .1 + Math.cos(t * 7) * .045 + Math.sin(t * 23) * .006]; });
+/* La carte derrière la trace d'un trajet : les mêmes tuiles, à plus petite échelle. Rend une image, ou '' si rien ne vient. */
+async function carteTrajet(pts, w, h, marge, k, haut) {
+  const c = VC.cadre(pts, w, h, marge, haut), th = effTh(), lues = [];
+  if (c.l.length > 20) return '';
+  await Promise.all(c.l.map(async ([z, x, y]) => { try { const r = await fetch('https://tuiles.motiq.invalid/' + z + '/' + x + '/' + y + '.pbf'); if (!r.ok) return; const t = VC.lire(x, y, new Uint8Array(await r.arrayBuffer())); if (t && (t.L.length || t.eau || t.bois || t.ville)) lues.push(t); } catch (e) {} }));
+  if (!lues.length) return '';
+  const cv = document.createElement('canvas'); cv.width = Math.round(w * k); cv.height = Math.round(h * k);
+  VC.fond(cv.getContext('2d'), c, k, VC.palette(false, S.accent, tint(th)), lues);
+  return cv;
+}
 /* Petite trace d'un trajet, en ruban comme le signe. Chaque trajet n'est relu qu'une fois, un par un, quand la liste est à l'écran. */
 const MKEY = 'motoproto.rubans';
 let RUB = null, rubTm = 0;
@@ -3030,8 +3120,8 @@ function lisRuban() {
   refresh();
   rubTm = setTimeout(lisRuban, 40);
 }
-/* Image 1080 x 1350 : le décor choisi, la trace en blanc, les chiffres. Ni carte, ni adresse, ni vitesse max. */
-async function shareCanvas(r, hide) {
+/* Image 1080 x 1350 : le décor choisi, la trace en blanc, les chiffres. Ni adresse, ni vitesse max. La carte seulement si on la demande : elle montre le coin où l'on roule. */
+async function shareCanvas(r, hide, map) {
   const W = 1080, H = 1350, c = document.createElement('canvas'), x = c.getContext('2d'), f = (w, s) => { x.font = w + ' ' + s + 'px Inter, sans-serif'; };
   c.width = W; c.height = H;
   try { await document.fonts.load('700 200px Inter', '0123456789 km'); } catch (e) {}
@@ -3043,22 +3133,25 @@ async function shareCanvas(r, hide) {
     while ((m = re.exec(w.css))) l.push(m);
     l.reverse().forEach(m => { x.save(); x.translate(W * m[3] / 100, H * m[4] / 100); x.scale(W * m[1] / 100, H * m[2] / 100); const g = x.createRadialGradient(0, 0, 0, 0, 0, m[6] / 100); g.addColorStop(0, m[5]); g.addColorStop(1, m[5] + '00'); x.fillStyle = g; x.fillRect(-9, -9, 18, 18); x.restore(); });
   }
+  const src = T.pts || [], pts = hide ? trimTrack(src, r.id) : src, M = [120, 415], mc = map && pts.length > 2 ? await carteTrajet(pts, W, H, M, 1, 125) : '';
+  if (mc) x.drawImage(mc, 0, 0);
   const v = x.createLinearGradient(0, 0, 0, H); v.addColorStop(0, 'rgba(0,0,0,.42)'); v.addColorStop(.3, 'rgba(0,0,0,.08)'); v.addColorStop(.58, 'rgba(0,0,0,.12)'); v.addColorStop(1, 'rgba(0,0,0,.74)'); x.fillStyle = v; x.fillRect(0, 0, W, H);
   x.textBaseline = 'alphabetic'; x.fillStyle = '#FFFFFF';
   const day = new Date(r.t).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
   f(700, 62); x.letterSpacing = '-1.500px'; x.fillText(day.charAt(0).toUpperCase() + day.slice(1), 80, 142);
   f(500, 40); x.letterSpacing = '0px'; x.globalAlpha = .88; x.fillText(bikeFull(), 80, 200); x.globalAlpha = 1;
-  const src = T.pts || [], pts = hide ? trimTrack(src, r.id) : src;
   if (pts.length > 2) {
-    const p = fitTrack(pts, 920, 600, 40), path = () => { x.beginPath(); p.forEach((q, i) => x[i ? 'lineTo' : 'moveTo'](q[0] + 80, q[1] + 250)); };
+    const p = VC.cadre(pts, W, H, M, 125).p, path = () => { x.beginPath(); p.forEach((q, i) => x[i ? 'lineTo' : 'moveTo'](q[0], q[1])); };
     x.lineCap = x.lineJoin = 'round'; x.strokeStyle = '#FFFFFF';
-    x.globalAlpha = .16; x.lineWidth = 34; path(); x.stroke(); x.globalAlpha = 1; x.lineWidth = 11; path(); x.stroke();
-    if (!hide) [p[0], p[p.length - 1]].forEach((q, i) => { x.beginPath(); x.arc(q[0] + 80, q[1] + 250, 17, 0, 7); x.fillStyle = i ? '#FFFFFF' : '#30D158'; x.fill(); x.lineWidth = 7; x.strokeStyle = i ? '#000000' : '#FFFFFF'; x.stroke(); });
+    x.globalAlpha = .16; x.lineWidth = 34; path(); x.stroke(); x.globalAlpha = 1;
+    if (mc) { x.strokeStyle = '#05070A'; x.lineWidth = 20; path(); x.stroke(); x.strokeStyle = S.accent; } x.lineWidth = 11; path(); x.stroke();
+    if (!hide) [p[0], p[p.length - 1]].forEach((q, i) => { x.beginPath(); x.arc(q[0], q[1], 17, 0, 7); x.fillStyle = i ? '#FFFFFF' : '#30D158'; x.fill(); x.lineWidth = 7; x.strokeStyle = i ? '#000000' : '#FFFFFF'; x.stroke(); });
     x.fillStyle = '#FFFFFF';
   }
   const km = fmt(r.km >= 100 ? Math.round(r.km) : Math.round(r.km * 10) / 10);
   f(700, 230); x.letterSpacing = '-12px'; x.fillText(km, 66, 1112); const kw = x.measureText(km).width; f(600, 78); x.letterSpacing = '-1px'; x.fillText('km', 66 + kw + 14, 1112);
   let px = 80; [[dur(r.min), 'en selle'], [(r.min > 0 ? Math.round(r.km / r.min * 60) : 0) + ' km/h', 'de moyenne']].forEach(q => { f(700, 56); x.letterSpacing = '-1.500px'; x.fillText(q[0], px, 1214); const w = x.measureText(q[0]).width; f(500, 34); x.letterSpacing = '0px'; x.globalAlpha = .85; x.fillText(q[1], px, 1264); x.globalAlpha = 1; px += Math.max(w, x.measureText(q[1]).width) + 70; });
+  if (mc) { f(500, 20); x.letterSpacing = '0px'; x.globalAlpha = .75; x.textAlign = 'center'; x.fillText('Carte : OpenFreeMap © OpenMapTiles, données © OpenStreetMap', W / 2, 1322); x.textAlign = 'left'; x.globalAlpha = 1; }
   /* le signe et le nom, comme dans l'appli */
   f(700, 50); x.letterSpacing = '-2.500px'; const nw = x.measureText('Motiq').width; x.fillText('Motiq', W - 80 - nw, 1262);
   x.save(); x.translate(W - 80 - nw - 74, 1190); x.scale(1.02, 1.02); x.translate(-20, -4); x.lineCap = 'round';
@@ -3067,7 +3160,8 @@ async function shareCanvas(r, hide) {
   return c;
 }
 async function shareView() {
-  const r = T.ride, hide = $('#shhide') ? $('#shhide').getAttribute('aria-checked') === 'true' : true, c = await shareCanvas(r, hide);
+  const r = T.ride, hide = $('#shhide') ? $('#shhide').getAttribute('aria-checked') === 'true' : true, map = !!$('#shmap') && $('#shmap').getAttribute('aria-checked') === 'true', n = T.shn = (T.shn || 0) + 1, c = await shareCanvas(r, hide, map);
+  if (n !== T.shn) return;   /* un autre réglage a été touché entre-temps */
   T.img = c.toDataURL('image/jpeg', 0.92);
   const i = $('#shimg'); if (i) { i.src = T.img; i.classList.add('on'); }
 }
@@ -3350,14 +3444,16 @@ const A = {
     T.pts = null;
     if (NATIVE) { try { T.pts = JSON.parse(nat('track', T.ride.id) || '[]'); } catch (e) { T.pts = []; } } else T.pts = EXTRACK;
     if (!Array.isArray(T.pts)) T.pts = [];
-    S.tab = 'ride'; nav();
+    T.rdBg = ''; S.tab = 'ride'; nav();
+    const qui = T.ride.id;
+    if (NATIVE && T.pts.length > 5) carteTrajet(T.pts, 350, 250, 34, 2.5).then(c => { if (c && T.ride && T.ride.id === qui) { T.rdBg = c.toDataURL('image/jpeg', .86); refresh(); } });
   },
   rdOsm() { nat('tripMap', T.ride.id); },
   rdDel() { sheet(`<h2>Supprimer ce trajet ?</h2><p class="sub" style="margin:0">Sa trace et ses chiffres seront effacés pour de bon. Les kilomètres de ton compteur, eux, ne bougent pas.</p><div class="grp"><button class="btn danger" data-act="rdDelOk">Supprimer</button><button class="btn ghost" data-act="sheetx">Annuler</button></div>`, 1); },
   rdDelOk() { A.sheetx(); const id = T.ride.id; T.ride = null; S.tab = 'trips'; if (NATIVE) { nat('tripDelete', id); syncTrips(); } nav(); toast('Trajet supprimé'); },
   rdShare() {
     const cut = T.pts && T.pts.length > 2;
-    sheet(`<h2>Partager ce trajet</h2><div class="shp"><img id="shimg" alt="Aperçu de l'image à partager"></div>${cut ? `<button class="row chk" role="switch" aria-checked="true" id="shhide" data-act="shHide"><span class="mtl"><b>Cacher le départ et l'arrivée</b><small>Pour ne pas montrer où tu habites.</small></span><span class="tg" aria-hidden="true"><i></i></span></button>` : ''}<div class="grp"><button class="btn pri" data-act="shGo">${ic(I.share, 20, 2.2)}<span>Partager</span></button></div>`, 1);
+    sheet(`<h2>Partager ce trajet</h2><div class="shp"><img id="shimg" alt="Aperçu de l'image à partager"></div>${cut ? `<button class="row chk" role="switch" aria-checked="true" id="shhide" data-act="shHide"><span class="mtl"><b>Cacher le départ et l'arrivée</b><small>Pour ne pas montrer où tu habites.</small></span><span class="tg" aria-hidden="true"><i></i></span></button>${NATIVE ? `<button class="row chk" role="switch" aria-checked="false" id="shmap" data-act="shHide"><span class="mtl"><b>Montrer la carte</b><small>On voit alors le coin où tu roules.</small></span><span class="tg" aria-hidden="true"><i></i></span></button>` : ''}` : ''}<div class="grp"><button class="btn pri" data-act="shGo">${ic(I.share, 20, 2.2)}<span>Partager</span></button></div>`, 1);
     shareView();
   },
   shHide(arg, el) { A.sw(arg, el); shareView(); },
