@@ -151,7 +151,13 @@ html.native .d-eta b{font-size:54px;letter-spacing:-.045em;line-height:1}
 .d-panel.enter .draw{animation:draw 1.2s .2s ease-out both}
 .d-col{height:456px;display:flex;flex-direction:column;gap:12px}
 .d-row{display:flex;align-items:center;gap:14px}
-.d-mini{flex:none;height:96px;box-sizing:border-box;padding:0 16px;display:flex;align-items:center;gap:14px}
+.d-mini{flex:none;box-sizing:border-box;padding:14px;display:flex;flex-direction:column;gap:12px}
+.d-mini .d-art{width:54px;height:54px}
+.d-mb{display:flex;gap:10px}
+.d-mb button{flex:1;height:60px;border-radius:20px;background:rgba(255,255,255,.17);display:flex;align-items:center;justify-content:center;color:#FFFFFF}
+.d-mb button:active{transform:none;background:rgba(255,255,255,.4)}
+.d-mini.court{flex-direction:row;align-items:center}
+.d-mini.court .d-tt{display:none}.d-mini.court .d-mb{flex:1}
 .d-art{width:64px;height:64px;flex:none;border-radius:16px;position:relative;overflow:hidden;background:#3B1C6E;display:flex;align-items:center;justify-content:center;color:#FFFFFF}
 .d-art i{position:absolute;border-radius:50%;background:radial-gradient(closest-side,var(--c) 18%,transparent);animation:dr 6s ease-in-out infinite alternate;animation-delay:var(--t,0s)}
 .d-art svg{position:relative;filter:drop-shadow(0 2px 6px rgba(0,0,0,.45))}
@@ -169,12 +175,13 @@ html.paused .d-art i,html.paused .d-prog i{animation-play-state:paused}
 .d-ctl button.main{width:88px;height:88px;background:#FFFFFF;color:#000000}
 .d-ctl button.main:active{background:#D1D1D6}
 /* Tuiles du mode Route : une icône, un gros chiffre, un mot. En alerte, toute la tuile change de couleur : ça se voit sans lire. */
-.d-band{flex:1;min-height:0;padding:0 18px;display:flex;align-items:center;gap:16px}
+.d-band{flex:1 1 auto;min-height:0;padding:0 18px;display:flex;align-items:center;gap:16px}
 .d-ico{width:64px;height:64px;flex:none;border-radius:20px;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;font-style:normal}
 .d-val{flex:1;display:flex;flex-direction:column;gap:5px;min-width:0}
 .d-val b{font-size:52px;font-weight:700;letter-spacing:-.045em;line-height:.95;white-space:nowrap}
 .d-val small{font-size:.46em;font-weight:600;color:var(--tx3);letter-spacing:0;margin-left:3px}
 .d-val span{font-size:22px;font-weight:600;line-height:1.12;color:#E4E4EA}
+.d-val strong{font-weight:700;color:#FFFFFF}.al1 .d-val strong{color:#000000}
 .d-val em{display:flex;align-items:center;gap:6px;font-style:normal;font-weight:700;margin-top:5px;white-space:nowrap}
 .d-val em svg,.d-fuel em svg{flex:none}
 .d-fuel em{display:flex;align-items:center;gap:9px;font-style:normal;font-size:28px;font-weight:700}
@@ -2446,7 +2453,7 @@ const track = () => {
 };
 const WX = { clear: 'Dégagé', part: 'Éclaircies', cloud: 'Nuageux', fog: 'Brouillard', rain: 'Pluie', snow: 'Neige', storm: 'Orage' };
 function wx() {
-  if (!S.real) return { c: '12°', l: 'Dégagé', k: 'clear', n: false, w: false };
+  if (!S.real) return { c: '12°', l: new Date().getHours() < 16 ? 'Sec jusqu\'à 19 h' : 'Sec cette nuit', k: 'clear', n: false, w: false };
   const w = S.wx;
   if (!w || w.err || !(Date.now() - w.at < 108e5)) return { c: '–', l: w && w.err === 'perm' ? 'Position à autoriser' : 'Météo en attente', k: 'part', n: false, w: false };
   const ice = w.c <= 3, storm = w.k === 'storm', wind = w.w >= 45, wet = !wetNow(w) && rainAt(w, 2);   /* sous 3 °C, la route peut geler : c'est ce qu'un motard doit voir en premier */
@@ -2457,6 +2464,31 @@ const hh = t => { const h = new Date(t).getHours(); return h ? h + ' h' : 'minui
 const wxHours = (w, n) => (w && Array.isArray(w.h) ? w.h : []).filter(x => x[0] > Date.now() - 18e5 && x[0] < Date.now() + n * 36e5);
 const wetNow = w => w.mm >= 0.1 || w.k === 'rain' || w.k === 'snow' || w.k === 'storm';
 const rainAt = (w, n) => { const x = wxHours(w, n).find(h => h[2] >= 0.2); return x ? x[0] : 0; };
+/* En route, ce qui arrive vaut mieux que ce qu'on voit déjà : « Pluie vers 19 h », « Sec jusqu'à 22 h ». Tiré des heures reçues, jamais plus loin qu'elles.
+   Rend null dans le doute : l'état du moment reste. fort : ça gêne un motard, ça passe avant le widget du thème. */
+function arrive() {
+  const w = S.real ? wfresh() : null, H = 36e5, t = Date.now(), h = (w && Array.isArray(w.h) ? w.h : []).filter(x => x[0] + H > t).sort((a, b) => a[0] - b[0]);
+  if (!h.length || h[0][0] > t + H) return null;
+  const pres = f => h.find(x => x[0] < t + 4 * H && f(x)), dit = (m, x, o) => Object.assign({ l: m + (x[0] > t ? ' vers ' + hh(x[0]) : ''), fort: 1 }, o), mouille = x => x[2] >= 0.1 || x[4] === 'rain' || x[4] === 'snow' || x[4] === 'storm';
+  const orage = pres(x => x[4] === 'storm'), gel = pres(x => x[1] <= 3), pluie = pres(x => x[2] >= 0.2), vent = pres(x => x[3] >= 45);
+  if (orage) return dit('Orage', orage, { k: 'storm' });
+  if (gel) return dit('Gel possible', gel);
+  if (wetNow(w)) {   /* il pleut : quand est-ce que ça s'arrête ? Deux heures sèches de suite, pas une éclaircie. */
+    const i = h.findIndex((x, i) => x[0] > t && h[i + 1] && !mouille(x) && !mouille(h[i + 1]));
+    return i < 0 ? null : { l: 'Sec vers ' + hh(h[i][0]) };
+  }
+  if (pluie) return dit(pluie[4] === 'snow' ? 'Neige' : 'Pluie', pluie, { k: pluie[4] === 'snow' ? 'snow' : 'rain' });
+  if (vent) return dit('Vent fort', vent);
+  /* au sec, heure après heure : la première goutte, ou un trou dans les prévisions, arrête la phrase */
+  let fin = 0;
+  for (const x of h) { if (x[0] > (fin || t + H) || mouille(x)) break; fin = x[0] + H; }
+  if (fin - t < 1.5 * H) return null;
+  const f = new Date(fin), n = new Date(t), q = f.getHours();
+  if (f.getDate() === n.getDate() || !q) return { l: 'Sec jusqu\'à ' + hh(fin) };
+  return { l: n.getHours() < 18 ? 'Sec ce soir' : q >= 11 ? 'Sec demain matin' : q >= 5 ? 'Sec cette nuit' : 'Sec jusqu\'à ' + hh(fin) };
+}
+/* La météo de l'écran de la moto : ce qui presse maintenant, sinon ce qui arrive, sinon l'état du ciel */
+const meteo = () => { const m = wx(), a = m.w || m.c === '–' ? null : arrive(); return a ? Object.assign({}, m, a, { l: a.l.replace(/ h$/, '\u00a0h').replace('vers ', 'vers\u00a0'), av: 1 }) : m; };   /* l'heure ne se coupe pas en deux lignes */
 /* Conseil avant de partir, tiré des huit heures à venir : ce qui gêne un motard, du plus grave au moins grave. lv donne la couleur. */
 function advice() {
   if (!S.real) return { lv: 'ok', t: 'Route sèche', s: 'Pas de pluie prévue avant 21 h' };
@@ -2724,7 +2756,7 @@ const P = {
     return `<div class="d-moto">${fuel}${ent}</div>`;
   },
   balade() {
-    const t = track(), m = wx(), mu = hasTrack();
+    const t = track(), m = meteo(), mu = hasTrack();
     return `<div class="d-bal${mu ? '' : ' solo'}"><div class="d-clock up"><b data-clock>${clock()}</b><span class="dt" data-date>${dateFr()}</span>${m.c === '–' ? '' : `<em${m.w ? ' class="warn"' : ''}>${wxIcon(m, 38)}${m.c} · ${m.l}</em>`}</div>${mu ? `<div class="g dc d-bmusic up d1">${art('big')}<div class="d-tt"><b>${esc(t.t)}</b><span>${esc(t.a || t.app)}</span></div>${S.real ? '' : `<div class="d-prog"><i style="animation-name:${T.seq % 2 ? 'pgb' : 'pg'}"></i></div>`}${ctl()}</div>` : ''}</div>`;
   }
 };
@@ -2733,17 +2765,16 @@ const msg = (ico, t, s, half) => `<div class="g dc d-msg up"${half === 1 ? ' sty
 const hasTrack = () => !S.real || !!(S.mu && S.mu.t);
 /* Tuile du mode Route. al : 0 normal, 1 orange, 2 rouge ; bar : jauge de 0 à 1. Une seule chose crie à la fois : un virage qui presse assombrit les autres alertes. */
 const band = (ico, val, lab, o = {}) => `<div class="g dc d-band up d1${!o.al ? '' : criant() ? ' cal' : ' al' + o.al}"><i class="d-ico"${o.k ? ` style="color:${o.k}"` : ''}>${ico}</i><div class="d-val"><b>${val}</b>${o.bar === undefined ? '' : `<div class="d-fbar" aria-hidden="true"><i style="width:${Math.max(5, Math.round(o.bar * 100))}%"></i></div>`}<span>${lab}</span></div></div>`;
-/* Il fait sec, mais la pluie arrive dans les quatre heures : l'heure vaut mieux que « Éclaircies » */
-const pluieA = () => S.real && wfresh() && !wetNow(S.wx) ? rainAt(S.wx, 4) : 0;
 /* Colonne de droite du mode Route : seulement ce qui est connu. Une alerte météo passe avant le widget du thème. */
 function routeTiles() {
-  const w = S.widgets, t = track(), m = wx(), f = fuelInfo(), tw = m.w ? null : thWid(), l = [];
+  const w = S.widgets, t = track(), m = meteo(), f = fuelInfo(), tw = m.w || m.fort ? null : thWid(), l = [];
   if (tw && tw.val !== '–') l.push(band(ic(tw.ico, 36), tw.val, tw.lab, { k: 'var(--a)' }));
-  else if ((w.meteo || m.w) && m.c !== '–') { const r = pluieA(); l.push(band(wxIcon(m, 42), m.c, r && !m.w ? 'Pluie vers ' + hh(r) : m.l, { al: m.w ? 1 : 0 })); }
+  else if ((w.meteo || m.w || m.fort) && m.c !== '–') l.push(band(wxIcon(m, 42), m.c, m.av ? `<strong>${m.l}</strong>` : m.l, { al: m.w ? 1 : 0 }));
   if (w.autonomie && !f.unk) { const s = f.lv && pompeLa(); l.push(band(ic(I.drop, 36), fmt(f.range) + '<small> km</small>', f.lv ? 'Fais le plein' + (s ? `<em>${pompeFl(s, 20)}Station ${pompeTxt(s)}</em>` : '') : 'Autonomie', { al: f.lv, bar: f.pct })); }
   if ((w.parcouru || (w.autonomie && f.unk)) && (!S.real || S.rec || S.count)) l.push(band(ic(I.route, 36), fmt(S.cur.km) + '<small> km</small>', S.real && !S.rec ? 'Dernier trajet' : 'Parcouru'));
+  /* Musique : deux vrais boutons, pause et suivant. Avec trois tuiles dessous, le titre laisse sa place. */
   const mu = w.musique && hasTrack();
-  return { n: l.length, h: (mu ? `<div class="g dc d-mini up">${art()}<div class="d-tt"><b>${esc(t.t)}</b><span>${esc(t.a || t.app)}</span></div></div>` : '') + l.join('') };
+  return { n: l.length, h: (mu ? `<div class="g dc d-mini up${l.length > 2 ? ' court' : ''}"><div class="d-row">${art()}<div class="d-tt"><b>${esc(t.t)}</b><span>${esc(t.a || t.app)}</span></div></div><div class="d-mb"><button data-act="play" aria-label="Lecture ou pause">${ppIcons(36)}</button><button data-act="trk" data-arg="1" aria-label="Morceau suivant">${ic(I.next, 38, 2, 'currentColor')}</button></div></div>` : '') + l.join('') };
 }
 
 /* Change un fond en fondu : le calque du dessus apparaît, puis le calque de base prend le relais */
@@ -2766,7 +2797,7 @@ function makeDash(host, interactive) {
   const d = { host, root, mode: null, sig: '', tm: 0, bg: { a: $('.d-wall', root), b: $('.d-wall2', root) }, veil: $('.d-veil', root), scn: $('.d-scn', root), mapin: NATIVE ? null : $('.d-mapin', root), real: $('.d-real', root), tl: $('.d-tl', root), line: $$('.d-real polyline', root), pt: $('.d-pt', root), alert: $('.d-alert', root), eta: $('.d-eta', root), cv: $('.d-cv', root), vir: $('.d-vir', root), bas: $('.d-bas', root), rue: $('.d-rue', root), mem: {}, tiles: {}, etat: $('.d-etat', root), toast: $('.d-toast', root), tt: 0, time: $('.d-time', root), ind: $('.d-ind', root), btns: $$('.d-btns button', root), map: $('.d-map', root), panel: $('.d-panel', root), nav: $('.d-nav', root) };
   d.fit = () => { root.style.transform = `scale(${host.clientWidth / 960})`; };
   d.say = msg => { d.toast.textContent = msg; d.toast.classList.add('on'); root.classList.add('says'); clearTimeout(d.tt); d.tt = setTimeout(() => { d.toast.classList.remove('on'); root.classList.remove('says'); }, 2600); };
-  d.calc = () => JSON.stringify([S.mu, S.wx, S.tank, S.iv, S.mode, S.track, S.media, S.widgets, S.mode === 'route' ? [thWid(), wx(), pluieA(), criant()] : 0, S.mode === 'route' || S.mode === 'moto' ? (s => s && [pompeTxt(s), Math.round(s.a / 45)])(fuelInfo().lv && pompeLa()) : 0, S.cur, S.mode === 'applis' ? [T.ring, T.foc] : 0, S.rec, S.count, S.sinceFuel, S.conso, S.fuelKm, S.fuelAdd, S.fills.length, S.mode === 'moto' ? [S.km, S.lastChain, S.lastOil, S.tyreDays, S.lastTyre, iso(0)] : 0, !!T.demo]);
+  d.calc = () => JSON.stringify([S.mu, S.wx, S.tank, S.iv, S.mode, S.track, S.media, S.widgets, S.mode === 'route' ? [thWid(), meteo(), criant()] : S.mode === 'balade' ? meteo() : 0, S.mode === 'route' || S.mode === 'moto' ? (s => s && [pompeTxt(s), Math.round(s.a / 45)])(fuelInfo().lv && pompeLa()) : 0, S.cur, S.mode === 'applis' ? [T.ring, T.foc] : 0, S.rec, S.count, S.sinceFuel, S.conso, S.fuelKm, S.fuelAdd, S.fills.length, S.mode === 'moto' ? [S.km, S.lastChain, S.lastOil, S.tyreDays, S.lastTyre, iso(0)] : 0, !!T.demo]);
   /* Premier lancement : on dessine l'exemple, avec le décor déjà choisi, puis on remet le vrai état */
   d.update = () => {
     const keep = S;
