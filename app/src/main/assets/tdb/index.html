@@ -1530,27 +1530,57 @@ const VC = (() => {
   }
 
   /* ----- La rue d'après -----
-     Google Maps donne le nom de la rue suivante et la distance du carrefour. On cherche, sur la route devant, le carrefour qui est à cette distance (60 m près) et d'où part une rue de ce nom.
+     Google Maps donne le nom de la rue suivante et la distance du carrefour. On cherche, sur la route devant, le carrefour qui est à cette distance (60 m avant, 30 m après : Google arrondit et a un temps de retard) et d'où part une rue de ce nom.
      Une seule branche : le trait la suit. Deux : la rue passe des deux côtés, on montre les deux, sans choisir. Tout le reste ne rend rien : une mauvaise direction est pire que pas de direction. */
   const simple = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[\s\-\u2010-\u2015'\u2019]+/g, '');
   const porte = (e, t) => !!e && ((!!e.n && simple(e.n) === t) || (!!e.r && e.r.split(';').some(q => simple(q) === t)));
   /* le nom d'une branche : celui de son début, ou des quarante premiers mètres si le début n'en a pas */
   function nomBranche(o, m) { const p = o.L.p; let d = 0, i = o.i, e = null; while (!(e = nomDe(o.L, i)) && d < 40) { d += Math.hypot(p[i * 2 + 2] - p[i * 2], p[i * 2 + 3] - p[i * 2 + 1]) * m; i += o.sens; if (i < 0 || i * 2 + 3 >= p.length) break; } return e; }
+  /* Les carrefours de la route entre a et b mètres : ceux que suivre a vus, et ceux qui tombent au milieu d'un trait simplifié, où une rue touche la nôtre par son bout. */
+  function croises(r, m, a, b, tout) {   /* tout : même les rues en sens interdit et les demi-tours, pour savoir où s'arrêter */
+    const o = r.J.filter(j => j.s >= a && j.s <= b);
+    if (tout) for (let i = 1; i < r.S.length - 1; i++) if (r.S[i] >= a && r.S[i] <= b && !o.some(j => Math.abs(j.s - r.S[i]) < 4)) { const x = r.P[i * 2], y = r.P[i * 2 + 1], t = branches(x, y, cap(x - r.P[i * 2 - 2], y - r.P[i * 2 - 1])); if (t.filter(z => z.L.c < 6).length > 2) o.push({ s: r.S[i], x, y, tous: t, b: null }); }
+    for (let i = 1; i < r.S.length && r.S[i - 1] <= b; i++) {
+      const x = r.P[i * 2 - 2], y = r.P[i * 2 - 1], dx = r.P[i * 2] - x, dy = r.P[i * 2 + 1] - y, l = Math.hypot(dx, dy), vus = new Set();
+      if (r.S[i] < a || l < 7) continue;
+      autour(x + dx / 2, y + dy / 2, l / 2 + 3, L => vus.add(L));
+      for (const L of vus) for (const q of [0, L.p.length - 2]) {
+        const X = L.p[q] - x, Y = L.p[q + 1] - y, d = (X * dx + Y * dy) / l, s = r.S[i - 1] + d * m;
+        if (d < 3 || l - d < 3 || Math.abs(X * dy - Y * dx) / l > 2.3 || s < a || s > b || o.some(j => Math.abs(j.s - s) < 4)) continue;
+        const px = x + dx * d / l, py = y + dy * d / l, tous = branches(px, py, cap(dx, dy)), p = tous.filter(z => !z.contre && Math.abs(z.v) < 150 && z.L.c < 6);
+        if (p.length > 1) o.push({ s, x: px, y: py, tous, b: p.reduce((g, z) => Math.abs(z.v) < Math.abs(g.v) ? z : g) });
+      }
+    }
+    return o.sort((p, q) => p.s - q.s);
+  }
   function suite(r, m, dist, nom) {
     const t = simple(nom);
     if (!t || !r || r.dans || (r.fin === 'rond' && Math.abs(r.S[r.S.length - 1] - dist) <= 60)) return null;   /* rond-point : on ne sait pas compter ses sorties */
     /* d'où l'on vient : la branche la plus proche du demi-tour */
     const venu = l => l.reduce((a, o) => Math.abs(o.v) > 150 && (!a || Math.abs(o.v) > Math.abs(a.v)) ? o : a, null);
-    const c = r.J.filter(j => Math.abs(j.s - dist) <= 60).map(j => { const de = venu(j.tous), l = j.tous.filter(o => o !== de); return { j, de, l, k: l.filter(o => porte(nomBranche(o, m), t)) }; }).filter(q => q.k.length);
+    const c = croises(r, m, dist - 60, dist + 30).map(j => { const de = venu(j.tous), l = j.tous.filter(o => o !== de); return { j, de, l, k: l.filter(o => porte(nomBranche(o, m), t)) }; }).filter(q => q.k.length);
     if (c.length !== 1) return null;   /* nom absent, ou deux carrefours tout près mènent à la même rue */
-    const { j, de, l, k } = c[0], arret = r.fin === 'doute' && j === r.J[r.J.length - 1];
-    if (!arret && k.length === 1 && k[0] === j.b) return null;   /* le trait y va déjà */
+    const { j, de, l, k } = c[0], suit = k.length === 1 && k[0] === j.b && r.S[r.S.length - 1] > j.s + 1;   /* suit : la route devant y va déjà */
     if (!de || k.length > 2 || k.some(o => o.contre || o.L.r || o.L.c > 5 || Math.abs(o.v) > 125)) return null;   /* déjà dans le carrefour, sens interdit (route à deux chaussées), bretelle, chemin, demi-tour */
-    if (k.length === 2 && porte(nomBranche(de, m), t)) return null;   /* on est déjà dans cette rue : son nom ne dit pas où aller */
+    if (porte(nomBranche(de, m), t)) return null;   /* on est déjà dans cette rue : son nom ne dit pas où aller */
     /* une branche sans nom, dans l'alignement et de même importance : c'est peut-être la même rue */
     if (k.length === 1 && l.some(o => o !== k[0] && o.L.c === k[0].L.c && !nomBranche(o, m) && ecart(o.a, (k[0].a + 180) % 360) < 50)) return null;
     const b = k.map(o => suivre({ L: o.L, i: o.i, sens: o.sens, x: j.x, y: j.y }, m, 150));
-    return b.some(q => q.dans || q.S[q.S.length - 1] < (k.length > 1 ? 30 : 15)) ? null : { un: k.length === 1, l: b, s: j.s, x: j.x, y: j.y };
+    return b.some(q => q.dans || q.S[q.S.length - 1] < (k.length > 1 ? 30 : 15)) ? null : { un: k.length === 1, suit, l: b, s: j.s, x: j.x, y: j.y };
+  }
+  /* Pendant un guidage, jusqu'où croire la route devant, en mètres. Rue suivante sûre : jusqu'au carrefour, ou 150 m de plus si la route y va déjà.
+     Pas sûre : le trait s'arrête au premier carrefour possible, et plus aucun virage n'est annoncé après le carrefour le plus probable. Google arrondit et a un temps de retard :
+     le vrai carrefour est entre 45 m avant sa distance et 25 m après. Si la carte n'en montre aucun là, on s'arrête à sa distance, 25 m de plus pour le trait. */
+  function borne(su, r, m, dist) {
+    if (su) return { trait: Infinity, virage: su.s + (su.suit ? 150 : -5) };   /* un virage qui commence dans le carrefour, c'est le carrefour */
+    const l = r ? croises(r, m, dist - 45, dist + 25, true).map(j => j.s) : [];
+    return l.length ? { trait: l[0], virage: l.reduce((a, s) => Math.abs(s - dist + 15) < Math.abs(a - dist + 15) ? s : a) - 5 } : { trait: dist + 25, virage: dist };
+  }
+  /* un morceau de route, de a à b mètres, coupé juste */
+  function morceau(r, a, b) {
+    const P = [], S = [];
+    for (let i = 1; i < r.S.length && r.S[i - 1] < b; i++) { const u = r.S[i - 1], w = r.S[i]; if (w <= a || w <= u) continue; for (const q of [Math.max(a, u), Math.min(b, w)]) if (!S.length || q > S[S.length - 1]) { const f = (q - u) / (w - u); P.push(r.P[i * 2 - 2] + (r.P[i * 2] - r.P[i * 2 - 2]) * f, r.P[i * 2 - 1] + (r.P[i * 2 + 1] - r.P[i * 2 - 1]) * f); S.push(q); } }
+    return { P, S };
   }
 
   /* ----- Le prochain virage -----
@@ -1747,11 +1777,17 @@ const VC = (() => {
           su.l.forEach((q, i) => { const y = chemin(0, Infinity, q), d = eteint(X, Y, Math.max(20 * k, Math.hypot(bouts[i][0] - X, bouts[i][1] - Y)), .7); g.lineWidth = 17 * e; g.strokeStyle = d(pal.bord, 1); g.stroke(y); g.lineWidth = 12 * e; g.strokeStyle = d(pal.cl, 1); g.stroke(y); });
         }
       }
-      g.lineWidth = 38 * e; g.strokeStyle = de(pal.a, pal.jour ? .16 : .2); g.stroke(z);
-      g.lineWidth = 25 * e; g.strokeStyle = de(pal.a, pal.jour ? .2 : .26); g.stroke(z);
-      g.lineWidth = 17 * e; g.strokeStyle = de(pal.bord, 1); g.stroke(z);
-      g.lineWidth = 12 * e; g.strokeStyle = de(pal.a, 1); g.stroke(z);
-      if (n.vir && (!su || n.vir.e < su.s)) { g.lineWidth = 4.5 * e; g.strokeStyle = pal.vif; g.stroke(chemin(n.vir.s, n.vir.e, r)); }
+      let bouts = [[z, de]];
+      const fin = n.trait;
+      if (fin < r.S[r.S.length - 1] && fin / v.mpp < v.py * 1.12) {   /* la suite n'est pas sûre : le trait s'arrête là, en douceur */
+        const d = Math.max(0, fin - 50), q = morceau(r, d, fin), i = q.P.length - 2;
+        bouts = [[chemin(0, Infinity, morceau(r, 0, d)), alpha]];
+        if (i > 0) bouts.push([chemin(0, Infinity, q), (c, u) => { const f = g.createLinearGradient(T.X(q.P[0], q.P[1]), T.Y(q.P[0], q.P[1]), T.X(q.P[i], q.P[i + 1]), T.Y(q.P[i], q.P[i + 1])); f.addColorStop(0, alpha(c, u)); f.addColorStop(1, alpha(c, 0)); return f; }]);
+        g.lineCap = 'butt';
+      }
+      for (const [l, c, u] of [[38, pal.a, pal.jour ? .16 : .2], [25, pal.a, pal.jour ? .2 : .26], [17, pal.bord, 1], [12, pal.a, 1]]) { g.lineWidth = l * e; for (const [t, f] of bouts) { g.strokeStyle = f(c, u); g.stroke(t); } }
+      g.lineCap = 'round';
+      if (n.vir) { g.lineWidth = 4.5 * e; g.strokeStyle = pal.vif; const h = su ? su.s + (su.suit ? 150 : 0) : n.trait - 30; g.stroke(n.vir.e > h ? chemin(0, Infinity, morceau(r, n.vir.s, h)) : chemin(n.vir.s, n.vir.e, r)); }
     }
     if (o.pompes) o.pompes.forEach(s => pompe(g, T.X(s.x, s.y), T.Y(s.x, s.y), k, o));
     if (o.noms !== false) noms(g, v, n, pal, o, T, l, k);
@@ -1844,7 +1880,7 @@ const VC = (() => {
     g.setTransform(1, 0, 0, 1, 0, 0);
   }
 
-  return { cadre, fond, stations, ver: () => version, palette, vues, peindre, panneau, echelle, PALIERS, mele, clair, depart, avance, Z, E, W, unit, mpu, ecart, tourne, cap, lire, poser, oter, tuiles, autour, nomDe, caler, suivre, suite, virages, forme, presse, genre, branches, rond, point, decoupe };
+  return { cadre, fond, stations, ver: () => version, palette, vues, peindre, panneau, echelle, PALIERS, mele, clair, depart, avance, Z, E, W, unit, mpu, ecart, tourne, cap, lire, poser, oter, tuiles, autour, nomDe, caler, suivre, suite, croises, borne, morceau, virages, forme, presse, genre, branches, rond, point, decoupe };
 })();
 /* VC-FIN */</script>
 
@@ -2663,6 +2699,15 @@ function vLis() {   /* une seule tuile lue à la fois : le reste de l'écran gar
 function planB() { if (VT.plan === 'v' && ![...VT.st.values()].some(t => t.s === 'ok') && [...VT.st.values()].some(t => t.s === 'ko' && t.n > 1)) { VT.plan = 'r'; VT.depuis = Date.now(); } }
 const accent = () => { const th = effTh(); return th && (T.tryTh || S.auto) ? th.accent : S.accent; };   /* la couleur du moment */
 const redraw = () => dashes.forEach(d => { if (d.mapW && !T.demo) try { drawMap(d, d.mapW); } catch (e) { console.error('carte : ' + e); } });
+/* Ce que Google Maps change à la route devant : la rue suivante si elle est sûre, et la limite au-delà de laquelle on ne montre plus rien. Sans guidage, rien ne change.
+   NV garde sa mémoire d'une seconde à l'autre : l'écran reçoit une copie filtrée. */
+function vuRoute() {
+  const g = guide();
+  NV.suite = NV.sur && NV.k && g && g.i ? VC.suite(NV.route, NV.m, g.m, g.r) : null;
+  if (!g) return Object.assign({}, NV, { trait: Infinity });
+  const b = VC.borne(NV.suite, NV.route, NV.m, g.m), sur = z => z && z.s < b.virage ? z : null;
+  return Object.assign({}, NV, { trait: b.trait, vir: sur(NV.vir), rp: sur(NV.rp) });
+}
 /* Avance d'une position : la route sous les roues, la route devant, le prochain virage */
 function suis() {
   const p = S.pos, c = p.la + ',' + p.lo + ',' + p.at + ',' + VC.ver();
@@ -2673,7 +2718,8 @@ function suis() {
   if (neuf) VT.nb++;
   if (q !== VT.pos) { VT.pos = q; VT.vu = Date.now(); clearTimeout(VT.perte); VT.perte = setTimeout(() => { if (NV.vir || NV.rp) { NV.vir = NV.rp = null; VT.cri = -1e9; dashes.forEach(d => d.update()); } NV.cand = null; NV.sur = 0; }, 4500); }
   VC.avance(NV, { la: +p.la, lo: +p.lo, at: +p.at || Date.now(), ac: +p.ac || 0, br: p.br >= 0 ? +p.br : undefined, v: p.v >= 0 ? +p.v : S.kmh >= 0 ? S.kmh : undefined });
-  if (NV.vir && NV.vir.u && !carrefour(NV.vir)) VT.cri = NV.at;
+  const vir = vuRoute().vir;
+  if (vir && vir.u && !carrefour(vir)) VT.cri = NV.at;
   /* L'échelle attend cinq secondes au nouveau rythme : dans les lacets, où l'on freine et relance sans cesse, la carte ne zoome pas à tout bout de champ */
   const ech = VC.echelle(VT.ech, NV.v);
   if (ech === VT.ech) VT.echN = 0; else if (neuf && (++VT.echN >= 5 || VT.nb < 3)) { VT.ech = ech; VT.echN = 0; }
@@ -2702,23 +2748,23 @@ function cadrage(W, H) {
 function drawVec(d, W, run) {
   const p = S.pos, H = 456, day = mapDay(), th = effTh(), acc = accent(), k = Math.max(.4, (d.host.clientWidth || 960) / 960 * (window.devicePixelRatio || 1));
   suis();
+  const vu = vuRoute();
   /* à chaque position : la couleur du virage et le guidage n'attendent pas le prochain dessin de la carte */
-  virage(d, run && S.virage !== false ? NV : null);
+  virage(d, run && S.virage !== false ? vu : null);
   rue(d, NV.nom, run);
-  const gm = guide(), r = NV.route, sur = NV.sur && NV.k, c = cadrage(W, H), v = { x: sur ? NV.k.x : NV.x, y: sur ? NV.k.y : NV.y, cap: NV.vue || 0, mpp: c.mpp, W, H, k, px: c.px, py: c.py };
-  NV.suite = sur && gm && gm.i ? VC.suite(r, NV.m, gm.m, gm.r) : null;
+  const r = NV.route, sur = NV.sur && NV.k, c = cadrage(W, H), v = { x: sur ? NV.k.x : NV.x, y: sur ? NV.k.y : NV.y, cap: NV.vue || 0, mpp: c.mpp, W, H, k, px: c.px, py: c.py };
   VC.vues(v, NV.m).forEach(t => vTuile(t[0], t[1]));
   if (r && r.fin === 'bout') { const n = r.P.length - 2; vTuile(Math.floor(r.P[n] / VC.E), Math.floor(r.P[n + 1] / VC.E)); }
   const l = [...VT.st.values()], off = l.some(t => t.s === 'ko') && !l.some(t => t.s === 'load') && !VC.vues(v, NV.m).some(t => VC.tuiles.has(t[0] + '_' + t[1]));
   /* Une image par seconde au plus sur la moto : tout ce qui est redessiné part dans la vidéo */
-  const mise = [W, day, acc, th ? th.id : '', k.toFixed(3), off].join(), etat = [VT.cle, c.nav, c.mpp, NV.suite && NV.suite.l.length, trail.length, !!NV.vir, !!NV.rp, run, S.virage, p.at && Date.now() - p.at < 3e5].join(), now = performance.now(), pause = ONBIKE ? 950 : 300;
+  const mise = [W, day, acc, th ? th.id : '', k.toFixed(3), off].join(), etat = [VT.cle, c.nav, c.mpp, NV.suite && NV.suite.l.length, vu.trait, trail.length, !!vu.vir, !!vu.rp, run, S.virage, p.at && Date.now() - p.at < 3e5].join(), now = performance.now(), pause = ONBIKE ? 950 : 300;
   if (mise === d.vm && etat === d.ve) return;
   if (mise === d.vm && now - d.vt < pause) { if (!d.vtm) d.vtm = setTimeout(() => { d.vtm = 0; redraw(); }, pause - (now - d.vt) + 5); return; }
   d.vm = mise; d.ve = etat; d.vt = now;
   const cw = Math.round(W * k), ch = Math.round(H * k);
   if (d.cv.width !== cw || d.cv.height !== ch) { d.cv.width = cw; d.cv.height = ch; d.cv.style.width = W + 'px'; d.cv.style.height = H + 'px'; }
   const haut = d.vir.hidden ? null : [12, 12, Math.max(310, d.vir.offsetWidth), 100], bas = d.bas.hidden ? null : [0, H - 106, W, 106];
-  VC.peindre(d.cv.getContext('2d'), v, S.virage !== false && run ? NV : Object.assign({}, NV, { vir: null }), VC.palette(day, acc, day ? null : tint(th)), { la: +p.la, sens: NV.h !== null, vieux: !(Date.now() - p.at < 3e5), trace: trail.map(q => [q[0] * 8, q[1] * 8]), mem: d.mem, pompes: NV.st, max: W < 400 ? 1 : 3, libre: [haut, bas, [c.nav ? 0 : W - 250, H - 122, 250, 24]].filter(Boolean) });
+  VC.peindre(d.cv.getContext('2d'), v, S.virage !== false && run ? vu : Object.assign(vu, { vir: null }), VC.palette(day, acc, day ? null : tint(th)), { la: +p.la, sens: NV.h !== null, vieux: !(Date.now() - p.at < 3e5), trace: trail.map(q => [q[0] * 8, q[1] * 8]), mem: d.mem, pompes: NV.st, max: W < 400 ? 1 : 3, libre: [haut, bas, [c.nav ? 0 : W - 250, H - 122, 250, 24]].filter(Boolean) });
   d.real.classList.toggle('gui', c.nav);   /* la moto est à droite : la source de la carte passe à gauche */
   if (off !== d.voff) { d.voff = off; d.real.classList.toggle('offl', off); }
   const at = off ? 'Carte hors ligne' : W < 400 ? '© OpenStreetMap' : '© OpenMapTiles © OpenStreetMap', e = $('.d-att', d.real);
