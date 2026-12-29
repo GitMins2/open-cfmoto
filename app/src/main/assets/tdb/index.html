@@ -396,8 +396,9 @@ html.paused .d-art i,html.paused .d-prog i{animation-play-state:paused}
 .cad.lg>b{font-size:34px;top:46%}
 .cad>span{position:absolute;left:0;right:0;top:79%;text-align:center;font-size:15px;font-weight:600;color:var(--tx2);line-height:1}
 .rgl{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.14);overflow:hidden}
-.rgl i{display:block;width:auto;height:100%;border-radius:3px;background:var(--a);transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.rgl i{display:block;width:auto;height:100%;border-radius:3px;background:var(--ok);transition:width .5s cubic-bezier(.2,.8,.2,1)}
 .rgl i.warn{background:var(--warn)}.rgl i.bad{background:#FF453A}
+.cad.bad>b{color:#FF7A73}.cad .ech{font-size:17px;font-weight:600;color:var(--tx3)}
 .sub2{font-size:16px;color:var(--tx2);margin-top:2px}
 .lg2{display:flex;flex-direction:column;margin:8px 0 6px}
 .lg2>div{display:flex;align-items:center;gap:9px;min-height:38px;font-size:15px;font-weight:600;border-bottom:1px solid rgba(255,255,255,.08)}
@@ -408,7 +409,7 @@ html.paused .d-art i,html.paused .d-prog i{animation-play-state:paused}
 .sherr{min-height:20px;margin:0;font-size:14px;line-height:1.4;color:var(--warn)}
 .lg2 span{width:72px;flex:none}
 .lg2 b{min-width:76px;text-align:right;font-size:15px;font-weight:600;white-space:nowrap;color:var(--tx2)}
-.lg2 b.warn{color:var(--warn)}
+.lg2 b.warn{color:var(--warn)}.lg2 b.bad,.gol em.bad,.ntx span.bad,.lbl.bad,.d-aut b.bad{color:#FF7A73}
 .todo{padding:10px 12px 12px;display:flex;flex-direction:column;gap:8px}
 .th{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px}
 .todo .th{padding-left:8px}
@@ -425,7 +426,7 @@ html.paused .d-art i,html.paused .d-prog i{animation-play-state:paused}
 .fbig small{font-size:16px;font-weight:500;color:var(--tx2);letter-spacing:0}
 .fbar{height:8px;border-radius:4px;background:rgba(255,255,255,.14);overflow:hidden;margin:14px 4px 12px 0}
 .fbar i{display:block;height:100%;border-radius:4px;background:var(--a);transition:width .5s cubic-bezier(.2,.8,.2,1),background .3s}
-.fbar i.warn{background:var(--warn)}
+.fbar i.warn{background:var(--warn)}.fbar i.bad{background:#FF453A}
 .frow{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:14px;color:var(--tx2);margin-right:4px}
 .frow b{font-size:15px;font-weight:600;color:var(--tx);white-space:nowrap}
 .wk{padding:18px}
@@ -2250,16 +2251,18 @@ const dur = m => { m = Math.round(m); return m < 60 ? m + ' min' : Math.floor(m 
 const todayIdx = () => S.real ? (new Date().getDay() + 6) % 7 : 6;
 const kmLeft = (last, every) => S.real && (S.km === null || last === null) ? null : last + every - S.km;
 const tyreLeft = () => !S.real ? Math.min(S.tyreDays, S.iv.tyre) : S.lastTyre ? S.iv.tyre - Math.round((new Date(iso(0) + 'T12:00') - new Date(S.lastTyre + 'T12:00')) / 864e5) : null;
+/* Toutes les jauges montrent ce qui reste, et suivent la même règle : vert, orange sous un quart (bientôt), rouge sous un dixième ou en retard. */
+const niveau = p => p < 0.1 ? 2 : p < 0.25 ? 1 : 0, NIV = ['', 'warn', 'bad'];
 function maint() {
   const items = [
     { id: 'chain', label: 'Chaîne', title: 'Graisser la chaîne', every: S.iv.chain, left: kmLeft(S.lastChain, S.iv.chain), km: true },
     { id: 'oil', label: 'Vidange', title: 'Faire la vidange', every: S.iv.oil, left: kmLeft(S.lastOil, S.iv.oil), km: true },
     { id: 'tyre', label: 'Pression pneus', short: 'Pneus', title: 'Vérifier la pression des pneus', court: 'Pression des pneus', every: S.iv.tyre, left: tyreLeft(), km: false }
   ].map(x => {
-    if (x.left === null) return Object.assign(x, { short: x.short || x.label, pct: 0, low: false, unk: true, txt: 'dernière fois à renseigner', col: 'à noter' });
-    const left = Math.round(x.left);
+    if (x.left === null) return Object.assign(x, { short: x.short || x.label, pct: 0, lv: 0, low: false, unk: true, txt: 'dernière fois à renseigner', col: 'à noter' });
+    const left = Math.round(x.left), lv = left <= 0 ? 2 : niveau(x.left / x.every);
     return Object.assign(x, {
-      short: x.short || x.label, pct: Math.max(0, Math.min(1, x.left / x.every)), low: x.left / x.every < 0.25,
+      short: x.short || x.label, pct: Math.max(0, Math.min(1, x.left / x.every)), lv, low: lv > 0,
       txt: left <= 0 ? 'à faire maintenant' : 'dans ' + fmt(left) + (x.km ? ' km' : left > 1 ? ' jours' : ' jour'),
       col: left <= 0 ? 'maintenant' : 'dans ' + fmt(left) + (x.km ? ' km' : left > 1 ? ' jours' : ' jour')
     });
@@ -2276,7 +2279,7 @@ function maint() {
 const fuelInfo = () => {
   if (S.real && (S.fuelKm === null || S.conso === null)) return { pct: 0, range: null, unk: true, lv: 0 };
   const c = avgConso(), left = Math.max(0, Math.min(S.tank, S.tank - S.sinceFuel * c / 100 + (S.fuelAdd || 0))), pct = left / S.tank, range = Math.round(left / Math.max(1, c) * 100);
-  return { pct, range, c, lv: range <= 30 || pct < 0.1 ? 2 : pct < 0.25 ? 1 : 0 };   /* 1 : pense au plein, 2 : urgent */
+  return { pct, range, c, lv: range <= 30 ? 2 : niveau(pct) };   /* 1 : pense au plein, 2 : urgent */
 };
 /* Pleins notés : { i, d: date, km, l: litres, p: prix ou null, f: réservoir rempli à ras }. s = 1 : point de départ repris d'une ancienne version, sans litres.
    La consommation se mesure d'un plein complet à l'autre ; un appoint (f = 0) s'ajoute au plein suivant. dk, la, pa : km, litres et euros depuis le plein complet précédent. */
@@ -2366,19 +2369,23 @@ function speedPath(sp) {
   const n = sp.length, mx = Math.max(60, ...sp), p = sp.map((v, i) => [i * 456 / (n - 1), 180 - v / mx * 160]);
   return p.map((q, i) => { if (!i) return 'M' + q[0].toFixed(1) + ' ' + q[1].toFixed(1); const a = p[i - 1], m = (a[0] + q[0]) / 2; return `C${m.toFixed(1)} ${a[1].toFixed(1)} ${m.toFixed(1)} ${q[1].toFixed(1)} ${q[0].toFixed(1)} ${q[1].toFixed(1)}`; }).join('');
 }
-/* Compteur d'entretien : la graduation et la zone rouge d'un compte-tours. L'aiguille part de zéro à la dernière fois et avance vers le rouge.
+/* Compteur d'entretien : il se lit comme la jauge d'essence. L'aiguille montre ce qui reste sur l'intervalle, et descend vers la zone rouge, du côté vide.
    Au milieu, en grand, ce qu'il reste avant l'échéance. */
 function cadran(x) {
-  const v = x.unk ? 0 : Math.max(0, Math.min(1, 1 - x.left / x.every)), f = n => n.toFixed(1), an = u => -120 + 240 * u;
+  const v = x.unk ? 0 : x.pct, f = n => n.toFixed(1), an = u => -120 + 240 * u, Z = an(.1);
   const pt = (a, q) => { const t = a * Math.PI / 180; return f(120 + q * Math.sin(t)) + ' ' + f(120 - q * Math.cos(t)); };
-  const arc = (a, b, q) => 'M' + pt(a, q) + 'A' + q + ' ' + q + ' 0 ' + (b - a > 180 ? 1 : 0) + ' 1 ' + pt(b, q);
+  const arc = (a, b, c, o) => b - a < .5 ? '' : `<path d="M${pt(a, 102)}A102 102 0 ${b - a > 180 ? 1 : 0} 1 ${pt(b, 102)}" stroke="${c}" stroke-opacity="${o}" stroke-width="16"/>`;
   let gr = '', pe = '';
   for (let i = 0; i <= 20; i++) { const a = an(i / 20); if (i % 4) pe += 'M' + pt(a, 86) + 'L' + pt(a, 80); else gr += 'M' + pt(a, 87) + 'L' + pt(a, 75); }
-  const c = x.unk ? 'transparent' : x.left <= 0 ? '#FF453A' : x.low ? 'var(--warn)' : 'var(--a)', n = x.unk ? '–' : fmt(Math.abs(Math.round(x.left))), u = x.km ? 'km' : Math.abs(Math.round(x.left)) > 1 ? 'jours' : 'jour';
-  return `<div class="cad${n.length > 4 ? ' lg' : ''}" role="img" aria-label="${x.unk ? 'À renseigner' : x.txt}"><svg viewBox="4 8 232 176" aria-hidden="true" fill="none"><path d="${arc(-120, 120, 102)}" stroke="#FFFFFF" stroke-opacity=".15" stroke-width="16"/><path d="${arc(84, 120, 102)}" stroke="#FF453A" stroke-opacity=".95" stroke-width="16"/>${v > .01 ? `<path d="${arc(-120, Math.max(-117, an(v)), 102)}" stroke="${c}" stroke-width="16"/>` : ''}<path d="${pe}" stroke="#FFFFFF" stroke-opacity=".4" stroke-width="2.200" stroke-linecap="round"/><path d="${gr}" stroke="#FFFFFF" stroke-opacity=".85" stroke-width="3.400" stroke-linecap="round"/>${x.unk ? '' : `<g class="aig" style="transform:rotate(${f(an(v))}deg)"><path d="M120 54V8" stroke="#101216" stroke-width="13" stroke-linecap="round"/><path d="M120 54V10" stroke="#FFFFFF" stroke-width="6.500" stroke-linecap="round"/></g>`}</svg>${x.unk ? '' : `<small>${x.left < 0 ? 'retard' : 'dans'}</small>`}<b>${n}</b><span>${x.unk ? '' : u}</span></div>`;
+  const n = x.unk ? '–' : fmt(Math.abs(Math.round(x.left))), u = x.km ? 'km' : Math.abs(Math.round(x.left)) > 1 ? 'jours' : 'jour';
+  /* la zone rouge reste peinte sur le cadran ; elle pâlit quand l'aiguille est dedans, et l'arc rouge dit ce qu'il reste encore */
+  const arcs = arc(-120, 120, '#FFFFFF', .15) + arc(-120, Z, '#FF453A', x.unk || x.lv > 1 ? .36 : .95) + (x.unk ? '' : x.lv > 1 ? arc(-120, an(v), '#FF453A', 1) : arc(Z + 1.6, an(v), x.lv ? 'var(--warn)' : 'var(--ok)', 1));
+  return `<div class="cad${n.length > 4 ? ' lg' : ''}${x.lv ? ' ' + NIV[x.lv] : ''}" role="img" aria-label="${x.unk ? x.title + ' : à renseigner' : x.title + ' ' + dit(x)}"><svg viewBox="4 8 232 176" aria-hidden="true" fill="none">${arcs}<path d="${pe}" stroke="#FFFFFF" stroke-opacity=".4" stroke-width="2.200" stroke-linecap="round"/><path d="${gr}" stroke="#FFFFFF" stroke-opacity=".85" stroke-width="3.400" stroke-linecap="round"/>${x.unk ? '' : `<g class="aig" style="transform:rotate(${f(an(v))}deg)"><path d="M120 54V8" stroke="#101216" stroke-width="13" stroke-linecap="round"/><path d="M120 54V10" stroke="#FFFFFF" stroke-width="6.500" stroke-linecap="round"/></g><g class="ech" fill="currentColor"><text x="54" y="176">0</text>${v > .93 ? '' : `<text x="186" y="176" text-anchor="end">${fmt(x.every)}</text>`}</g>`}</svg>${x.unk ? '' : `<small>${x.left < 0 ? 'retard' : 'dans'}</small>`}<b>${n}</b><span>${x.unk ? '' : u}</span></div>`;
 }
-/* Les échéances en lignes : une réglette qui se remplit, orange quand ça approche */
-const regle = x => `<em class="rgl" aria-hidden="true"><i class="${x.unk ? '' : x.left <= 0 ? 'bad' : x.low ? 'warn' : ''}" style="width:${x.unk ? 0 : Math.max(5, Math.round((1 - Math.max(0, Math.min(1, x.left / x.every))) * 100))}%"></i></em>`;
+/* Pour le lecteur d'écran : « dans 270 km, il reste 54 % » */
+const dit = x => x.txt + (x.left > 0 ? ', il reste ' + Math.round(x.pct * 100) + ' %' : '');
+/* Les échéances en lignes : une réglette qui se vide, verte, puis orange, puis rouge */
+const regle = x => `<em class="rgl" aria-hidden="true"><i class="${NIV[x.lv]}" style="width:${x.unk ? 0 : Math.max(5, Math.round(x.pct * 100))}%"></i></em>`;
 const todoCount = () => { if (S.real && !S.todos.length) return 'Rien pour l\'instant'; const n = S.todos.filter(x => !x.d).length; return n === 0 ? 'Tout est fait' : n + (n > 1 ? ' restants' : ' restant'); };
 const todoBtn = x => `<button data-act="todo" data-arg="${x.id}" aria-pressed="${!!x.d}"><span class="ck">${ic(I.check, 16, 3.5)}</span><span class="lb">${esc(x.t)}</span></button>`;
 
@@ -2711,7 +2718,7 @@ const P = {
     const m = maint(), n = m.next, f = fuelInfo(), known = m.items.some(x => !x.unk);
     const fuel = f.unk ? msg(I.drop, S.fuelKm === null ? 'Note ton premier plein' : 'Encore un plein à noter', 'Sur le téléphone. Ton autonomie s\'affichera ici.', 1)
       : `<div class="g dc d-fuel up${f.lv ? ' al' + f.lv : ''}"><div class="d-head"><b>${f.lv ? 'Fais le plein' : 'Autonomie'}</b><i>${ic(I.drop, 32)}</i></div><div class="d-huge"><b>${fmt(f.range)}</b><small>km</small></div><div class="d-jau" aria-hidden="true"><span>E</span><div class="d-gauge"><i style="width:${Math.max(4, Math.round(f.pct * 100))}%"></i></div><span>F</span></div><p>${(s => s ? `<em>${pompeFl(s, 26)}Station à ${pompeTxt(s)}</em>` : `Plein il y a ${fmt(S.sinceFuel)} km · ${fmt(f.c)} L/100`)(f.lv && pompeLa())}</p></div>`;
-    const autres = m.items.filter(x => x !== n).map(x => `<div><span>${x.short}</span><b class="${x.low ? 'warn' : ''}">${x.unk ? '–' : x.col.replace('dans ', '')}</b></div>`).join('');
+    const autres = m.items.filter(x => x !== n).map(x => `<div><span>${x.short}</span><b class="${NIV[x.lv]}">${x.unk ? '–' : x.col.replace('dans ', '')}</b></div>`).join('');
     const ent = !known ? msg(I.wrench, 'Entretien à renseigner', 'Deux minutes sur le téléphone, une fois pour toutes.', 1)
       : `<div class="g dc d-ent up d1"><div class="d-head"><b>${n.court || n.title}</b></div>${cadran(n)}<div class="d-aut">${autres}</div></div>`;
     return `<div class="d-moto">${fuel}${ent}</div>`;
@@ -2835,8 +2842,8 @@ const R = {
     const a = advice(), m = wx(), f = fuelInfo(), n = maint().next, du = dueSoon(30), w = S.wx, su = sunTimes(nowD()), dn = isDay() ? 'nuit dès ' + hm(su.down) : 'jour dès ' + hm(su.up);
     const facts = [S.real && w && w.w >= 0 && m.c !== '–' ? 'vent ' + w.w + ' km/h' : '', dn].filter(Boolean).join(' · ');
     return `<${a.act ? 'button data-act="perm" data-arg="loc"' : 'div'} class="goh lv-${a.lv}"><span class="gotx"><b>${a.t}</b><span>${a.s}</span><small>${facts.charAt(0).toUpperCase() + facts.slice(1)}</small></span><span class="gowx">${m.c === '–' ? ic(I.pin, 34, 2) : wxIcon(m, 44) + `<em>${m.c}</em>`}</span></${a.act ? 'button' : 'div'}>`
-      + (f.unk ? '' : `<button class="gor" data-act="go" data-arg="ess">${ict(I.drop, f.lv ? COL.bad : COL.fuel)}<span class="gob"><span class="gol"><b>${f.lv ? 'Fais le plein' : 'Autonomie'}</b><em class="${f.lv ? 'warn' : ''}">${fmt(f.range)} km</em></span><span class="fbar sm" aria-hidden="true"><i class="${f.lv ? 'warn' : ''}" style="width:${Math.max(4, Math.round(f.pct * 100))}%"></i></span>${f.lv && pompeLa() ? `<small class="gost">${pompeDit(pompeLa())}</small>` : ''}</span></button>`)
-      + (n.unk ? '' : `<button class="gor" data-act="go" data-arg="ent">${ict(I.wrench, COL.ent)}<span class="ntx"><b>${n.court || n.title}</b><span class="${n.low ? 'warn' : ''}">${n.txt}</span></span>${ic(I.chev, 18, 2.6)}</button>`)
+      + (f.unk ? '' : `<button class="gor" data-act="go" data-arg="ess">${ict(I.drop, [COL.fuel, COL.ent, COL.bad][f.lv])}<span class="gob"><span class="gol"><b>${f.lv ? 'Fais le plein' : 'Autonomie'}</b><em class="${NIV[f.lv]}">${fmt(f.range)} km</em></span><span class="fbar sm" aria-hidden="true"><i class="${NIV[f.lv]}" style="width:${Math.max(4, Math.round(f.pct * 100))}%"></i></span>${f.lv && pompeLa() ? `<small class="gost">${pompeDit(pompeLa())}</small>` : ''}</span></button>`)
+      + (n.unk ? '' : `<button class="gor" data-act="go" data-arg="ent">${ict(I.wrench, COL.ent)}<span class="ntx"><b>${n.court || n.title}</b><span class="${NIV[n.lv]}">${n.txt}</span></span>${ic(I.chev, 18, 2.6)}</button>`)
       + (du ? `<button class="gor" data-act="go" data-arg="due">${ict(I.doc, COL.due)}<span class="ntx"><b>${du.n}</b><span class="${du.d < 15 ? 'warn' : ''}">${du.d < 0 ? 'date dépassée' : du.d === 0 ? "à renouveler aujourd'hui" : 'à renouveler ' + inDays(S.due[du.k])}</span></span>${ic(I.chev, 18, 2.6)}</button>` : '');
   },
   steps: () => {
@@ -2864,12 +2871,12 @@ const R = {
   hero2: () => '',
   bike: () => `<div class="bkr"><div><div class="lbl">${esc(bikeLbl())}</div><b>${esc(bikeName())}</b></div><button class="chipb" data-act="tab" data-arg="bike">Changer</button></div><button class="kmr" data-act="kmEdit" aria-label="${S.km === null ? 'Mettre le kilométrage' : 'Modifier le kilométrage, ' + kmTxt(S.km)}"><b>${S.km === null ? 'Mettre les km' : fmt(Math.round(S.km)) + '<small> km</small>'}</b><span>${S.km === null ? 'Recopie ton compteur : tout se calcule à partir de là.' : S.real || S.kmSet ? 'Au compteur' : 'Exemple : touche pour mettre le tien'}</span>${ic(I.edit, 19, 2.2)}</button>`,
   mseg: () => [['ent', 'Entretien'], ['ess', 'Essence'], ['car', 'Carnet']].map(x => `<button data-act="mseg" data-arg="${x[0]}" aria-pressed="${T.mseg === x[0]}">${x[1]}</button>`).join(''),
-  ent: () => { const m = maint(), n = m.next; return `<div class="enth">${cadran(n)}<div class="ento"><div class="lbl${n.low ? ' warn' : ''}">Prochain entretien</div><h3>${n.title}</h3>${n.unk ? `<div class="sub2">C'était quand, la dernière fois ?</div><button class="chipb pri" data-act="last" data-arg="${n.id}">Renseigner</button>` : `<button class="chipb${n.low ? ' pri' : ''}" data-act="done" data-arg="${n.id}">C'est fait</button>`}</div></div><div class="lg2">${m.items.map(x => `<${S.real ? `button data-act="last" data-arg="${x.id}"` : 'div'}><span>${x.short}</span>${regle(x)}<b class="${x.unk ? 'ask' : x.low ? 'warn' : ''}">${x.unk ? 'à dater' : x.col.replace('dans ', '')}</b></${S.real ? 'button' : 'div'}>`).join('')}</div><p class="fine">${S.real ? 'Touche une ligne pour changer la dernière fois.' : 'Les intervalles se règlent dans Réglages.'}</p>`; },
+  ent: () => { const m = maint(), n = m.next; return `<div class="enth">${cadran(n)}<div class="ento"><div class="lbl ${NIV[n.lv]}">Prochain entretien</div><h3>${n.title}</h3>${n.unk ? `<div class="sub2">C'était quand, la dernière fois ?</div><button class="chipb pri" data-act="last" data-arg="${n.id}">Renseigner</button>` : `<button class="chipb${n.low ? ' pri' : ''}" data-act="done" data-arg="${n.id}">C'est fait</button>`}</div></div><div class="lg2">${m.items.map(x => `<${S.real ? `button data-act="last" data-arg="${x.id}" aria-label="${x.label} : ${x.unk ? 'à dater' : dit(x)}"` : 'div'}><span>${x.short}</span>${regle(x)}<b class="${x.unk ? 'ask' : NIV[x.lv]}">${x.unk ? 'à dater' : x.col.replace('dans ', '')}</b></${S.real ? 'button' : 'div'}>`).join('')}</div><p class="fine">${S.real ? 'Touche une ligne pour changer la dernière fois.' : 'Les intervalles se règlent dans Réglages.'}</p>`; },
   todo: () => `<div class="th"><div><b>À faire</b><span data-tc>${todoCount()}</span></div><button class="rb sm" data-act="todoShow" aria-label="Ajouter une tâche">${ic(I.plus, 20, 2.4)}</button></div>${S.todos.map(todoBtn).join('')}${T.adding ? '<div class="addrow"><input id="newtodo" class="inp" data-enter="todoAdd" maxlength="40" placeholder="Nouvelle tâche" autocomplete="off" aria-label="Nouvelle tâche"><button class="chipb pri" data-act="todoAdd">Ajouter</button></div>' : ''}${S.todos.some(x => x.d) ? '<button class="btn ghost" data-act="todoClear">Effacer les tâches faites</button>' : ''}`,
   fuel: () => {
     const f = fuelInfo();
     if (f.unk) return `<div class="fh"><div><div class="lbl">Autonomie</div><h3>${S.fuelKm === null ? 'Note ton premier plein' : 'Encore un plein, et c\'est bon'}</h3></div></div><p class="sub2">${S.fuelKm === null ? 'Remplis à ras et note les litres. Au plein suivant, ta vraie consommation s\'affiche.' : 'Au prochain plein complet, ta consommation et ton autonomie s\'affichent.'}</p><button class="btn pri" data-act="plein">${ic(I.drop, 20, 2.2)}<span>Noter un plein</span></button>`;
-    return `<div class="fh"><div><div class="lbl${f.lv ? ' warn' : ''}">${f.lv ? 'Fais le plein bientôt' : 'Autonomie estimée'}</div><div class="fbig">${fmt(f.range)}<small> km</small></div></div><button class="chipb pri" data-act="plein">Noter un plein</button></div><div class="fbar" aria-hidden="true"><i class="${f.lv ? 'warn' : ''}" style="width:${Math.max(3, Math.round(f.pct * 100))}%"></i></div>${f.lv && pompeLa() ? `<p class="gost">${pompeDit(pompeLa())}</p>` : ''}<div class="frow"><span>Plein il y a <b>${fmt(S.sinceFuel)} km</b></span><span><b>${fmt(f.c)}</b> L/100 en moyenne</span></div>`;
+    return `<div class="fh"><div><div class="lbl ${NIV[f.lv]}">${f.lv > 1 ? 'Fais le plein maintenant' : f.lv ? 'Fais le plein bientôt' : 'Autonomie estimée'}</div><div class="fbig">${fmt(f.range)}<small> km</small></div></div><button class="chipb pri" data-act="plein">Noter un plein</button></div><div class="fbar" aria-hidden="true"><i class="${NIV[f.lv]}" style="width:${Math.max(3, Math.round(f.pct * 100))}%"></i></div>${f.lv && pompeLa() ? `<p class="gost">${pompeDit(pompeLa())}</p>` : ''}<div class="frow"><span>Plein il y a <b>${fmt(S.sinceFuel)} km</b></span><span><b>${fmt(f.c)}</b> L/100 en moyenne</span></div>`;
   },
   /* Budget : le mois en grand, six mois en barres (touche une barre pour voir le mois), puis le coût au kilomètre */
   bud: () => {
