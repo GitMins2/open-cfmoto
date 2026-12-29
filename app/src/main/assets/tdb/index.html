@@ -904,6 +904,7 @@ button.ntx{min-height:48px;text-align:left}
 .d-real.old .d-pt{color:#8E8E93}
 .d-att{position:absolute;right:12px;bottom:12px;padding:4px 11px;border-radius:12px;background:rgba(0,0,0,.72);color:#E4E4EA;font-size:14px;font-weight:600}
 .d-real.vec .d-att{right:20px;bottom:98px;padding:0;background:none;font-size:13px;color:#A9B3C1;text-shadow:0 0 3px #05070A,0 0 3px #05070A}
+.d-real.vec.gui .d-att{right:auto;left:20px}
 .d-real.vec.day .d-att{color:#3E4653;text-shadow:0 0 3px #FFFFFF,0 0 3px #FFFFFF}
 .d-real.vec.nob .d-att{bottom:14px}
 .d-real.offl .d-att,.d-real.vec.offl .d-att{color:#FFFFFF;background:rgba(8,10,14,.93);text-shadow:none;font-size:20px;padding:8px 16px;border-radius:16px;color:#FFFFFF}
@@ -2656,25 +2657,33 @@ const pompeTxt = s => s.d < 950 ? Math.round(s.d / 50) * 50 + ' m' : fmt(Math.ro
 const pompeFl = (s, z) => s.a === null ? '' : `<svg aria-hidden="true" width="${z}" height="${z}" viewBox="0 0 24 24" fill="currentColor" style="transform:rotate(${Math.round(s.a / 45) * 45}deg)"><path d="M12 2l7.500 18L12 16.200 4.500 20z"/></svg>`;
 const pompeDit = s => `Station la plus proche : ${esc(s.n || 'sans nom')}, à ${pompeTxt(s)} en ligne droite`;
 const pompeLa = () => NV.st && NV.st[0] && Date.now() - VT.vu < 12e4 ? NV.st[0] : null;
+/* Pendant le guidage, la moto passe plus bas et à droite, et la vue s'élargit juste assez : un carrefour à 300 m ou moins reste à 90 px au moins sous le panneau, avec le début de la rue suivante.
+   Elle s'élargit une fois, à 450 m, puis ne fait que se resserrer jusqu'au carrefour : pas de va-et-vient. */
+function cadrage(W, H) {
+  const g = guide(), nav = !!g && !!g.i, milieu = W > 400 && W < 700, py = H * (nav ? .7 : .66), base = VC.PALIERS[VT.ech][1] * (W < 400 ? 1.25 : 1);
+  VT.large = nav && g.m <= (VT.large ? 520 : 450);
+  return { nav, mpp: VT.large ? Math.max(base, (Math.min(g.m, 300) + 8) / (py - 204)) : base, px: milieu ? W * (nav ? .68 : .6) : W / 2, py };
+}
 function drawVec(d, W, run) {
   const p = S.pos, H = 456, day = mapDay(), th = effTh(), acc = accent(), k = Math.max(.4, (d.host.clientWidth || 960) / 960 * (window.devicePixelRatio || 1));
   suis();
   /* à chaque position : la couleur du virage et le guidage n'attendent pas le prochain dessin de la carte */
   virage(d, run && S.virage !== false ? NV : null);
   rue(d, NV.nom, run);
-  const r = NV.route, sur = NV.sur && NV.k, v = { x: sur ? NV.k.x : NV.x, y: sur ? NV.k.y : NV.y, cap: NV.vue || 0, mpp: VC.PALIERS[VT.ech][1] * (W < 400 ? 1.25 : 1), W, H, k, px: W > 400 && W < 700 ? W * .6 : W / 2, py: H * .66 };
+  const r = NV.route, sur = NV.sur && NV.k, c = cadrage(W, H), v = { x: sur ? NV.k.x : NV.x, y: sur ? NV.k.y : NV.y, cap: NV.vue || 0, mpp: c.mpp, W, H, k, px: c.px, py: c.py };
   VC.vues(v, NV.m).forEach(t => vTuile(t[0], t[1]));
   if (r && r.fin === 'bout') { const n = r.P.length - 2; vTuile(Math.floor(r.P[n] / VC.E), Math.floor(r.P[n + 1] / VC.E)); }
   const l = [...VT.st.values()], off = l.some(t => t.s === 'ko') && !l.some(t => t.s === 'load') && !VC.vues(v, NV.m).some(t => VC.tuiles.has(t[0] + '_' + t[1]));
   /* Une image par seconde au plus sur la moto : tout ce qui est redessiné part dans la vidéo */
-  const mise = [W, day, acc, th ? th.id : '', k.toFixed(3), off].join(), etat = [VT.cle, trail.length, !!NV.vir, !!NV.rp, run, S.virage, p.at && Date.now() - p.at < 3e5].join(), now = performance.now(), pause = ONBIKE ? 950 : 300;
+  const mise = [W, day, acc, th ? th.id : '', k.toFixed(3), off].join(), etat = [VT.cle, c.nav, c.mpp, trail.length, !!NV.vir, !!NV.rp, run, S.virage, p.at && Date.now() - p.at < 3e5].join(), now = performance.now(), pause = ONBIKE ? 950 : 300;
   if (mise === d.vm && etat === d.ve) return;
   if (mise === d.vm && now - d.vt < pause) { if (!d.vtm) d.vtm = setTimeout(() => { d.vtm = 0; redraw(); }, pause - (now - d.vt) + 5); return; }
   d.vm = mise; d.ve = etat; d.vt = now;
   const cw = Math.round(W * k), ch = Math.round(H * k);
   if (d.cv.width !== cw || d.cv.height !== ch) { d.cv.width = cw; d.cv.height = ch; d.cv.style.width = W + 'px'; d.cv.style.height = H + 'px'; }
   const haut = d.vir.hidden ? null : [12, 12, Math.max(310, d.vir.offsetWidth), 100], bas = d.bas.hidden ? null : [0, H - 106, W, 106];
-  VC.peindre(d.cv.getContext('2d'), v, S.virage !== false && run ? NV : Object.assign({}, NV, { vir: null }), VC.palette(day, acc, day ? null : tint(th)), { la: +p.la, sens: NV.h !== null, vieux: !(Date.now() - p.at < 3e5), trace: trail.map(q => [q[0] * 8, q[1] * 8]), mem: d.mem, pompes: NV.st, max: W < 400 ? 1 : 3, libre: [haut, bas, [W - 250, H - 122, 250, 24]].filter(Boolean) });
+  VC.peindre(d.cv.getContext('2d'), v, S.virage !== false && run ? NV : Object.assign({}, NV, { vir: null }), VC.palette(day, acc, day ? null : tint(th)), { la: +p.la, sens: NV.h !== null, vieux: !(Date.now() - p.at < 3e5), trace: trail.map(q => [q[0] * 8, q[1] * 8]), mem: d.mem, pompes: NV.st, max: W < 400 ? 1 : 3, libre: [haut, bas, [c.nav ? 0 : W - 250, H - 122, 250, 24]].filter(Boolean) });
+  d.real.classList.toggle('gui', c.nav);   /* la moto est à droite : la source de la carte passe à gauche */
   if (off !== d.voff) { d.voff = off; d.real.classList.toggle('offl', off); }
   const at = off ? 'Carte hors ligne' : W < 400 ? '© OpenStreetMap' : '© OpenMapTiles © OpenStreetMap', e = $('.d-att', d.real);
   if (e.textContent !== at) e.textContent = at;
