@@ -826,7 +826,7 @@ button.ntx{min-height:48px;text-align:left}
 .d-cv{position:absolute;left:0;top:0;display:none}
 .d-real.vec .d-cv{display:block}
 .d-real.vec::before,.d-real.vec .d-tl,.d-real.vec .d-pt,.d-real.vec svg.tr{display:none!important}
-/* Le prochain virage : le signe de Motiq, un ruban et son point blanc. La forme dit le virage, le chiffre dit quand. */
+/* Le prochain virage : la vraie courbe de la route, en ruban, avec le point blanc de Motiq à l'entrée. La forme dit le virage, le chiffre dit quand. */
 .d-vir{position:absolute;left:12px;top:12px;height:100px;box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:0 24px 0 12px;border-radius:26px;background:rgba(10,12,17,.94);color:#FFFFFF;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.13),0 6px 18px rgba(0,0,0,.28)}
 .d-vir[hidden],.d-bas[hidden],.d-rue[hidden]{display:none}
 .d-vir>svg{flex:none;color:var(--a)}
@@ -1517,6 +1517,30 @@ const VC = (() => {
     }
     return out;
   }
+  /* La forme d'un virage, pour le dessiner en petit : la vraie route, un peu avant, le virage, un peu après. Entrée vers le haut, dans un carré de 96.
+     Rend { d : tracé, x, y : départ }. Rend null si le dessin ne se lirait pas : trop court, ou deux bouts de route presque collés. */
+  function forme(r, v, m) {
+    const { X, Y, n } = decoupe(r, m, 2), a = Math.max(0, Math.round(v.s / 2)), b = Math.min(n, Math.round(v.e / 2));
+    if (b - a < 3) return null;
+    const cp = (i, j) => cap(X[j] - X[i], Y[j] - Y[i]), bord = l => [Math.min(...l), Math.max(...l)], gx = bord(X.slice(a, b + 1)), gy = bord(Y.slice(a, b + 1));
+    const bras = Math.max(12, Math.min(60, Math.max(gx[1] - gx[0], gy[1] - gy[0]) * .8)), ha = cp(Math.max(0, a - 2), Math.min(n, a + 2)), hb = cp(Math.max(0, b - 2), Math.min(n, b + 2));
+    /* les bras s'arrêtent là où la route tourne de nouveau, surtout dans l'autre sens : un seul virage dans le dessin */
+    const g = v.cote === 'd' ? 1 : -1, droit = (h, q) => { const e = tourne(h, q) * g; return e > -14 && e < 38; };
+    let i = a, j = b;
+    while (i > 0 && (a - i) * 2 < bras && ((a - i) * 2 < 8 || droit(cp(i - 1, i), ha))) i--;
+    while (j < n && (j - b) * 2 < bras && ((j - b) * 2 < 8 || droit(hb, cp(j, j + 1)))) j++;
+    if ((j - b) * 2 < 8) return null;
+    /* vingt points environ, chacun mêlé à ses voisins : le trait est rond, comme la route */
+    const h = ((a - i) * 2 >= 8 ? cp(i, a) : ha) * D2R, c = Math.cos(h), s = Math.sin(h), k = Math.max(1, Math.round((j - i) / 20)), u = Math.ceil(k / 2), l = [];
+    for (let q = i; q < j; q += k) { let x = 0, y = 0; for (const o of [-u, 0, u]) { const z = q === i ? i : Math.max(i, Math.min(j, q + o)); x += X[z] / 3; y += Y[z] / 3; } l.push([x, y]); }
+    l.push([X[j], Y[j]]);
+    const t = l.map(p => [(p[0] - X[i]) * c + (p[1] - Y[i]) * s, (p[1] - Y[i]) * c - (p[0] - X[i]) * s]), bx = bord(t.map(p => p[0])), by = bord(t.map(p => p[1])), e = 70 / Math.max(bx[1] - bx[0], by[1] - by[0]);
+    const p = t.map(z => [48 + (z[0] - (bx[0] + bx[1]) / 2) * e, 48 + (z[1] - (by[0] + by[1]) / 2) * e]), N = p.length, f = z => z[0].toFixed(1) + ' ' + z[1].toFixed(1);
+    for (let q = 0; q < N; q++) for (let w = q + Math.ceil(N * .45); w < N; w++) if (Math.hypot(p[q][0] - p[w][0], p[q][1] - p[w][1]) < 17) return null;
+    let d = 'M' + f(p[0]);
+    for (let q = 1; q < N - 1; q++) d += 'Q' + f(p[q]) + ' ' + f([(p[q][0] + p[q + 1][0]) / 2, (p[q][1] + p[q + 1][1]) / 2]);
+    return { d: d + 'L' + f(p[N - 1]), x: +p[0][0].toFixed(1), y: +p[0][1].toFixed(1), court: j === n && (j - b) * 2 < bras };
+  }
   const genre = v => v.angle >= 125 && v.rayon <= 40 ? 'epingle' : v.rayon <= 40 ? 'serre' : 'virage';
 
   /* ----- Une position par seconde -----
@@ -1557,17 +1581,20 @@ const VC = (() => {
   const FORCE = { virage: 0, serre: 1, epingle: 2 };
   function prochain(n, ok, v) {
     const vu = n.vir || n.cand;
-    let b = null;
+    let b = null, brut = null;
     n.rp = null;
     if (ok && !n.att && n.sur >= 2 && v >= (n.vir ? 25 : 27) && !n.route.dans) {
       const l = virages(n.route, n.m).filter(z => z.s > 12);   /* celui où l'on est déjà ne compte plus */
       const z = l[0], bout = n.route.S[n.route.S.length - 1];
       const loin = Math.max(150, Math.min(600, v / 3.6 * 20));   /* pas plus de vingt secondes à l'avance */
-      if (z && z.s <= loin && !z.choix && !z.coupe) b = { x: z.x, y: z.y, xe: z.xe, ye: z.ye, cote: z.cote, angle: z.angle, rayon: z.rayon, genre: genre(z), s: z.s, e: z.e, d: Math.max(10, Math.round((z.s - v / 3.6 * .6) / 10) * 10) };
+      if (z && z.s <= loin && !z.choix && !z.coupe) { b = { x: z.x, y: z.y, xe: z.xe, ye: z.ye, cote: z.cote, angle: z.angle, rayon: z.rayon, genre: genre(z), s: z.s, e: z.e, d: Math.max(10, Math.round((z.s - v / 3.6 * .6) / 10) * 10) }; brut = z; }
       else if (!z && n.route.fin === 'rond' && bout > 25 && bout <= loin) n.rp = { s: bout, d: Math.max(10, Math.round((bout - v / 3.6 * .6) / 10) * 10) };
     }
     /* vu deux fois de suite au même endroit avant d'être montré ; ensuite son nom ne change que pour plus prudent */
-    if (b && vu && vu.cote === b.cote && Math.hypot(vu.x - b.x, vu.y - b.y) * n.m < 30) { if (FORCE[vu.genre] > FORCE[b.genre]) b.genre = vu.genre; n.vir = b; n.cand = null; }
+    const pareil = !!b && !!vu && vu.cote === b.cote && Math.hypot(vu.x - b.x, vu.y - b.y) * n.m < 30;
+    /* sa forme est dessinée une fois, puis gardée : elle ne tremble pas d'une seconde à l'autre */
+    if (b) { b.f = pareil && vu.f && !vu.f.court ? vu.f : forme(n.route, brut, n.m) || (pareil ? vu.f : null); }
+    if (pareil) { if (FORCE[vu.genre] > FORCE[b.genre]) b.genre = vu.genre; n.vir = b; n.cand = null; }
     else { n.vir = null; n.cand = b; }
   }
 
@@ -1731,7 +1758,7 @@ const VC = (() => {
     g.setTransform(1, 0, 0, 1, 0, 0);
   }
 
-  return { cadre, fond, stations, ver: () => version, palette, vues, peindre, panneau, echelle, PALIERS, mele, clair, depart, avance, Z, E, W, unit, mpu, ecart, tourne, cap, lire, poser, oter, tuiles, autour, nomDe, caler, suivre, virages, genre, branches, rond, point, decoupe };
+  return { cadre, fond, stations, ver: () => version, palette, vues, peindre, panneau, echelle, PALIERS, mele, clair, depart, avance, Z, E, W, unit, mpu, ecart, tourne, cap, lire, poser, oter, tuiles, autour, nomDe, caler, suivre, virages, forme, genre, branches, rond, point, decoupe };
 })();
 /* VC-FIN */</script>
 
@@ -2436,11 +2463,11 @@ const art = (cls = '') => `<div class="d-art ${cls}" aria-hidden="true"><i style
 const ppIcons = s => `<span class="i-pause">${ic(I.pause, s, 0, 'currentColor')}</span><span class="i-play">${ic(I.play, s, 0, 'currentColor')}</span>`;
 const ctl = () => `<div class="d-ctl"><button data-act="trk" data-arg="-1" aria-label="Morceau précédent">${ic(I.prev, 30, 2, 'currentColor')}</button><button class="main" data-act="play" aria-label="Lecture ou pause">${ppIcons(32)}</button><button data-act="trk" data-arg="1" aria-label="Morceau suivant">${ic(I.next, 30, 2, 'currentColor')}</button></div>`;
 const CURVE = 'M0 156C28 148 44 112 72 120S116 160 144 132S188 70 222 78S268 136 302 108S344 48 372 48S428 104 456 84';
-const REALMAP = `<div class="d-real none"><canvas class="d-cv"></canvas><div class="d-tl"></div><svg class="tr" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline class="cs"/><polyline class="ln" stroke="currentColor" stroke-width="8"/></svg><svg class="d-pt" viewBox="-36 -36 72 72" aria-hidden="true"><circle r="32" fill="currentColor" opacity=".26"/><g class="ro"><circle r="13" fill="currentColor" stroke="#FFFFFF" stroke-width="5"/></g><path class="ar" d="M0 -23L17 19L0 10L-17 19Z" fill="currentColor" stroke="#FFFFFF" stroke-width="4.500" stroke-linejoin="round"/></svg><div class="d-wait"><b data-clock></b><span></span></div><div class="d-att">© OpenStreetMap</div></div><div class="d-vir" hidden></div><div class="d-bas" hidden><div class="d-eta" hidden><b class="d-nav"></b><span class="d-etat"></span></div><div class="d-rue" hidden><i hidden></i><b></b></div></div>`;
+const REALMAP = `<div class="d-real none"><canvas class="d-cv"></canvas><div class="d-tl"></div><svg class="tr" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline class="cs"/><polyline class="ln" stroke="currentColor" stroke-width="8"/></svg><svg class="d-pt" viewBox="-36 -36 72 72" aria-hidden="true"><circle r="32" fill="currentColor" opacity=".26"/><g class="ro"><circle r="13" fill="currentColor" stroke="#FFFFFF" stroke-width="5"/></g><path class="ar" d="M0 -23L17 19L0 10L-17 19Z" fill="currentColor" stroke="#FFFFFF" stroke-width="4.500" stroke-linejoin="round"/></svg><div class="d-wait"><b data-clock></b><span></span></div><div class="d-att">© OpenStreetMap</div></div><div class="d-vir" role="img" hidden></div><div class="d-bas" hidden><div class="d-eta" hidden><b class="d-nav"></b><span class="d-etat"></span></div><div class="d-rue" hidden><i hidden></i><b></b></div></div>`;
 const DRAWN = `<div class="d-mapin"><svg role="img" aria-label="Zone de navigation" width="540" height="456" viewBox="0 0 540 456" fill="none" stroke-linecap="round" stroke-linejoin="round" style="display:block"><rect width="540" height="456" fill="#1A1D24"/><path d="M-20 240L80 262L230 310L275 455L-20 470Z" fill="#17241D"/><path d="M-20 425C120 385 230 455 380 420S520 335 560 325" stroke="#15253A" stroke-width="34"/><g stroke="#2A303B" stroke-width="7"><path d="M-20 120L160 160L370 80L560 40"/><path d="M-20 240L80 262L230 310"/><path d="M268 430L443 436L560 400"/><path d="M400 235L450 470"/></g><g stroke="#363E4C" stroke-width="13"><path d="M-20 365L230 310L400 235L560 200"/><path d="M100 -20L160 160L230 310L280 470"/><path d="M400 235L370 80L385 -20"/></g><path d="M280 470L230 310" stroke="#6B7483" stroke-width="8"/><path d="M230 310L400 235L370 80L385 -20" stroke="currentColor" stroke-width="20" opacity=".26"/><path d="M230 310L400 235L370 80L385 -20" stroke="currentColor" stroke-width="8"/><path d="M230 310L400 235L370 80L385 -20" stroke="#FFFFFF" stroke-width="3" stroke-dasharray="2 22" opacity=".55"/></svg><i class="d-pulse"></i><i class="d-comet"></i><svg class="d-me" aria-hidden="true" width="34" height="34" viewBox="-17 -17 34 34"><circle r="15" fill="#FFFFFF"/><path d="M-7 -6L9 0L-7 6L-3 0Z" transform="rotate(-24)" fill="#000000"/></svg></div><div class="d-ban"><i>${ic(I.turn, 44, 2.6)}</i><div><b>350 m</b><span>Rue de la République</span></div></div><div class="d-eta"><b class="d-nav"></b><span class="d-etat"></span></div>`;
 /* Appli installée : la vraie carte, et la carte dessinée derrière pour l'exemple du premier lancement */
 const RT_EX = 'M314 300C314 255.500 354 229 395 210.500C444 188 479 167.500 479 120.500C479 79.500 444 60 416.500 44.500C399 34.500 387 26.500 380.500 17C374 8 372 -4 372 -30';
-const EXEMPLE = () => `<svg width="524" height="456" viewBox="0 0 524 456" fill="none" stroke-linecap="round" stroke-linejoin="round" style="display:block" aria-hidden="true"><rect width="524" height="456" fill="#0C1016"/><path d="M336 -10H540V96C500 62 470 42 440 40S366 24 336 -10ZM-20 196C44 186 92 208 122 250S140 334 90 362S10 372 -20 362Z" fill="#11211A"/><path d="M412 306C450 284 500 292 544 312V476H384C368 430 372 330 412 306Z" fill="#10283E"/><g stroke="#38424F" stroke-width="6"><path d="M-20 338C60 306 112 314 170 352S240 430 250 476M395 210C430 250 470 262 544 272M-20 160C70 170 130 140 190 118S262 40 270 -20M479 120C500 110 520 108 544 106M190 118C230 170 232 220 200 268S172 330 170 352"/></g><path d="M314 300C312 340 290 368 276 398S262 440 262 480" stroke="#5B6C86" stroke-width="9"/><path d="${RT_EX}" stroke="currentColor" stroke-opacity=".2" stroke-width="38"/><path d="${RT_EX}" stroke="currentColor" stroke-opacity=".28" stroke-width="25"/><path d="${RT_EX}" stroke="#05070A" stroke-width="17"/><path d="${RT_EX}" stroke="currentColor" stroke-width="12"/><path d="M315.500 280C321 248 354 229 388 213.500" stroke="#FFFFFF" stroke-width="4.500"/><circle cx="314" cy="300" r="25" fill="#FFFFFF"/><path d="M314 284L326.500 312L314 306L301.500 312Z" fill="currentColor" stroke="currentColor" stroke-width="3"/></svg><div class="d-vir">${virSvg('virage', 'd')}<div><b>120<small>m</small></b><span>Virage à droite</span></div></div><div class="d-bas"><div class="d-eta"><b>62</b><span class="d-etat">km/h <small>GPS</small></span></div><div class="d-rue"><i style="background:#FFD338;color:#111111">D${'\u202f'}617</i><b>Route du col</b></div></div>`;
+const EXEMPLE = () => `<svg width="524" height="456" viewBox="0 0 524 456" fill="none" stroke-linecap="round" stroke-linejoin="round" style="display:block" aria-hidden="true"><rect width="524" height="456" fill="#0C1016"/><path d="M336 -10H540V96C500 62 470 42 440 40S366 24 336 -10ZM-20 196C44 186 92 208 122 250S140 334 90 362S10 372 -20 362Z" fill="#11211A"/><path d="M412 306C450 284 500 292 544 312V476H384C368 430 372 330 412 306Z" fill="#10283E"/><g stroke="#38424F" stroke-width="6"><path d="M-20 338C60 306 112 314 170 352S240 430 250 476M395 210C430 250 470 262 544 272M-20 160C70 170 130 140 190 118S262 40 270 -20M479 120C500 110 520 108 544 106M190 118C230 170 232 220 200 268S172 330 170 352"/></g><path d="M314 300C312 340 290 368 276 398S262 440 262 480" stroke="#5B6C86" stroke-width="9"/><path d="${RT_EX}" stroke="currentColor" stroke-opacity=".2" stroke-width="38"/><path d="${RT_EX}" stroke="currentColor" stroke-opacity=".28" stroke-width="25"/><path d="${RT_EX}" stroke="#05070A" stroke-width="17"/><path d="${RT_EX}" stroke="currentColor" stroke-width="12"/><path d="M315.500 280C321 248 354 229 388 213.500" stroke="#FFFFFF" stroke-width="4.500"/><circle cx="314" cy="300" r="25" fill="#FFFFFF"/><path d="M314 284L326.500 312L314 306L301.500 312Z" fill="currentColor" stroke="currentColor" stroke-width="3"/></svg><div class="d-vir">${virSvg('virage', 'd', { d: 'M27 83C27 57 45 42 71 30', x: 27, y: 83 })}<div><b>120<small>m</small></b><span>Virage</span></div></div><div class="d-bas"><div class="d-eta"><b>62</b><span class="d-etat">km/h <small>GPS</small></span></div><div class="d-rue"><i style="background:#FFD338;color:#111111">D${'\u202f'}617</i><b>Route du col</b></div></div>`;
 const MAP = () => NATIVE ? REALMAP + `<div class="d-dm">${EXEMPLE()}</div>` : DRAWN;
 /* Position en pixels du monde (projection des cartes en tuiles de 256) */
 const ZM = 15, wpx = (la, lo) => { const n = 256 * 2 ** ZM, r = Math.sin(la * Math.PI / 180); return [(lo + 180) / 360 * n, (0.5 - Math.log((1 + r) / (1 - r)) / (4 * Math.PI)) * n]; };
@@ -2487,10 +2514,11 @@ function offline(d) {
 const placeTile = (d, t) => { t.cv.style.left = (t.x - d.org[0]) * TPX + 'px'; t.cv.style.top = (t.y - d.org[1]) * TPX + 'px'; };
 /* Pourquoi il n'y a pas de position : la phrase dit quoi faire */
 const waitTxt = () => { const p = S.perm || {}; return p.loc === 0 ? 'Carte : autorise la position sur le téléphone' : p.gps === 0 ? 'Carte : active la localisation du téléphone' : 'La carte arrive avec ta position'; };
-/* Le signe du prochain virage : même ruban et même point blanc que l'icône de l'appli. Dessiné vers la droite, retourné pour la gauche. */
-const RUBAN = { virage: ['M27 82C27 58 36 42 60 27', 'M45 19L65 23.500L58 43'], serre: ['M24 82V54Q24 32 46 32H68', 'M56 16L73 32L56 48'], epingle: ['M22 82V41A21 21 0 0 1 64 41V60', 'M47 49L64 66L81 49'], rond: ['M48 84V66', ''] };
-const virSvg = (g, c, s = 84) => `<svg aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 96 96" fill="none" stroke-linecap="round" stroke-linejoin="round"><g${c === 'g' ? ' transform="translate(96 0) scale(-1 1)"' : ''}>${[['rgba(255,255,255,.2)', 20, 17], ['currentColor', 12.5, 10]].map(q => `<path d="${RUBAN[g][0]}" stroke="${q[0]}" stroke-width="${q[1]}"/><path d="${RUBAN[g][1]}" stroke="${q[0]}" stroke-width="${q[2]}"/>`).join('')}${g === 'rond' ? '<circle cx="48" cy="40" r="24" stroke="rgba(255,255,255,.2)" stroke-width="20"/><circle cx="48" cy="40" r="24" stroke="currentColor" stroke-width="12.500"/>' : ''}<circle cx="${{ virage: 27, serre: 24, epingle: 22, rond: 48 }[g]}" cy="82" r="10" fill="#FFFFFF"/></g></svg>`;
-const VNOM = { virage: 'Virage', serre: 'Serré', epingle: 'Épingle' };
+/* Le prochain virage : la route elle-même, en ruban, avec le point blanc de l'icône à l'entrée. Pas de flèche : une flèche se lit comme un ordre, elle est gardée pour les carrefours.
+   f : la vraie forme, voir VC.forme. Sans elle, une courbe toute faite, dessinée vers la droite et retournée pour la gauche. */
+const RUBAN = { virage: 'M29 82C29 56 40 38 66 20', serre: 'M26 82V52Q26 30 48 30H74', epingle: 'M26 82V40A21 21 0 0 1 68 40V72', rond: 'M48 84V66' };
+const virSvg = (g, c, f, s = 84) => { const d = f ? f.d : RUBAN[g], x = f ? f.x : { virage: 29, serre: 26, epingle: 26, rond: 48 }[g], y = f ? f.y : 82, rp = '<circle cx="48" cy="40" r="24"'; return `<svg aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 96 96" fill="none" stroke-linecap="round" stroke-linejoin="round"><g${c === 'g' && !f ? ' transform="translate(96 0) scale(-1 1)"' : ''}>${[['rgba(255,255,255,.2)', 20], ['currentColor', 12.5]].map(q => `<path d="${d}" stroke="${q[0]}" stroke-width="${q[1]}"/>${g === 'rond' ? rp + ` stroke="${q[0]}" stroke-width="${q[1]}"/>` : ''}`).join('')}<circle cx="${x}" cy="${y}" r="9.500" fill="#FFFFFF"/></g></svg>`; };
+const VNOM = { virage: 'Virage', serre: 'Virage serré', epingle: 'Épingle' };
 /* ----- Carte vectorielle : tuiles demandées, lues une par une, seize gardées en mémoire ----- */
 const NV = VC.depart(), VT = { st: new Map(), file: [], tm: 0, plan: 'v', depuis: 0, ech: 0, echN: 0, nb: 0, cle: '' };
 const tint = th => th ? th.card.split(',').map(Number) : null;
@@ -2568,8 +2596,9 @@ function drawVec(d, W, run) {
 }
 /* Prochain virage : rien au moindre doute. Aucun conseil de vitesse. */
 function virage(d, n) {
-  const z = n && n.vir, q = n && !z && n.rp, h = z ? virSvg(z.genre, z.cote) + `<div><b>${z.d}<small>m</small></b><span>${VNOM[z.genre]} à ${z.cote === 'd' ? 'droite' : 'gauche'}</span></div>` : q ? virSvg('rond') + `<div><b>${q.d}<small>m</small></b><span>Rond-point</span></div>` : '';
-  if (d.virh !== h) { d.virh = h; d.vir.innerHTML = h; d.vir.hidden = !h; }
+  const z = n && n.vir, q = n && !z && n.rp, h = z ? virSvg(z.genre, z.cote, z.f) + `<div><b>${z.d}<small>m</small></b><span>${VNOM[z.genre]}</span></div>` : q ? virSvg('rond') + `<div><b>${q.d}<small>m</small></b><span>Rond-point</span></div>` : '';
+  /* le dessin dit le côté ; le lecteur d'écran, lui, l'entend */
+  if (d.virh !== h) { d.virh = h; d.vir.innerHTML = h; d.vir.hidden = !h; d.vir.setAttribute('aria-label', z ? `Dans ${z.d} mètres, ${VNOM[z.genre].toLowerCase()} à ${z.cote === 'd' ? 'droite' : 'gauche'}` : q ? `Dans ${q.d} mètres, rond-point` : ''); }
 }
 function rue(d, n, run) {
   const r = n && n.r.split(';')[0], h = n ? r + '|' + n.n : '', i = $('i', d.rue), b = $('b', d.rue);
