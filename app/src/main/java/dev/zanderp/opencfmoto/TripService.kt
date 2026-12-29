@@ -72,7 +72,7 @@ class TripService : Service() {
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
         val stop = Intent(this, TripService::class.java).setAction(ACTION_STOP)
         return Notification.Builder(this, CHANNEL_ID)
-            .setContentTitle(getString(R.string.tdb_trip_title))
+            .setContentTitle(getString(R.string.tdb_ride_title))
             .setContentText(getString(R.string.tdb_trip_text))
             .setSmallIcon(android.R.drawable.ic_menu_mylocation)
             .setContentIntent(PendingIntent.getActivity(this, 0, open, flags))
