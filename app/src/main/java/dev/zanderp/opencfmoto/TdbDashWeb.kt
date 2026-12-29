@@ -95,6 +95,7 @@ class TdbDashWeb(
                 }
             }
         }
+        TdbNav.listener = { json -> main.post { guide(json) } }
         web.loadUrl(TdbHome.ASSET_PREFIX + "index.html?dash=1")
         DashboardSession.setTouchTarget(root)
         MapInputBridge.keySink = keySink
@@ -112,9 +113,16 @@ class TdbDashWeb(
         web.evaluateJavascript("window.__tdbApply&&__tdbApply(${JSONObject.quote(json)})", null)
     }
 
+    /** Guidance of Google Maps goes straight to the bike: it must never enter the state that is written to storage. */
+    private fun guide(json: String) {
+        if (released || !ready) return
+        web.evaluateJavascript("window.__tdbNav&&__tdbNav($json)", null)
+    }
+
     fun release() {
         if (released) return
         released = true
+        TdbNav.listener = null
         TdbState.dashListener = null
         TdbState.sayListener = null
         DashboardSession.clearTouchTarget(root)
@@ -139,6 +147,7 @@ class TdbDashWeb(
         fun dashReady() {
             ready = true
             log("[DASH] web dashboard ready")
+            main.post { guide(TdbNav.json) }
         }
     }
 

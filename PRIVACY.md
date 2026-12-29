@@ -1,5 +1,11 @@
 > **Motiq (modified version):** this page describes the original OpenCfMoto. The page that applies to
 > Motiq is [CONFIDENTIALITE.md](CONFIDENTIALITE.md) (French).
+>
+> **Google Maps guidance (Motiq only):** while a route is running in Google Maps, Motiq shows its next turn,
+> street, time of arrival and distance left on the bike screen. It reads them from the notification of Google
+> Maps, on the phone, and only while Motiq is on the bike. **Nothing is stored, nothing is sent.** Notifications
+> from other apps are not read; from Android 12 on, the phone does not even hand us your conversations. It uses
+> the access already granted for the song title, and can be switched off in the settings of the bike screen.
 
 # OpenCfMoto — Privacy & Permissions
 

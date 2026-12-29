@@ -30,6 +30,8 @@ object TdbTiles {
     const val PREFIX = "https://tuiles.motiq.invalid/"
     /** Cover of the track being played, kept in memory by [TdbMedia]. */
     private const val COVER = PREFIX + "pochette/"
+    /** Arrow of the next turn, from Google Maps, kept in memory by [TdbNav]. */
+    private const val ARROW = PREFIX + "fleche/"
 
     /** Says where the tiles are this week: the address changes with each new map of the world. */
     private const val CATALOGUE = "https://tiles.openfreemap.org/planet"
@@ -63,6 +65,10 @@ object TdbTiles {
         if (address.startsWith(COVER)) {
             val picture = TdbMedia.cover(address.removePrefix(COVER).removeSuffix(".jpg"))
             return if (picture != null) answer("image/jpeg", picture) else missing()
+        }
+        if (address.startsWith(ARROW)) {
+            val picture = TdbNav.arrow(address.removePrefix(ARROW).removeSuffix(".png"))
+            return if (picture != null) answer("image/png", picture) else missing()
         }
         val tile = parse(address) ?: return missing()
         val bytes = if (tile.vector) vector(context, tile) else picture(context, tile)

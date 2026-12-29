@@ -153,7 +153,9 @@
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
-        <!-- Empty service: only there so the rider can allow us to see which song is playing. -->
+        <!-- Lets the rider allow us to see which song is playing, and to show the guidance of Google Maps on
+             the bike. Only the notification of Google Maps is read (see TdbNav), and only while our dashboard is up.
+             Conversations are refused here: from Android 12 on, the system never hands them to us. -->
         <service
             android:name=".TdbMediaAccess"
             android:exported="true"
@@ -162,6 +164,9 @@
             <intent-filter>
                 <action android:name="android.service.notification.NotificationListenerService" />
             </intent-filter>
+            <meta-data
+                android:name="android.service.notification.disabled_filter_types"
+                android:value="conversations" />
         </service>
         <meta-data
             android:name="com.google.mlkit.vision.DEPENDENCIES"

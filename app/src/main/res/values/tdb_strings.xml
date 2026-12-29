@@ -28,6 +28,6 @@
     <string name="tdb_trip_title">Ride in progress</string>
     <string name="tdb_trip_text">Your route is recorded on this phone only.</string>
     <string name="tdb_trip_stop">Stop and save</string>
-    <string name="tdb_media_access">Motiq: show the song that is playing</string>
+    <string name="tdb_media_access">Motiq: song playing and Google Maps guidance</string>
     <string name="tdb_reminders_channel">Maintenance reminders</string>
 </resources>

@@ -22,6 +22,6 @@
     <string name="tdb_trip_title">Trajet en cours</string>
     <string name="tdb_trip_text">Ton trajet s\'enregistre sur ce téléphone uniquement.</string>
     <string name="tdb_trip_stop">Arrêter et enregistrer</string>
-    <string name="tdb_media_access">Motiq : afficher la musique en cours</string>
+    <string name="tdb_media_access">Motiq : musique en cours et guidage Google Maps</string>
     <string name="tdb_reminders_channel">Rappels d\'entretien</string>
 </resources>

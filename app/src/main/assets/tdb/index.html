@@ -315,7 +315,8 @@ html.paused .d-art i,html.paused .d-prog i{animation-play-state:paused}
 .chc{display:flex;align-items:center;gap:14px;width:100%;min-height:74px;text-align:left;border-bottom:1px solid rgba(255,255,255,.09)}
 .chc:last-child{border-bottom:0}
 .chc .ict{width:46px;height:46px;border-radius:15px}
-.chc .ntx b{font-size:17px}
+.chc .ntx b{font-size:17px;white-space:normal;line-height:1.2}
+.chc{box-sizing:border-box;padding:8px 0}
 .chc .ntx span{white-space:normal;font-size:14.500px;line-height:1.3;color:var(--tx2)}
 .chc>svg{flex:none;color:var(--tx3)}
 .chc .ict .mqs{height:34px;width:auto;color:#FFFFFF}
@@ -828,6 +829,7 @@ html.nodash #side{display:none}
 html.native .cl{display:none}
 html.native .d-prog{visibility:hidden}
 button.ntx{min-height:48px;text-align:left}
+.lien{display:block;color:#FFFFFF;font-weight:600;text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0 2px}
 .d-clock em.warn{color:var(--warn)}
 .d-demo{display:none;position:absolute;left:12px;top:122px;z-index:3;padding:6px 14px;border-radius:14px;background:rgba(0,0,0,.72);color:#FFFFFF;font-size:20px;font-weight:600}
 /* Vraie carte (appli installée) : dessinée par VC sur un canevas, une fois par seconde au plus. Rien d'autre ne bouge.
@@ -854,6 +856,26 @@ button.ntx{min-height:48px;text-align:left}
 .cal b{color:#FF9F0A}
 .cal .d-fbar i{background:#FF9F0A}
 .d-alert.cal{background:rgba(10,12,17,.94);color:#FF9F0A}
+/* Le prochain carrefour, donné par Google Maps : lui seul a une flèche, dans un carré plein comme un panneau */
+.d-vir.nav{max-width:calc(100% - 24px);gap:16px;padding-left:10px}
+.d-vir .fl{flex:none;width:80px;height:80px;border-radius:19px;background:var(--a);display:flex;align-items:center;justify-content:center;font-style:normal}
+.d-vir .fl img{display:block;width:62px;height:62px}
+.d-vir .fl.fonce img{filter:brightness(0)}
+.d-vir.nav>div{min-width:0}
+.d-vir.nav span{font-size:26px;font-weight:700;letter-spacing:-.02em;color:#FFFFFF;line-height:1.16;margin-top:3px;overflow:hidden;text-overflow:ellipsis}
+.d-vir.nav span.long{font-size:22px}
+/* L'arrivée, au bout du bandeau du bas : l'heure, puis ce qu'il reste */
+.d-arr{flex:none;height:54px;display:flex;align-items:center;gap:10px;padding:0 20px 0 16px;border-left:2px solid rgba(255,255,255,.2);margin-left:auto}
+.d-arr[hidden]{display:none}
+.d-arr svg{flex:none;color:#DADDE4}
+.d-arr div{display:flex;flex-direction:column;gap:2px}
+.d-arr b{font-size:29px;font-weight:700;letter-spacing:-.03em;line-height:1;white-space:nowrap}
+.d-arr span{font-size:20px;font-weight:600;line-height:1.05;color:#DADDE4;white-space:nowrap}
+.d-arr.ligne{margin-left:0}
+.d-arr.ligne div{flex-direction:row;align-items:baseline;gap:8px}
+.d-arr.ligne b{font-size:34px}
+.d-arr.ligne span{font-size:26px}.d-arr.ligne span::before{content:'· '}
+.d-rue b[hidden]{display:none}
 /* Bas de la carte : la vitesse, puis le nom de la route où l'on est */
 .d-bas{position:absolute;left:12px;right:12px;bottom:12px;height:82px;box-sizing:border-box;display:flex;align-items:center;border-radius:26px;background:rgba(10,12,17,.94);color:#FFFFFF;overflow:hidden;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.13)}
 .d-bas.seul{right:auto}
@@ -1844,6 +1866,7 @@ I.chain = 'M9.500 14.500l5-5M10.500 7.500l2-2a4 4 0 0 1 5.700 5.700l-2 2M13.500 
 I.tyre = 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8.500a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7zM12 3v2.500M12 18.500V21M3 12h2.500M18.500 12H21';
 I.brake = 'M12 4a8 8 0 1 0 8 8M12 9.500a2.500 2.500 0 1 0 2.500 2.500M14.500 4.200l-1 4M19.800 9.500l-4 1M14.500 4.200a8 8 0 0 1 5.300 5.300';
 I.bat = 'M4 8.500h16V18H4zM7 8.500V6h3v2.500M14 8.500V6h3v2.500M7 13.300h3.500M15.300 11.500v3.500M13.500 13.300H17';
+I.but = 'M6 21V4M6 5h12l-2.500 4 2.500 4H6';
 I.save = 'M12 4v10M8 10.500l4 4 4-4M5 17.500V20h14v-2.500';
 I.alert = 'M12 4l9 15.500H3zM12 10v4.500M12 17v.01';
 /* Pastille colorée devant une ligne : la couleur dit le sujet. Bleu : essence, orange : entretien, vert : argent, violet : papiers. */
@@ -1894,7 +1917,7 @@ const DEF = {
   rides: [{ d: iso(-1), km: 38.4, min: 47, max: 118 }, { d: iso(-3), km: 64, min: 71, max: 112 }, { d: iso(-4), km: 14.2, min: 22, max: 86 }],
   bike: { brand: 'CFMoto', model: '800NK Advanced', kind: 'roadster', color: '#0A84FF' },
   wall: 'braise', theme: '', auto: false, thDay: 'aurore', thNight: 'nuit', dim: 45, accent: '#0A84FF', nav: 'Waze', media: 'Spotify', home: 'route',
-  widgets: { musique: true, meteo: true, autonomie: true, parcouru: false, theme: true }, carte: 'auto', virage: true,
+  widgets: { musique: true, meteo: true, autonomie: true, parcouru: false, theme: true }, carte: 'auto', virage: true, gmaps: true,
   fills: [{ i: 'f1', d: iso(-47), km: 11832, l: 11.9, p: 22.4, f: 1 }, { i: 'f2', d: iso(-26), km: 12048, l: 11.6, p: 21.6, f: 1 }, { i: 'f3', d: iso(-9), km: 12268, l: 11.9, p: 21.9, f: 1 }], fuelKm: 12268, fuelAdd: 0, best: 214,
   tab: 'home', mode: 'route', conn: 'on', playing: true, vol: 6, track: 0,
   km: 12480, sinceFuel: 212, conso: 5.4, lastChain: 12160, lastOil: 9880, tyreDays: 6,
@@ -2522,7 +2545,7 @@ const art = (cls = '') => `<div class="d-art ${cls}" aria-hidden="true"><i style
 const ppIcons = s => `<span class="i-pause">${ic(I.pause, s, 0, 'currentColor')}</span><span class="i-play">${ic(I.play, s, 0, 'currentColor')}</span>`;
 const ctl = () => `<div class="d-ctl"><button data-act="trk" data-arg="-1" aria-label="Morceau précédent">${ic(I.prev, 30, 2, 'currentColor')}</button><button class="main" data-act="play" aria-label="Lecture ou pause">${ppIcons(32)}</button><button data-act="trk" data-arg="1" aria-label="Morceau suivant">${ic(I.next, 30, 2, 'currentColor')}</button></div>`;
 const CURVE = 'M0 156C28 148 44 112 72 120S116 160 144 132S188 70 222 78S268 136 302 108S344 48 372 48S428 104 456 84';
-const REALMAP = `<div class="d-real none"><canvas class="d-cv"></canvas><div class="d-tl"></div><svg class="tr" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline class="cs"/><polyline class="ln" stroke="currentColor" stroke-width="8"/></svg><svg class="d-pt" viewBox="-36 -36 72 72" aria-hidden="true"><circle r="32" fill="currentColor" opacity=".26"/><g class="ro"><circle r="13" fill="currentColor" stroke="#FFFFFF" stroke-width="5"/></g><path class="ar" d="M0 -23L17 19L0 10L-17 19Z" fill="currentColor" stroke="#FFFFFF" stroke-width="4.500" stroke-linejoin="round"/></svg><div class="d-wait"><b data-clock></b><span></span></div><div class="d-att">© OpenStreetMap</div></div><div class="d-vir" role="img" hidden></div><div class="d-bas" hidden><div class="d-eta" hidden><b class="d-nav"></b><span class="d-etat"></span></div><div class="d-rue" hidden><i hidden></i><b></b></div></div>`;
+const REALMAP = `<div class="d-real none"><canvas class="d-cv"></canvas><div class="d-tl"></div><svg class="tr" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline class="cs"/><polyline class="ln" stroke="currentColor" stroke-width="8"/></svg><svg class="d-pt" viewBox="-36 -36 72 72" aria-hidden="true"><circle r="32" fill="currentColor" opacity=".26"/><g class="ro"><circle r="13" fill="currentColor" stroke="#FFFFFF" stroke-width="5"/></g><path class="ar" d="M0 -23L17 19L0 10L-17 19Z" fill="currentColor" stroke="#FFFFFF" stroke-width="4.500" stroke-linejoin="round"/></svg><div class="d-wait"><b data-clock></b><span></span></div><div class="d-att">© OpenStreetMap</div></div><div class="d-vir" role="img" hidden></div><div class="d-bas" hidden><div class="d-eta" hidden><b class="d-nav"></b><span class="d-etat"></span></div><div class="d-rue" hidden><i hidden></i><b></b></div><div class="d-arr" role="img" hidden></div></div>`;
 const DRAWN = `<div class="d-mapin"><svg role="img" aria-label="Zone de navigation" width="540" height="456" viewBox="0 0 540 456" fill="none" stroke-linecap="round" stroke-linejoin="round" style="display:block"><rect width="540" height="456" fill="#1A1D24"/><path d="M-20 240L80 262L230 310L275 455L-20 470Z" fill="#17241D"/><path d="M-20 425C120 385 230 455 380 420S520 335 560 325" stroke="#15253A" stroke-width="34"/><g stroke="#2A303B" stroke-width="7"><path d="M-20 120L160 160L370 80L560 40"/><path d="M-20 240L80 262L230 310"/><path d="M268 430L443 436L560 400"/><path d="M400 235L450 470"/></g><g stroke="#363E4C" stroke-width="13"><path d="M-20 365L230 310L400 235L560 200"/><path d="M100 -20L160 160L230 310L280 470"/><path d="M400 235L370 80L385 -20"/></g><path d="M280 470L230 310" stroke="#6B7483" stroke-width="8"/><path d="M230 310L400 235L370 80L385 -20" stroke="currentColor" stroke-width="20" opacity=".26"/><path d="M230 310L400 235L370 80L385 -20" stroke="currentColor" stroke-width="8"/><path d="M230 310L400 235L370 80L385 -20" stroke="#FFFFFF" stroke-width="3" stroke-dasharray="2 22" opacity=".55"/></svg><i class="d-pulse"></i><i class="d-comet"></i><svg class="d-me" aria-hidden="true" width="34" height="34" viewBox="-17 -17 34 34"><circle r="15" fill="#FFFFFF"/><path d="M-7 -6L9 0L-7 6L-3 0Z" transform="rotate(-24)" fill="#000000"/></svg></div><div class="d-ban"><i>${ic(I.turn, 44, 2.6)}</i><div><b>350 m</b><span>Rue de la République</span></div></div><div class="d-eta"><b class="d-nav"></b><span class="d-etat"></span></div>`;
 /* Appli installée : la vraie carte, et la carte dessinée derrière pour l'exemple du premier lancement */
 const RT_EX = 'M314 300C314 255.500 354 229 395 210.500C444 188 479 167.500 479 120.500C479 79.500 444 60 416.500 44.500C399 34.500 387 26.500 380.500 17C374 8 372 -4 372 -30';
@@ -2602,6 +2625,7 @@ function vLis() {   /* une seule tuile lue à la fois : le reste de l'écran gar
 }
 /* Aucune tuile ne vient après deux essais : on tente les anciennes images. Elles restent dix minutes, puis on redemande la carte dessinée. */
 function planB() { if (VT.plan === 'v' && ![...VT.st.values()].some(t => t.s === 'ok') && [...VT.st.values()].some(t => t.s === 'ko' && t.n > 1)) { VT.plan = 'r'; VT.depuis = Date.now(); } }
+const accent = () => { const th = effTh(); return th && (T.tryTh || S.auto) ? th.accent : S.accent; };   /* la couleur du moment */
 const redraw = () => dashes.forEach(d => { if (d.mapW && !T.demo) try { drawMap(d, d.mapW); } catch (e) { console.error('carte : ' + e); } });
 /* Avance d'une position : la route sous les roues, la route devant, le prochain virage */
 function suis() {
@@ -2613,7 +2637,7 @@ function suis() {
   if (neuf) VT.nb++;
   if (q !== VT.pos) { VT.pos = q; VT.vu = Date.now(); clearTimeout(VT.perte); VT.perte = setTimeout(() => { if (NV.vir || NV.rp) { NV.vir = NV.rp = null; VT.cri = -1e9; dashes.forEach(d => d.update()); } NV.cand = null; NV.sur = 0; }, 4500); }
   VC.avance(NV, { la: +p.la, lo: +p.lo, at: +p.at || Date.now(), ac: +p.ac || 0, br: p.br >= 0 ? +p.br : undefined, v: p.v >= 0 ? +p.v : S.kmh >= 0 ? S.kmh : undefined });
-  if (NV.vir && NV.vir.u) VT.cri = NV.at;
+  if (NV.vir && NV.vir.u && !carrefour(NV.vir)) VT.cri = NV.at;
   /* L'échelle attend cinq secondes au nouveau rythme : dans les lacets, où l'on freine et relance sans cesse, la carte ne zoome pas à tout bout de champ */
   const ech = VC.echelle(VT.ech, NV.v);
   if (ech === VT.ech) VT.echN = 0; else if (neuf && (++VT.echN >= 5 || VT.nb < 3)) { VT.ech = ech; VT.echN = 0; }
@@ -2633,9 +2657,11 @@ const pompeFl = (s, z) => s.a === null ? '' : `<svg aria-hidden="true" width="${
 const pompeDit = s => `Station la plus proche : ${esc(s.n || 'sans nom')}, à ${pompeTxt(s)} en ligne droite`;
 const pompeLa = () => NV.st && NV.st[0] && Date.now() - VT.vu < 12e4 ? NV.st[0] : null;
 function drawVec(d, W, run) {
-  const p = S.pos, H = 456, day = mapDay(), th = effTh(), acc = th && (T.tryTh || S.auto) ? th.accent : S.accent, k = Math.max(.4, (d.host.clientWidth || 960) / 960 * (window.devicePixelRatio || 1));
+  const p = S.pos, H = 456, day = mapDay(), th = effTh(), acc = accent(), k = Math.max(.4, (d.host.clientWidth || 960) / 960 * (window.devicePixelRatio || 1));
   suis();
-  virage(d, run && S.virage !== false ? NV : null);   /* à chaque position : la couleur n'attend pas le prochain dessin de la carte */
+  /* à chaque position : la couleur du virage et le guidage n'attendent pas le prochain dessin de la carte */
+  virage(d, run && S.virage !== false ? NV : null);
+  rue(d, NV.nom, run);
   const r = NV.route, sur = NV.sur && NV.k, v = { x: sur ? NV.k.x : NV.x, y: sur ? NV.k.y : NV.y, cap: NV.vue || 0, mpp: VC.PALIERS[VT.ech][1] * (W < 400 ? 1.25 : 1), W, H, k, px: W > 400 && W < 700 ? W * .6 : W / 2, py: H * .66 };
   VC.vues(v, NV.m).forEach(t => vTuile(t[0], t[1]));
   if (r && r.fin === 'bout') { const n = r.P.length - 2; vTuile(Math.floor(r.P[n] / VC.E), Math.floor(r.P[n + 1] / VC.E)); }
@@ -2647,32 +2673,40 @@ function drawVec(d, W, run) {
   d.vm = mise; d.ve = etat; d.vt = now;
   const cw = Math.round(W * k), ch = Math.round(H * k);
   if (d.cv.width !== cw || d.cv.height !== ch) { d.cv.width = cw; d.cv.height = ch; d.cv.style.width = W + 'px'; d.cv.style.height = H + 'px'; }
-  rue(d, NV.nom, run);
-  const haut = d.vir.hidden ? null : [12, 12, 310, 100], bas = d.bas.hidden ? null : [0, H - 106, W, 106];
+  const haut = d.vir.hidden ? null : [12, 12, Math.max(310, d.vir.offsetWidth), 100], bas = d.bas.hidden ? null : [0, H - 106, W, 106];
   VC.peindre(d.cv.getContext('2d'), v, S.virage !== false && run ? NV : Object.assign({}, NV, { vir: null }), VC.palette(day, acc, day ? null : tint(th)), { la: +p.la, sens: NV.h !== null, vieux: !(Date.now() - p.at < 3e5), trace: trail.map(q => [q[0] * 8, q[1] * 8]), mem: d.mem, pompes: NV.st, max: W < 400 ? 1 : 3, libre: [haut, bas, [W - 250, H - 122, 250, 24]].filter(Boolean) });
   if (off !== d.voff) { d.voff = off; d.real.classList.toggle('offl', off); }
   const at = off ? 'Carte hors ligne' : W < 400 ? '© OpenStreetMap' : '© OpenMapTiles © OpenStreetMap', e = $('.d-att', d.real);
   if (e.textContent !== at) e.textContent = at;
 }
+/* Le guidage de Google Maps, lu par le code natif dans sa notification : { d : « 300 m », m : en mètres, r : rue, e : heure d'arrivée, k : ce qu'il reste, i : image de la flèche, at }.
+   Il vit dans T, jamais dans S qui est enregistré. Sans nouvelle depuis deux minutes, il ne compte plus. */
+const guide = () => T.nv && !T.demo && S.gmaps !== false && S.mode === 'route' && Date.now() - T.nv.at < 13e4 ? T.nv : null;
+/* Le carrefour passe devant le virage à moins de 300 m, ou s'il est plus près que lui. Un virage serré qui presse, avant le carrefour, garde sa place. */
+const carrefour = v => { const g = guide(); return g && g.i && (!v || g.m < v.d || (g.m <= 300 && !v.u)) ? g : null; };
 /* Vrai tant qu'un virage presse, et quatre secondes de plus : le temps de le passer, ou d'enchaîner le suivant. Pendant ce temps, rien d'autre ne crie. */
 const criant = () => !!NATIVE && !T.demo && S.mode === 'route' && S.rec && T.fix !== false && S.kmh >= 0 && S.virage !== false && VT.plan === 'v' && NV.at - VT.cri < 4500;
 /* Prochain virage : rien au moindre doute. Aucun conseil de vitesse. */
 function virage(d, n) {
-  const z = n && n.vir, q = n && !z && n.rp, c = z ? z.u : 0, h = z ? virSvg(z.genre, z.cote, z.f) + `<div><b>${z.d}<small>m</small></b><span>${VNOM[z.genre]}</span></div>` : q ? virSvg('rond') + `<div><b>${q.d}<small>m</small></b><span>Rond-point</span></div>` : '';
+  const g = carrefour(n && (n.vir || n.rp)), z = !g && n && n.vir, q = !g && n && !z && n.rp, c = z ? z.u : 0, w = g && /^(.+?) ?([a-z]+)$/i.exec(g.d), h = g ? `<i class="fl${VC.clair(accent()) > .3 ? ' fonce' : ''}"><img src="https://tuiles.motiq.invalid/fleche/${encodeURIComponent(g.i)}.png" alt=""></i><div><b>${w ? esc(w[1]) + `<small>${esc(w[2])}</small>` : esc(g.d)}</b>${g.r ? `<span${g.r.length > 21 ? ' class="long"' : ''}>${esc(g.r)}</span>` : ''}</div>` : z ? virSvg(z.genre, z.cote, z.f) + `<div><b>${z.d}<small>m</small></b><span>${VNOM[z.genre]}</span></div>` : q ? virSvg('rond') + `<div><b>${q.d}<small>m</small></b><span>Rond-point</span></div>` : '';
   /* le dessin dit le côté ; le lecteur d'écran, lui, l'entend */
-  if (d.virh !== h + c) { d.virh = h + c; d.vir.innerHTML = h; d.vir.hidden = !h; d.vir.className = 'd-vir' + (z && z.u ? ' u' + z.u : ''); d.vir.setAttribute('aria-label', z ? `Dans ${z.d} mètres, ${VNOM[z.genre].toLowerCase()} à ${z.cote === 'd' ? 'droite' : 'gauche'}` : q ? `Dans ${q.d} mètres, rond-point` : ''); }
+  if (d.virh !== h + c) { d.virh = h + c; d.vir.innerHTML = h; d.vir.hidden = !h; d.vir.className = 'd-vir' + (g ? ' nav' : z && z.u ? ' u' + z.u : ''); d.vir.setAttribute('aria-label', g ? `Google Maps : dans ${g.d}${g.r ? ', ' + g.r : ''}` : z ? `Dans ${z.d} mètres, ${VNOM[z.genre].toLowerCase()} à ${z.cote === 'd' ? 'droite' : 'gauche'}` : q ? `Dans ${q.d} mètres, rond-point` : ''); }
 }
 function rue(d, n, run) {
+  const nv = guide(), a = nv ? nv.e + '|' + nv.k : '';
+  if (d.arrh !== a) { d.arrh = a; d.arr.hidden = !a; d.arr.innerHTML = nv ? ic(I.but, 26, 2.4) + `<div><b>${esc(nv.e)}</b><span>${esc(nv.k)}</span></div>` : ''; if (nv) d.arr.setAttribute('aria-label', `Arrivée à ${nv.e}, encore ${nv.k}`); }
   const r = n && n.r.split(';')[0], h = n ? r + '|' + n.n : '', i = $('i', d.rue), b = $('b', d.rue);
   if (d.rueh !== h) {
     d.rueh = h; d.rue.hidden = !h; i.hidden = !r; b.textContent = n ? n.n : ''; if (r) { const c = VC.panneau(r); i.textContent = c.t; i.style.background = c.f; i.style.color = c.x; }
   }
-  d.bas.hidden = !h && !run;
+  d.bas.hidden = !h && !run && !nv;
   /* la plus grande taille où aucun mot n'est coupé, sur deux lignes au plus */
-  const place = n && !d.bas.hidden ? h + '|' + run + '|' + d.mapW : '';
+  const place = n && !d.bas.hidden ? h + '|' + run + '|' + d.mapW + '|' + a : '';
   if (place && d.ruep !== place) {
     d.ruep = place;
-    const w = (d.mapW || 524) - 24 - (run ? $('.d-eta', d.bas).offsetWidth : 0) - (r ? i.offsetWidth + 12 : 0) - 42, g = d.cv.getContext('2d');
+    /* guidage en cours : la rue suivante est déjà en haut. Ici ne reste que le numéro de la route, ou son nom s'il tient en grand. */
+    b.hidden = !!nv && !!r; d.rue.hidden = false; d.arr.classList.remove('ligne');
+    const w = (d.mapW || 524) - 24 - (nv ? d.arr.offsetWidth : 0) - (run ? $('.d-eta', d.bas).offsetWidth : 0) - (r ? i.offsetWidth + 12 : 0) - 42, g = d.cv.getContext('2d');
     const taille = x => {
       for (let t = 31; t > 17; t -= 2) {
         g.font = '700 ' + t + 'px Inter, system-ui, sans-serif';
@@ -2688,8 +2722,10 @@ function rue(d, n, run) {
     if (t < 23) { const c = n.n.replace(/^Avenue /, 'Av. ').replace(/^Boulevard /, 'Bd ').replace(/^Route départementale /i, 'Rte dép. ').replace(/^Route nationale /i, 'Rte nat. ').replace(/^Route /, 'Rte ').replace(/^Chemin /, 'Ch. ').replace(/^Faubourg /, 'Fg ').replace(/ (de|du|des) (Maréchal|Général|Président) /i, ' $1 $2 ').replace(/Général/i, 'Gal').replace(/Maréchal/i, 'Mal').replace(/Saint(e?)[- ]/g, 'St$1-'), u = taille(c); if (u > t) { t = u; x = c; } }
     b.textContent = x;
     b.style.fontSize = (t || 19) + 'px';
+    d.rue.hidden = !!nv && !r && t < 23;
   }
-  d.bas.classList.toggle('seul', !h);
+  d.arr.classList.toggle('ligne', d.rue.hidden && a.length < 13);   /* « 18:42 · 23 km » sur une ligne quand il y a la place */
+  d.bas.classList.toggle('seul', !h && !nv);
   d.real.classList.toggle('nob', d.bas.hidden);
 }
 function drawMap(d, W) {
@@ -2699,7 +2735,7 @@ function drawMap(d, W) {
   const run = S.rec && T.fix !== false && S.kmh >= 0 && S.mode === 'route';
   d.eta.hidden = !run || !p;
   if (run) { d.nav.textContent = Math.round(S.kmh); d.etat.innerHTML = 'km/h <small>GPS</small>'; }
-  if (!p) { d.bas.hidden = d.vir.hidden = true; d.virh = d.rueh = d.ruep = ''; const s = $('.d-wait span', box), h = ic(I.pin, 26, 2.2) + `<em style="font-style:normal">${waitTxt()}</em>`; if (s._h !== h) { s._h = h; s.innerHTML = h; } $('.d-wait b', box).textContent = clock(); return; }
+  if (!p) { d.bas.hidden = d.vir.hidden = true; d.virh = d.rueh = d.ruep = d.arrh = ''; const s = $('.d-wait span', box), h = ic(I.pin, 26, 2.2) + `<em style="font-style:normal">${waitTxt()}</em>`; if (s._h !== h) { s._h = h; s.innerHTML = h; } $('.d-wait b', box).textContent = clock(); return; }
   if (!W || (!ONBIKE && (document.hidden || !d.host.getClientRects().length))) return;   /* carte pas à l'écran : aucune image demandée */
   if (VT.plan === 'r' && Date.now() - VT.depuis > 6e5) { VT.plan = 'v'; VT.st.clear(); }
   box.classList.toggle('vec', VT.plan === 'v');
@@ -2794,7 +2830,7 @@ function makeDash(host, interactive) {
   host.classList.add('dhost');
   host.innerHTML = `<div class="dash${interactive ? '' : ' ro'}"><div class="d-wall"></div><div class="d-wall d-wall2"></div><div class="d-scn"></div><div class="d-veil"></div><nav class="d-rail" aria-label="Modes d'affichage de la moto"><div class="d-time"></div><div class="d-slots">${MODES.map((m, i) => `<span class="g" style="top:${i * 82}px"></span>`).join('')}<i class="d-ind"></i><div class="d-btns">${MODES.map(m => `<button data-act="mode" data-arg="${m.id}" aria-label="Mode ${m.label}">${ic(m.d, 29, 2.2)}<span>${m.mot || m.label}</span></button>`).join('')}</div></div></nav><div class="d-main"><div class="d-map">${MAP()}<div class="d-demo">Exemple</div></div><div class="d-panel"></div><div class="d-alert" hidden></div></div><div class="d-toast" role="status"></div><div class="d-off"><span>Moto déconnectée</span></div></div>`;
   const root = host.firstElementChild;
-  const d = { host, root, mode: null, sig: '', tm: 0, bg: { a: $('.d-wall', root), b: $('.d-wall2', root) }, veil: $('.d-veil', root), scn: $('.d-scn', root), mapin: NATIVE ? null : $('.d-mapin', root), real: $('.d-real', root), tl: $('.d-tl', root), line: $$('.d-real polyline', root), pt: $('.d-pt', root), alert: $('.d-alert', root), eta: $('.d-eta', root), cv: $('.d-cv', root), vir: $('.d-vir', root), bas: $('.d-bas', root), rue: $('.d-rue', root), mem: {}, tiles: {}, etat: $('.d-etat', root), toast: $('.d-toast', root), tt: 0, time: $('.d-time', root), ind: $('.d-ind', root), btns: $$('.d-btns button', root), map: $('.d-map', root), panel: $('.d-panel', root), nav: $('.d-nav', root) };
+  const d = { host, root, mode: null, sig: '', tm: 0, bg: { a: $('.d-wall', root), b: $('.d-wall2', root) }, veil: $('.d-veil', root), scn: $('.d-scn', root), mapin: NATIVE ? null : $('.d-mapin', root), real: $('.d-real', root), tl: $('.d-tl', root), line: $$('.d-real polyline', root), pt: $('.d-pt', root), alert: $('.d-alert', root), eta: $('.d-eta', root), cv: $('.d-cv', root), vir: $('.d-vir', root), bas: $('.d-bas', root), rue: $('.d-rue', root), arr: $('.d-arr', root), mem: {}, tiles: {}, etat: $('.d-etat', root), toast: $('.d-toast', root), tt: 0, time: $('.d-time', root), ind: $('.d-ind', root), btns: $$('.d-btns button', root), map: $('.d-map', root), panel: $('.d-panel', root), nav: $('.d-nav', root) };
   d.fit = () => { root.style.transform = `scale(${host.clientWidth / 960})`; };
   d.say = msg => { d.toast.textContent = msg; d.toast.classList.add('on'); root.classList.add('says'); clearTimeout(d.tt); d.tt = setTimeout(() => { d.toast.classList.remove('on'); root.classList.remove('says'); }, 2600); };
   d.calc = () => JSON.stringify([S.mu, S.wx, S.tank, S.iv, S.mode, S.track, S.media, S.widgets, S.mode === 'route' ? [thWid(), meteo(), criant()] : S.mode === 'balade' ? meteo() : 0, S.mode === 'route' || S.mode === 'moto' ? (s => s && [pompeTxt(s), Math.round(s.a / 45)])(fuelInfo().lv && pompeLa()) : 0, S.cur, S.mode === 'applis' ? [T.ring, T.foc] : 0, S.rec, S.count, S.sinceFuel, S.conso, S.fuelKm, S.fuelAdd, S.fills.length, S.mode === 'moto' ? [S.km, S.lastChain, S.lastOil, S.tyreDays, S.lastTyre, iso(0)] : 0, !!T.demo]);
@@ -2941,7 +2977,7 @@ const R = {
   thCustom: () => `<span class="mico tmi" aria-hidden="true">${ic(I.palette, 22)}</span><span class="ntx"><b>Thème sur mesure</b><span>Tes couleurs, ton fond, le logo de ton club.</span></span><button class="chipb" data-act="thAsk">Bientôt</button>`,
   walls: () => WALLS.map(w => `<button data-act="wall" data-arg="${w.id}" aria-pressed="${S.wall === w.id}" aria-label="${w.id === 'photo' && photo && S.wall === 'photo' ? 'Changer de photo' : 'Fond ' + w.name}"><i style="background:${w.id === 'photo' ? (photo ? `url(${photo}) center/cover` : 'rgba(255,255,255,.10)') : w.css}">${w.id === 'photo' && !photo ? ic(I.photo, 24) : ''}</i><span>${w.id === 'photo' && photo && S.wall === 'photo' ? 'Changer' : w.name}</span></button>`).join(''),
   look: () => `<div class="row"><b>Assombrir le fond</b><input type="range" id="dim" min="15" max="75" step="5" value="${S.dim}" aria-label="Assombrir le fond"></div><div class="row stk"><b>Couleur</b><span class="sw" role="group" aria-label="Couleur d'accent">${accList().map(a => `<button data-act="accent" data-arg="${a[0]}" aria-label="${a[1]}" aria-pressed="${S.accent === a[0]}"><i style="background:${a[0]}"></i></button>`).join('')}</span></div>`,
-  prefs: () => `${NATIVE ? '' : `<div class="row"><b>Navigation</b>${seg('nav', [['Waze'], ['Google Maps']], 'Appli de navigation')}</div><div class="row"><b>Musique</b>${seg('media', [['Spotify'], ['YouTube Music']], 'Appli de musique')}</div>`}<div class="row stk"><b>Au démarrage, afficher</b>${seg('home', [['route', 'Route'], ['stats', 'Trajet'], ['moto', 'Ma moto'], ['balade', 'Horloge']], 'Écran au démarrage')}</div>${NATIVE ? `<div class="row stk"><b>Couleur de la carte</b>${seg('carte', [['auto', 'Jour et nuit'], ['claire', 'Claire'], ['sombre', 'Sombre']], 'Couleur de la carte')}</div><button class="row" role="switch" aria-checked="${S.virage !== false}" data-act="virT"><span class="mtl"><b>Prochain virage</b><small>Indicatif : la route et les panneaux passent avant.</small></span><span class="tg" aria-hidden="true"><i></i></span></button>` + navRow('mediaAsk', '', 'Titre de la musique', '', '', S.mu && S.mu.ok ? 'Autorisé' : 'À autoriser') : ''}`,
+  prefs: () => `${NATIVE ? '' : `<div class="row"><b>Navigation</b>${seg('nav', [['Waze'], ['Google Maps']], 'Appli de navigation')}</div><div class="row"><b>Musique</b>${seg('media', [['Spotify'], ['YouTube Music']], 'Appli de musique')}</div>`}<div class="row stk"><b>Au démarrage, afficher</b>${seg('home', [['route', 'Route'], ['stats', 'Trajet'], ['moto', 'Ma moto'], ['balade', 'Horloge']], 'Écran au démarrage')}</div>${NATIVE ? `<div class="row stk"><b>Couleur de la carte</b>${seg('carte', [['auto', 'Jour et nuit'], ['claire', 'Claire'], ['sombre', 'Sombre']], 'Couleur de la carte')}</div><button class="row" role="switch" aria-checked="${S.virage !== false}" data-act="virT"><span class="mtl"><b>Prochain virage</b><small>Indicatif : la route et les panneaux passent avant.</small></span><span class="tg" aria-hidden="true"><i></i></span></button><button class="row" role="switch" aria-checked="${S.gmaps !== false}" data-act="gmT"><span class="mtl"><b>Guidage de Google Maps</b><small>Lance un itinéraire dans Google Maps, il s'affiche sur la moto.</small></span><span class="tg" aria-hidden="true"><i></i></span></button>` + navRow('mediaAsk', '', 'Musique et Google Maps', '', '', S.mu && S.mu.ok ? 'Autorisé' : 'À autoriser') : ''}`,
   wid: () => [['autonomie', 'Autonomie'], ['meteo', 'Météo'], ['musique', 'Musique'], ['parcouru', 'Distance parcourue']].map(w => `<button class="row" role="switch" aria-checked="${!!S.widgets[w[0]]}" data-act="wid" data-arg="${w[0]}"><b>${w[1]}</b><span class="tg" aria-hidden="true"><i></i></span></button>`).join('') + (NATIVE ? '<p class="fine">Pour la météo, ta position est arrondie à 1 km avant l\'envoi à MET Norway.</p>' : '') + (thWid() ? `<p class="fine" style="margin:10px 0 2px">Le widget du thème ${effTh().name} remplace la météo. Pour le couper : onglet Thèmes, Options.</p>` : ''),
   prof: () => `<label class="row" for="pseudo2"><b>Pseudo</b><input id="pseudo2" class="inp sm" maxlength="20" value="${esc(S.pseudo)}" placeholder="Ton pseudo" autocomplete="off"></label>${navRow('tab', 'bike', 'Ma moto', '', '', esc(bikeFull()))}${S.dash && NATIVE ? navRow('tab', 'settings', 'Écran de la moto', '', '', 'Décor et widgets') : ''}${NATIVE ? '' : navRow('quick', '', 'Compte', '', '', 'Connexion rapide')}`,
   bikeArt: () => S.dash ? `<span class="lbl">${esc(S.bike.brand)}</span><b>${esc(S.bike.model)}</b>` : `<span class="lbl">Autre moto</span><b>${esc(ownName() || 'À toi de la nommer')}</b>`,
@@ -3000,7 +3036,7 @@ const SC = {
   trips: () => `<div class="col"><div class="fd"><h1 class="h1">Trajets</h1></div><div class="fd" data-r="tripBot"></div><div class="card wk fd" data-r="week"></div><div class="card tri3 fd" data-r="tot"></div><div class="lbl fd">Derniers trajets</div><div class="card pad fd" data-r="rides"></div></div>`,
   ride: () => `<div class="col"><div class="hd rdh fd" data-r="rdHd"></div><div class="card trc fd" data-r="rdMap"></div><div class="card pad fd" data-r="rdSt"></div><div class="grp fd"><button class="btn pri" data-act="rdShare">${ic(I.share, 20, 2.2)}<span>Partager en image</span></button>${NATIVE ? `<button class="btn" data-act="rdOsm">${ic(I.pin, 20, 2.2)}<span>Voir sur la carte</span></button>` : ''}<button class="btn ghost del" data-act="rdDel">Supprimer ce trajet</button></div></div>`,
   prefs: () => `<div class="col"><div class="hd fd" style="align-items:center"><h1 class="h1">Réglages</h1><button class="chipb pri" data-act="prefsOk">Terminé</button></div><div class="card pad fd" data-r="prof"></div><div class="lbl fd">Rappels</div><div class="card pad fd" data-r="notif"></div><div class="lbl fd">Réservoir et entretien</div><div class="card pad fd" data-r="setFuel"></div>${NATIVE ? (S.dash ? '<div class="lbl fd">Connexion à la moto</div><div class="card pad fd" data-r="natRows"></div>' : '') + '<div class="lbl fd">Mes données</div><div class="card pad fd" data-r="dataRows"></div><div class="lbl fd">À propos</div><div class="card pad fd" data-r="aboutRows"></div>' : ''}<div class="grp fd">${NATIVE ? '' : `<button class="btn" data-act="notifDemo">${ic(I.bell, 22)}<span>Voir un exemple de rappel</span></button>`}<button class="btn${NATIVE ? ' danger' : ' ghost'}" data-act="reset">${NATIVE ? 'Tout réinitialiser' : 'Réinitialiser le prototype'}</button></div></div>`,
-  priv: () => { const it = (i, k, t, s) => `<div class="pvr">${ict(i, k, 19)}<span><b>${t}</b><span>${s}</span></span></div>`; return `<div class="col"><div class="hd rdh fd"><button class="rb sm" data-act="tab" data-arg="prefs" aria-label="Revenir aux réglages">${ic(I.left, 22, 2.4)}</button><div><h1 class="h1">Confidentialité</h1></div></div><p class="sub fd" style="margin:0">Pas de compte, pas de publicité, pas de statistiques. Motiq ne reçoit rien.</p><div class="lbl fd">Reste sur ton téléphone</div><div class="card pad fd">${it(I.route, COL.trip, 'Tes trajets', 'Tracés, vitesses et dates. Tu les effaces un par un dans Trajets.')}${it(I.wrench, COL.ent, 'Ton carnet et tes pleins', 'Ils sortent seulement si tu touches Partager ou Sauvegarder.')}${it(I.lock, COL.grey, 'Le Wi-Fi de ta moto', 'Son mot de passe reste ici, même dans la sauvegarde Google.')}</div><div class="lbl fd">Sort de ton téléphone</div><div class="card pad fd">${it(I.pin, COL.fuel, 'La zone de carte affichée', 'Demandée à OpenFreeMap par carrés de 1,7 km environ, quand une carte est à l\'écran.')}${it(I.drop, COL.fuel, 'Ta position, arrondie à 1 km', 'Envoyée à MET Norway pour la météo, toutes les 30 minutes environ.')}${it(I.nav, COL.eur, 'Tes recherches d\'adresse', 'Seulement si tu te sers de la carte intégrée : Photon, Nominatim, OSRM.')}</div><p class="fine fd">Comme tout site, ces services voient aussi ton adresse IP. Waze et Google Maps suivent leurs propres règles. Météo : MET Norway (CC BY 4.0). Carte : OpenFreeMap, © OpenMapTiles, données © contributeurs OpenStreetMap. Le texte complet est livré avec le code source.</p></div>`; },
+  priv: () => { const it = (i, k, t, s) => `<div class="pvr">${ict(i, k, 19)}<span><b>${t}</b><span>${s}</span></span></div>`; return `<div class="col"><div class="hd rdh fd"><button class="rb sm" data-act="tab" data-arg="prefs" aria-label="Revenir aux réglages">${ic(I.left, 22, 2.4)}</button><div><h1 class="h1">Confidentialité</h1></div></div><p class="sub fd" style="margin:0">Pas de compte, pas de publicité, pas de statistiques. Motiq ne reçoit rien.</p><div class="lbl fd">Reste sur ton téléphone</div><div class="card pad fd">${it(I.route, COL.trip, 'Tes trajets', 'Tracés, vitesses et dates. Tu les effaces un par un dans Trajets.')}${it(I.wrench, COL.ent, 'Ton carnet et tes pleins', 'Ils sortent seulement si tu touches Partager ou Sauvegarder.')}${it(I.nav, COL.eur, 'Le guidage de Google Maps', 'Lu dans sa notification, pour l\'écran de la moto. Rien n\'est gardé, rien n\'est envoyé. Tes autres notifications ne sont pas lues.')}${it(I.lock, COL.grey, 'Le Wi-Fi de ta moto', 'Son mot de passe reste ici, même dans la sauvegarde Google.')}</div><div class="lbl fd">Sort de ton téléphone</div><div class="card pad fd">${it(I.pin, COL.fuel, 'La zone de carte affichée', 'Demandée à OpenFreeMap par carrés de 1,7 km environ, quand une carte est à l\'écran.')}${it(I.drop, COL.fuel, 'Ta position, arrondie à 1 km', 'Envoyée à MET Norway pour la météo, toutes les 30 minutes environ.')}${it(I.nav, COL.eur, 'Tes recherches d\'adresse', 'Seulement si tu te sers de la carte intégrée : Photon, Nominatim, OSRM.')}</div><p class="fine fd">Comme tout site, ces services voient aussi ton adresse IP. Waze et Google Maps suivent leurs propres règles. Météo : MET Norway (CC BY 4.0). Carte : OpenFreeMap, © OpenMapTiles, données © contributeurs OpenStreetMap. Le texte complet est livré avec le code source.</p></div>`; },
   themes: () => `<div class="col"><div class="hd fd" style="align-items:flex-end"><div><h1 class="h1">Thèmes</h1><p class="sub">Un décor animé, une couleur, une ambiance.</p></div><div class="tmn" data-r="thNow"></div></div><div class="seg full fd" role="group" aria-label="Filtrer les thèmes" data-r="thSeg"></div><div class="tmg fd" data-r="thGrid"></div><div class="lbl fd">Options</div><div class="card pad tmo fd" data-r="thOpt"></div><div class="card tmx fd" data-r="thCustom"></div><p class="fine fd">Sur l'écran de la moto, le décor reste fixe pour ne pas distraire. Pour régler le fond et la couleur à la main : icône en haut à droite de l'accueil.</p></div>`,
   settings: () => `<div class="col"><div class="hd fd" style="align-items:center"><h1 class="h1">Écran de la moto</h1><button class="chipb pri" data-act="tab" data-arg="home">Terminé</button></div><div class="stick fd">${pv()}</div><div class="lbl fd">Fond d'écran</div><div class="walls fd" data-r="walls"></div><div class="card pad fd" data-r="look"></div><div class="lbl fd">Affichage</div><div class="card pad fd" data-r="prefs"></div><div class="lbl fd">Widgets du mode Route</div><div class="card pad fd" data-r="wid"></div>${NATIVE ? '<p class="fine fd">Carte : OpenFreeMap, © OpenMapTiles, données © contributeurs OpenStreetMap. Météo : MET Norway (CC BY 4.0).</p>' : '<div class="grp fd"><div class="cl"><claude-comment></claude-comment><claude-share></claude-share></div></div>'}</div>`
 };
@@ -3348,16 +3384,17 @@ const A = {
   finish() { S.onboarded = true; S.tab = 'home'; S.mode = S.home; nav(); toast(S.pseudo ? 'Bienvenue ' + S.pseudo + ' !' : 'Bienvenue !'); },
   other() {
     const c = (act, arg, i, k, t, x) => `<button class="chc" data-act="${act}" data-arg="${arg}">${i.length > 200 ? `<i class="ict" style="--k:${k}" aria-hidden="true">${i.replace('<svg ', '<svg class="mqs" ')}</i>` : ict(i, k, 24)}<span class="ntx"><b>${t}</b><span>${x}</span></span>${ic(I.chev, 18, 2.6)}</button>`;
-    sheet(`<h2>Sur l'écran de la moto</h2><p class="sub" style="margin:0">Motiq reste ton écran de départ. Tu peux en changer quand tu veux.</p><div class="card chl">${c('notre', '', signe, '#14181F', 'Motiq', 'Prochain virage, carte, essence et entretien.')}${c('natgo', 'aa', I.nav, COL.fuel, 'Waze ou Google Maps', 'Guidage, trafic et alertes, avec Android Auto.')}${c('natgo', 'map', I.route, '#1E8E3E', 'Itinéraire', 'Cherche une adresse ou suis une trace GPX.')}${c('natgo', 'mirror', I.cast, '#7A3FD1', 'Mon téléphone', "Tout son écran, à l'identique. À l'arrêt seulement.")}</div><button class="btn ghost" data-act="sheetx">Annuler</button>`);
+    sheet(`<h2>Sur l'écran de la moto</h2><p class="sub" style="margin:0">Motiq reste ton écran de départ. Tu peux en changer quand tu veux.</p><div class="card chl">${c('notre', '', signe, '#14181F', 'Motiq', 'Prochain virage, carte, essence et entretien.')}${c('natgo', 'aa', I.nav, COL.fuel, 'Waze ou Google Maps', 'Guidage, trafic et alertes, avec Android Auto.')}${c('natgo', 'map', I.route, '#1E8E3E', 'Itinéraire', 'Cherche une adresse ou suis une trace GPX.')}${c('natgo', 'mirror', I.cast, '#7A3FD1', 'Mon téléphone', "Tout son écran, à l'identique. À l'arrêt seulement.")}</div>${S.gmaps === false ? '' : `<p class="fine" style="margin:0">Lance un itinéraire dans Google Maps : Motiq le montre aussi sur la moto.${S.mu && S.mu.ok ? '' : '<button class="lien" data-act="mediaAsk">À autoriser une fois</button>'}</p>`}<button class="btn ghost" data-act="sheetx">Annuler</button>`);
   },
   notre() { A.sheetx(); if (S.conn === 'off') A.conn(); },
   natgo(k) { A.sheetx(); nat(k); },
   mediaAsk() {
     if (S.mu && S.mu.ok) { nat('mediaAccess'); return; }
-    sheet(`<h2>Titre de la musique</h2><p class="sub" style="margin:0">Android range ça dans « Accès aux notifications ». L'appli y lit seulement le titre en cours, jamais tes notifications.</p><p class="sub" style="margin:0">Interrupteur gris ? Ouvre les réglages Android de l'appli, touche les trois points en haut à droite, puis « Autoriser les paramètres restreints ».</p><div class="grp"><button class="btn pri" data-act="natgo" data-arg="mediaAccess">Ouvrir le réglage</button><button class="btn" data-act="sheetx">Plus tard</button></div>`);
+    sheet(`<h2>Musique et Google Maps</h2><p class="sub" style="margin:0">Android range ça dans « Accès aux notifications ». Motiq y lit le titre en cours et le guidage de Google Maps. Jamais tes messages.</p><p class="sub" style="margin:0">Interrupteur gris ? Ouvre les réglages Android de l'appli, touche les trois points en haut à droite, puis « Autoriser les paramètres restreints ».</p><div class="grp"><button class="btn pri" data-act="natgo" data-arg="mediaAccess">Ouvrir le réglage</button><button class="btn" data-act="sheetx">Plus tard</button></div>`);
   },
   natstop() { nat('stop'); },
   virT() { S.virage = S.virage === false; update(); },
+  gmT() { S.gmaps = S.gmaps === false; nat('navOn', S.gmaps); update(); if (S.gmaps && !(S.mu && S.mu.ok)) A.mediaAsk(); },
   conn() {
     T.err = '';
     if (NATIVE) { if (S.conn === 'off') { S.conn = 'busy'; T.cdet = ''; T.other = false; update(); nat('connect'); } else nat('stop'); return; }
@@ -3870,6 +3907,15 @@ window.__tdbMedia = o => {
   if (o.vol >= 0 && Date.now() - (T.volAt || 0) > 1500) { S.vol = o.vol; const v = $('#vol'); if (v) v.value = S.vol; }
   update();
 };
+window.__tdbNav = o => {
+  if (!NATIVE) return;
+  const t = (v, n) => String(v || '').slice(0, n), was = !!guide(), dessine = () => dashes.forEach(d => d.update());
+  T.nv = o && o.d && o.m >= 0 && o.e && o.k && o.at > 0 ? { d: t(o.d, 12), m: +o.m, r: t(o.r, 80), e: t(o.e, 12), k: t(o.k, 12), i: /^[0-9a-f]{1,8}$/.test(o.i) ? o.i : '', at: +o.at } : null;
+  clearTimeout(T.nvT); clearTimeout(T.nvX);
+  /* L'écran est déjà redessiné chaque seconde, avec la position : la distance suit. On ne dessine nous-mêmes qu'au début, à la fin, ou sans position. */
+  if (was || T.nv) T.nvT = setTimeout(dessine, was === !!guide() ? 1200 : 0);
+  if (T.nv) T.nvX = setTimeout(dessine, Math.max(1e3, T.nv.at + 131e3 - Date.now()));
+};
 window.__tdbPos = o => { if (!NATIVE || ONBIKE) return; S.pos = o && o.la ? o : null; addTrail(); dashes.forEach(d => d.update()); if (!o || Date.now() - (T.posAt || 0) > 3e4) { T.posAt = Date.now(); save(); } else pushNative(); };   /* la position part à la moto chaque seconde, mais n'est notée qu'une fois toutes les trente */
 window.__tdbWx = o => { if (NATIVE && !ONBIKE && o) { S.wx = o; update(); } };
 window.__tdbTripErr = k => { if (NATIVE && !ONBIKE) toast(k === 'perm' ? 'Autorise la position, puis touche encore « Démarrer un trajet »' : k === 'gps' ? 'Active la localisation du téléphone pour enregistrer' : 'Le GPS n\'a pas démarré'); };
@@ -3917,7 +3963,7 @@ function start(hotData) {
   nav();
   setTimeout(() => document.body.classList.remove('first'), 900);
   setInterval(tick, 15000);
-  if (NATIVE) { pushNative(); nat('ready'); }
+  if (NATIVE) { pushNative(); nat('navOn', S.gmaps !== false); nat('ready'); }
 }
 const hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(() => S);

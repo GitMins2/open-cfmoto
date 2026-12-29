@@ -1,6 +1,6 @@
 # Motiq : confidentialité et autorisations
 
-_Dernière mise à jour : 28 décembre 2026. Projet à relire avant toute diffusion._
+_Dernière mise à jour : 29 décembre 2026. Projet à relire avant toute diffusion._
 
 Motiq est une version modifiée d'OpenCfMoto (licence AGPL v3). Elle n'est ni l'appli d'origine, ni
 soutenue par ses auteurs.
@@ -62,11 +62,19 @@ mobiles actives pour la carte et la météo. Elle les rend quelques minutes apr�
 | Micro | Commande vocale d'Android Auto, quand tu touches « Vocal » | Non |
 | Notifications | Afficher qu'une connexion ou un trajet est en cours, avec un bouton d'arrêt, et tes rappels d'entretien | Recommandé |
 | Démarrage du téléphone | Reprogrammer tes rappels après un redémarrage | Accordée par Android |
-| Accès aux notifications | Lire le titre, l'artiste et la pochette du morceau en cours. Android ne propose pas d'autre moyen. Motiq ne lit aucune notification | Non |
+| Accès aux notifications | Lire le titre, l'artiste et la pochette du morceau en cours. Android ne propose pas d'autre moyen. Pendant que Motiq est affiché sur la moto, lire aussi le guidage de Google Maps, voir plus bas | Non |
 | Capture d'écran | Mode miroir. Android te demande ton accord à chaque fois | Non |
 | Affichage par-dessus les autres applis | Relancer Android Auto après un arrêt | Non |
 
 Si tu refuses une autorisation, l'appli s'ouvre quand même : seule la fonction concernée manque.
+
+## Le guidage de Google Maps
+
+Quand un itinéraire est lancé dans Google Maps, Motiq le montre sur l'écran de la moto : la flèche, la distance, la
+rue, l'heure d'arrivée et les kilomètres restants. Il les lit dans la notification de Google Maps, sur le téléphone,
+et seulement pendant que Motiq est affiché sur la moto. **Rien n'est gardé, rien n'est envoyé.** Les notifications des
+autres applis ne sont pas lues ; à partir d'Android 12, le téléphone ne nous donne même pas tes conversations. Pour
+couper : Réglages de l'écran ▸ Guidage de Google Maps.
 
 ## La carte des motards
 

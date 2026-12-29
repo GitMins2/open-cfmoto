@@ -14,17 +14,38 @@ import android.media.session.MediaSessionManager
 import android.media.session.PlaybackState
 import android.provider.Settings
 import android.service.notification.NotificationListenerService
+import android.service.notification.StatusBarNotification
 import android.view.KeyEvent
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 
 /**
- * Empty on purpose. Android only lets an app read "what is playing" if the rider allowed it as a
- * notification listener. We never read a notification: there is no code here to do it, and we leave at once so that Android neither sends us
- * any nor keeps the app alive for it. Reading the song title only needs the permission, not the link.
+ * Android only lets an app read "what is playing" if the rider allowed it as a notification listener. The song
+ * title only needs that permission, not the link: we leave at once, so that Android neither sends us any
+ * notification nor keeps the app alive for it.
+ *
+ * One exception: while our dashboard is on the bike, we stay to read the guidance of Google Maps ([TdbNav]).
+ * It is the only notification we look at. Conversations are refused in the manifest: from Android 12 on, the
+ * system does not even hand them to us.
  */
 class TdbMediaAccess : NotificationListenerService() {
     override fun onListenerConnected() {
+        if (!TdbNav.wants(this)) {
+            leave()
+            return
+        }
+        TdbNav.connected(this)
+        // Guidance started before we came: Maps may stay a minute without touching it.
+        try { activeNotifications?.forEach { TdbNav.onPosted(this, it) } } catch (_: Exception) {}
+    }
+
+    override fun onNotificationPosted(sbn: StatusBarNotification?) = TdbNav.onPosted(this, sbn)
+
+    override fun onNotificationRemoved(sbn: StatusBarNotification?) = TdbNav.onRemoved(sbn)
+
+    override fun onListenerDisconnected() = TdbNav.disconnected(this)
+
+    fun leave() {
         try { requestUnbind() } catch (_: Exception) {}
     }
 }

@@ -68,6 +68,10 @@ complete record):
   * 2026-12-29  Map drawn by the page itself from OpenFreeMap vector tiles: it turns with
                 the road, lights up the road ahead, names it, and announces the next bend
                 when it is sure. OpenStreetMap pictures are kept as a fallback.
+  * 2026-12-29  The bend banner shows the real curve and changes colour when a sharp bend is
+                close; every gauge shows what is left; pause and next on the bike screen;
+                weather that says what is coming; next turn and arrival of a route running in
+                Google Maps, read from its notification (TdbNav.kt).
 
 Weather data: MET Norway (https://api.met.no), licensed under CC BY 4.0.
 Vector map: OpenFreeMap (https://openfreemap.org), (c) OpenMapTiles (https://openmaptiles.org),

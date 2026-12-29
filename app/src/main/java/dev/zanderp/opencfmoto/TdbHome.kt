@@ -62,6 +62,7 @@ class TdbHome(
     private var lastPos = ""
     private var lastWeather = ""
     private var lastPerm = ""
+    private var lastNav = ""
     private var destroyed = false
     private var turn = 0
 
@@ -71,6 +72,7 @@ class TdbHome(
             // The position and the speed every second, like the GPS; the rest changes less often.
             publishTrip()
             publishPosition()
+            publishGuidance()
             if (++turn % 2 == 0) {
                 publish()
                 publishExtras()
@@ -204,6 +206,7 @@ class TdbHome(
         if (destroyed) return
         destroyed = true
         main.removeCallbacks(poll)
+        TdbNav.stop()
         TdbState.liveListener = null
         TdbState.inputListener = null
         try {
@@ -226,6 +229,19 @@ class TdbHome(
         publishPosition()
         lastPerm = ""
         publishPerm()
+        lastNav = ""
+        publishGuidance()
+    }
+
+    /** Guidance of Google Maps, for the preview on the phone. The bike gets it directly (see [TdbDashWeb]). */
+    private fun publishGuidance() {
+        TdbNav.sync(activity)
+        val w = web ?: return
+        if (!pageReady || destroyed) return
+        val guidance = TdbNav.json
+        if (guidance == lastNav) return
+        lastNav = guidance
+        try { w.evaluateJavascript("window.__tdbNav&&__tdbNav($guidance)", null) } catch (_: Exception) {}
     }
 
     /** A handlebar button or a tap on the bike's touchscreen (see [TdbState.input]): the page acts on it. */
@@ -490,6 +506,12 @@ class TdbHome(
                 val w = web
                 if (w != null) try { TdbShare.print(activity, w, title) } catch (e: Exception) { log("[TDB] print: $e") }
             }
+        }
+
+        /** Show the guidance of Google Maps on the bike, or do not even listen to it. */
+        @JavascriptInterface
+        fun navOn(on: Boolean) {
+            TdbNav.wanted = on
         }
 
         /** "play", "next" or "prev". */
