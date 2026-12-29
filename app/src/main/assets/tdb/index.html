@@ -1244,7 +1244,13 @@ const VC = (() => {
   }
   const VOULU = { class: 1, brunnel: 1, ramp: 1, oneway: 1, service: 1, name: 1, 'name:latin': 1, ref: 1 };
   const grand = l => { let a = 1e9, b = -1e9, c = 1e9, d = -1e9; for (let i = 0; i < l.length; i += 2) { a = Math.min(a, l[i]); b = Math.max(b, l[i]); c = Math.min(c, l[i + 1]); d = Math.max(d, l[i + 1]); } return b - a + d - c > 160; };   /* une piscine n'aide personne à se repérer */
-  const trait = (tr, l) => { if (!tr) return; tr.moveTo(l[0], l[1]); for (let i = 2; i < l.length; i += 2) tr.lineTo(l[i], l[i + 1]); };
+  /* Le tracé dessiné saute les points à moins de 2 m du précédent : l'œil ne voit rien, le dessin va plus vite */
+  const trait = (tr, l) => {
+    if (!tr) return;
+    let x = l[0], y = l[1];
+    tr.moveTo(x, y);
+    for (let i = 2; i < l.length; i += 2) if (i === l.length - 2 || Math.abs(l[i] - x) + Math.abs(l[i + 1] - y) >= 6) tr.lineTo(x = l[i], y = l[i + 1]);
+  };
   const monde = (t, l) => { const w = new Float64Array(l.length); for (let i = 0; i < l.length; i += 2) { w[i] = l[i] + t.x * E; w[i + 1] = l[i + 1] + t.y * E; } return w; };
 
   /* ----- Grille : retrouver les routes autour d'un point ----- */
@@ -1375,13 +1381,14 @@ const VC = (() => {
     for (const cote of [-1, 1]) {
       let L = b.L, i = b.i, sens = b.sens, x = X, y = Y, d = 0, n = 0, a = b.a;
       const xs = [], ys = [];
+      let coin = 0;   /* le plus grand angle d'un seul coup : un pâté de maisons en sens unique a des coins, un rond-point non */
       while (d < 420 && n++ < 60) {
         const k = sens > 0 ? i + 1 : i, nx = L.p[k * 2], ny = L.p[k * 2 + 1], q = Math.hypot(nx - x, ny - y) * m;
         /* le point de départ peut être au milieu d'un tronçon */
-        if (d > 25) { const l2 = (nx - x) ** 2 + (ny - y) ** 2, u = l2 ? Math.max(0, Math.min(1, ((X - x) * (nx - x) + (Y - y) * (ny - y)) / l2)) : 0; if (Math.hypot(X - x - u * (nx - x), Y - y - u * (ny - y)) < 4) {
+        if (d > 15) { const l2 = (nx - x) ** 2 + (ny - y) ** 2, u = l2 ? Math.max(0, Math.min(1, ((X - x) * (nx - x) + (Y - y) * (ny - y)) / l2)) : 0; if (Math.hypot(X - x - u * (nx - x), Y - y - u * (ny - y)) < 4) {
           const cx = xs.reduce((s, v) => s + v, 0) / xs.length, cy = ys.reduce((s, v) => s + v, 0) / ys.length, r = xs.map((v, z) => Math.hypot(v - cx, ys[z] - cy)), mn = Math.min(...r), mx = Math.max(...r);
-          return xs.length > 5 && mx / mn < 2.2 ? d + q * u : 0; } }
-        d += q; a = cap(nx - x, ny - y); x = nx; y = ny; xs.push(x); ys.push(y);
+          return xs.length > 5 && mx / mn < 2.4 && coin < 62 ? d + q * u : 0; } }
+        d += q; { const c = cap(nx - x, ny - y); if (n > 1) coin = Math.max(coin, ecart(a, c)); a = c; } x = nx; y = ny; xs.push(x); ys.push(y);
         const br = branches(x, y, a).filter(o => o.L.o && !o.contre && Math.abs(o.v) < 110 && o.L.c === b.L.c);
         if (!br.length) break;
         br.sort((p, q) => (q.v - p.v) * cote);
@@ -1474,13 +1481,14 @@ const VC = (() => {
   /* ----- Une position par seconde -----
      p : { la, lo, at, ac: précision en m, br: cap du GPS, v: km/h }. n garde la mémoire d'une position à l'autre.
      Règle d'or : au moindre doute, n.vir reste nul. Mieux vaut ne rien dire que se tromper. */
-  const depart = () => ({ x: 0, y: 0, at: 0, v: 0, h: null, vue: null, ax: 0, ay: 0, route: null, av: null, sur: 0, nom: null, vir: null, cand: null, rp: null });
+  const depart = () => ({ x: 0, y: 0, at: 0, v: 0, h: null, vue: null, ax: 0, ay: 0, route: null, av: null, sur: 0, nom: null, vir: null, cand: null, rp: null, att: 0 });
   function avance(n, p) {
     const [x, y] = unit(p.la, p.lo), m = mpu(p.la), neuf = !n.at, dt = neuf ? 0 : (p.at - n.at) / 1000;
     if (!neuf && dt <= 0 && x === n.x && y === n.y && n.tuil === version) return n;
     const dist = neuf ? 0 : Math.hypot(x - n.x, y - n.y) * m, v = p.v >= 0 ? p.v : dt <= 0 ? n.v : dt < 10 ? dist / dt * 3.6 : 0;
     const saut = !neuf && dt > 0 && dist > 45 + (Math.max(v, n.v) / 3.6 + 12) * dt * 1.5;   /* la position a sauté */
-    if (neuf || saut) { n.ax = x; n.ay = y; if (saut) { n.route = n.av = n.vir = n.cand = n.rp = null; n.sur = 0; if (!(p.br >= 0)) n.h = null; } }
+    if (neuf || saut) { n.ax = x; n.ay = y; if (saut) { n.route = n.av = n.vir = n.cand = n.rp = null; n.sur = 0; n.att = 5; if (!(p.br >= 0)) n.h = null; } }
+    else if (dt > 0 && n.att) n.att--;
     /* cap : celui du GPS dès 8 km/h, sinon le déplacement. À l'arrêt il ne bouge plus. */
     if (p.br >= 0 && v >= 8) n.h = p.br;
     else if (Math.hypot(x - n.ax, y - n.ay) * m > (v >= 8 ? 8 : 15)) n.h = cap(x - n.ax, y - n.ay);
@@ -1510,7 +1518,7 @@ const VC = (() => {
     const vu = n.vir || n.cand;
     let b = null;
     n.rp = null;
-    if (ok && n.sur >= 2 && v >= (n.vir ? 25 : 27) && !n.route.dans) {
+    if (ok && !n.att && n.sur >= 2 && v >= (n.vir ? 25 : 27) && !n.route.dans) {
       const l = virages(n.route, n.m).filter(z => z.s > 12);   /* celui où l'on est déjà ne compte plus */
       const z = l[0], bout = n.route.S[n.route.S.length - 1];
       const loin = Math.max(150, Math.min(600, v / 3.6 * 20));   /* pas plus de vingt secondes à l'avance */
@@ -1531,11 +1539,12 @@ const VC = (() => {
   function palette(jour, accent, teinte) {
     const t = teinte || null;
     if (jour) {
-      const a = clair(accent) > .42 ? mele(accent, '#000000', .3) : accent;   /* un jaune ou un blanc se perdrait sur le papier : on l'assombrit */
-      return { jour, a, fond: mele('#F4F3EF', accent, .02), ville: mele('#E7E7E3', accent, .02), bois: '#CFE3C3', eau: '#9FCFF2', rt: ['#4F5B70', '#4F5B70', '#5F6B7E', '#6D788A', '#8791A1', '#B3BAC5', '#CDD2D9'], tun: '#A9B1BD', tr: mele(a, '#7B8492', .55), bord: '#FFFFFF', tx: '#101319', hx: 'rgba(255,255,255,.92)' };
+      /* un orange, un jaune ou un blanc se perdrait sur le papier : il garde sa couleur, bordée de noir comme un panneau */
+      const a = accent, pale = clair(accent) > .42;
+      return { jour, a, vif: pale ? '#14171C' : '#FFFFFF', fl: clair(accent) > .5 ? '#14171C' : a, fond: mele('#F4F3EF', accent, .02), ville: mele('#E7E7E3', accent, .02), bois: '#CFE3C3', eau: '#9FCFF2', rt: ['#4F5B70', '#4F5B70', '#5F6B7E', '#6D788A', '#8791A1', '#B3BAC5', '#CDD2D9'], tun: '#A9B1BD', tr: mele(a, '#7B8492', .55), bord: pale ? '#14171C' : '#FFFFFF', tx: '#101319', hx: 'rgba(255,255,255,.92)' };
     }
     const d = c => t ? mele(c, t, .22) : c;
-    return { jour, a: accent, fond: d('#0B0E13'), ville: d('#12161D'), bois: d('#0E1B15'), eau: mele('#0D2438', t || [13, 36, 56], .08), rt: ['#8896AD', '#8896AD', '#75839A', '#647187', '#4C586B', '#333C4A', '#242B36'], tun: '#3A4453', tr: mele(accent, '#4B5565', .6), bord: '#05070A', tx: '#F2F4F8', hx: 'rgba(5,7,10,.9)' };
+    return { jour, a: accent, vif: clair(accent) > .42 ? '#14171C' : '#FFFFFF', fl: clair(accent) > .5 ? '#14171C' : accent, fond: d('#0B0E13'), ville: d('#12161D'), bois: d('#0E1B15'), eau: mele('#0D2438', t || [13, 36, 56], .08), rt: ['#8896AD', '#8896AD', '#75839A', '#647187', '#4C586B', '#333C4A', '#242B36'], tun: '#3A4453', tr: mele(accent, '#4B5565', .6), bord: '#05070A', tx: '#F2F4F8', hx: 'rgba(5,7,10,.9)' };
   }
   const LARG = [13, 12, 11, 10, 8.5, 5.5, 3];
   const alpha = (c, a) => { const [r, g, b] = hex(c); return `rgba(${r},${g},${b},${a})`; };
@@ -1582,7 +1591,7 @@ const VC = (() => {
       g.lineWidth = 25 * e; g.strokeStyle = de(pal.a, pal.jour ? .2 : .26); g.stroke(z);
       g.lineWidth = 17 * e; g.strokeStyle = de(pal.bord, 1); g.stroke(z);
       g.lineWidth = 12 * e; g.strokeStyle = de(pal.a, 1); g.stroke(z);
-      if (n.vir) { g.lineWidth = 4.5 * e; g.strokeStyle = '#FFFFFF'; g.stroke(chemin(n.vir.s, n.vir.e)); }
+      if (n.vir) { g.lineWidth = 4.5 * e; g.strokeStyle = pal.vif; g.stroke(chemin(n.vir.s, n.vir.e)); }
     }
     if (o.noms !== false) noms(g, v, n, pal, o, T, l, k);
     pion(g, v, pal, o, k);
@@ -1595,7 +1604,7 @@ const VC = (() => {
   }
   /* La moto : le point blanc du signe « Virage », avec une flèche quand le sens est connu */
   function pion(g, v, pal, o, k) {
-    const c = o.vieux ? '#8E8E93' : pal.a;
+    const c = o.vieux ? '#8E8E93' : pal.fl;
     g.save(); g.translate(v.px * k, v.py * k); g.scale(k, k);
     g.fillStyle = pal.jour ? 'rgba(16,19,25,.22)' : 'rgba(0,0,0,.5)'; g.beginPath(); g.arc(0, 0, 29, 0, 7); g.fill();
     g.fillStyle = '#FFFFFF'; g.beginPath(); g.arc(0, 0, 25, 0, 7); g.fill();
@@ -2435,6 +2444,9 @@ function suis() {
   const p = S.pos, c = p.la + ',' + p.lo + ',' + p.at + ',' + VC.ver();
   if (c === VT.cle) return;
   VT.cle = c;
+  /* Plus de position depuis quatre secondes et demie (tunnel, GPS coupé) : on retire l'annonce, elle ne vaut plus rien */
+  const q = p.la + ',' + p.lo + ',' + p.at;
+  if (q !== VT.pos) { VT.pos = q; clearTimeout(VT.perte); VT.perte = setTimeout(() => { if (NV.vir || NV.rp) { NV.vir = NV.rp = null; redraw(); } NV.cand = null; NV.sur = 0; }, 4500); }
   VC.avance(NV, { la: +p.la, lo: +p.lo, at: +p.at || Date.now(), ac: +p.ac || 0, br: p.br >= 0 ? +p.br : undefined, v: p.v >= 0 ? +p.v : S.kmh >= 0 ? S.kmh : undefined });
   VT.ech = VC.echelle(VT.ech, NV.v);
 }
@@ -2446,7 +2458,7 @@ function drawVec(d, W, run) {
   if (r && r.fin === 'bout') { const n = r.P.length - 2; vTuile(Math.floor(r.P[n] / VC.E), Math.floor(r.P[n + 1] / VC.E)); }
   const l = [...VT.st.values()], off = l.some(t => t.s === 'ko') && !l.some(t => t.s === 'load') && !VC.vues(v, NV.m).some(t => VC.tuiles.has(t[0] + '_' + t[1]));
   /* Une image par seconde au plus sur la moto : tout ce qui est redessiné part dans la vidéo */
-  const mise = [W, day, acc, th ? th.id : '', k.toFixed(3), off].join(), etat = [VT.cle, trail.length, !!NV.vir, p.at && Date.now() - p.at < 3e5].join(), now = performance.now(), pause = ONBIKE ? 950 : 300;
+  const mise = [W, day, acc, th ? th.id : '', k.toFixed(3), off].join(), etat = [VT.cle, trail.length, !!NV.vir, !!NV.rp, run, S.virage, p.at && Date.now() - p.at < 3e5].join(), now = performance.now(), pause = ONBIKE ? 950 : 300;
   if (mise === d.vm && etat === d.ve) return;
   if (mise === d.vm && now - d.vt < pause) { if (!d.vtm) d.vtm = setTimeout(() => { d.vtm = 0; redraw(); }, pause - (now - d.vt) + 5); return; }
   d.vm = mise; d.ve = etat; d.vt = now;
@@ -2476,15 +2488,21 @@ function rue(d, n, run) {
   if (place && d.ruep !== place) {
     d.ruep = place;
     const w = (d.mapW || 524) - 24 - (run ? $('.d-eta', d.bas).offsetWidth : 0) - (r ? i.offsetWidth + 12 : 0) - 42, g = d.cv.getContext('2d');
-    let t = 31;
-    for (; t > 19; t -= 2) {
-      g.font = '700 ' + t + 'px Inter, system-ui, sans-serif';
-      const m = n.n.split(/(?<=[ -])/).map(x => g.measureText(x).width * .97);
-      let l = 1, c = 0;
-      m.forEach(x => { if (c && c + x > w) { l++; c = 0; } c += x; });
-      if (Math.max(...m) <= w && l <= (t > 25 ? 1 : 2)) break;
-    }
-    b.style.fontSize = t + 'px';
+    const taille = x => {
+      for (let t = 31; t > 17; t -= 2) {
+        g.font = '700 ' + t + 'px Inter, system-ui, sans-serif';
+        const m = x.split(/(?<=[ -])/).map(q => g.measureText(q).width * .97);
+        let l = 1, c = 0;
+        m.forEach(q => { if (c && c + q > w) { l++; c = 0; } c += q; });
+        if (Math.max(...m) <= w && l <= (t > 25 ? 1 : 2)) return t;
+      }
+      return 0;
+    };
+    let t = taille(n.n), x = n.n;
+    /* trop long pour être lu d'un coup d'œil : on abrège comme sur les panneaux */
+    if (t < 23) { const c = n.n.replace(/^Avenue /, 'Av. ').replace(/^Boulevard /, 'Bd ').replace(/^Route départementale /i, 'Rte dép. ').replace(/^Route nationale /i, 'Rte nat. ').replace(/^Route /, 'Rte ').replace(/^Chemin /, 'Ch. ').replace(/^Faubourg /, 'Fg ').replace(/ (de|du|des) (Maréchal|Général|Président) /i, ' $1 $2 ').replace(/Général/i, 'Gal').replace(/Maréchal/i, 'Mal').replace(/Saint(e?)[- ]/g, 'St$1-'), u = taille(c); if (u > t) { t = u; x = c; } }
+    b.textContent = x;
+    b.style.fontSize = (t || 19) + 'px';
   }
   d.bas.classList.toggle('seul', !h);
   d.real.classList.toggle('nob', d.bas.hidden);

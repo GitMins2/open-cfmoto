@@ -34,6 +34,8 @@ class TripRecorder(private val appContext: Context) : LocationListener {
         val accuracyM: Int,
         val startedAt: Long = 0L,
         val idleMs: Long = 0L,
+        /** Time since the last position: a speed from before a tunnel is no longer a speed. */
+        val fixAgeMs: Long = 0L,
     )
 
     @Volatile var onStats: ((Stats) -> Unit)? = null
@@ -116,6 +118,7 @@ class TripRecorder(private val appContext: Context) : LocationListener {
         accuracyM = lastAccuracy,
         startedAt = startTime,
         idleMs = if (recording) SystemClock.elapsedRealtime() - activeAt else 0L,
+        fixAgeMs = if (lastFixAt > 0) SystemClock.elapsedRealtime() - lastFixAt else 0L,
     )
 
     override fun onLocationChanged(location: Location) {

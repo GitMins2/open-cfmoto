@@ -14,6 +14,9 @@ import org.json.JSONObject
  * ([TripRecorder.snapshot]). The page works out the week, the totals and the odometer from the list.
  */
 object TdbTrips {
+    /** Without a position for this long (tunnel, GPS switched off), the page shows no speed rather than an old one. */
+    private const val FIX_LOST_MS = 5_000L
+
     private class Ride(val start: Long, val km: Double, val minutes: Double, val maxKmh: Int)
 
     /**
@@ -129,7 +132,7 @@ object TdbTrips {
         return JSONObject()
             .put("rec", true)
             .put("start", s.startedAt)
-            .put("fix", s.hasFix)
+            .put("fix", s.hasFix && s.fixAgeMs < FIX_LOST_MS)
             .put("kmh", s.speedKmh)
             .put("km", km)
             .put("min", s.movingTimeMs / 60_000.0)
