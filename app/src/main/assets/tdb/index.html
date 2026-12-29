@@ -1588,10 +1588,10 @@ const VC = (() => {
     if (jour) {
       /* un orange, un jaune ou un blanc se perdrait sur le papier : il garde sa couleur, bordée de noir comme un panneau */
       const a = accent, pale = clair(accent) > .42;
-      return { jour, a, vif: pale ? '#14171C' : '#FFFFFF', fl: clair(accent) > .5 ? '#14171C' : a, fond: mele('#F4F3EF', accent, .02), ville: mele('#E7E7E3', accent, .02), bois: '#CFE3C3', eau: '#9FCFF2', rt: ['#4F5B70', '#4F5B70', '#5F6B7E', '#6D788A', '#8791A1', '#B3BAC5', '#CDD2D9'], tun: '#A9B1BD', tr: mele(a, '#7B8492', .55), bord: pale ? '#14171C' : '#FFFFFF', tx: '#101319', hx: 'rgba(255,255,255,.92)' };
+      return { jour, a, vif: clair(accent) > .5 ? '#14171C' : '#FFFFFF', fl: clair(accent) > .5 ? '#14171C' : a, fond: mele('#F4F3EF', accent, .02), ville: mele('#E7E7E3', accent, .02), bois: '#CFE3C3', eau: '#9FCFF2', rt: ['#4F5B70', '#4F5B70', '#5F6B7E', '#6D788A', '#8791A1', '#B3BAC5', '#CDD2D9'], tun: '#A9B1BD', tr: mele(a, '#7B8492', .55), bord: pale ? '#14171C' : '#FFFFFF', tx: '#101319', hx: 'rgba(255,255,255,.92)' };
     }
     const d = c => t ? mele(c, t, .22) : c;
-    return { jour, a: accent, vif: clair(accent) > .42 ? '#14171C' : '#FFFFFF', fl: clair(accent) > .5 ? '#14171C' : accent, fond: d('#0B0E13'), ville: d('#12161D'), bois: d('#0E1B15'), eau: mele('#0D2438', t || [13, 36, 56], .08), rt: ['#8896AD', '#8896AD', '#75839A', '#647187', '#4C586B', '#333C4A', '#242B36'], tun: '#3A4453', tr: mele(accent, '#4B5565', .6), bord: '#05070A', tx: '#F2F4F8', hx: 'rgba(5,7,10,.9)' };
+    return { jour, a: accent, vif: clair(accent) > .5 ? '#14171C' : '#FFFFFF', fl: clair(accent) > .5 ? '#14171C' : accent, fond: d('#0B0E13'), ville: d('#12161D'), bois: d('#0E1B15'), eau: mele('#0D2438', t || [13, 36, 56], .08), rt: ['#8896AD', '#8896AD', '#75839A', '#647187', '#4C586B', '#333C4A', '#242B36'], tun: '#3A4453', tr: mele(accent, '#4B5565', .6), bord: '#05070A', tx: '#F2F4F8', hx: 'rgba(5,7,10,.9)' };
   }
   const LARG = [13, 12, 11, 10, 8.5, 5.5, 3];
   const alpha = (c, a) => { const [r, g, b] = hex(c); return `rgba(${r},${g},${b},${a})`; };
@@ -1623,7 +1623,7 @@ const VC = (() => {
     for (const [c, f] of [['ville', pal.ville], ['bois', pal.bois], ['eau', pal.eau]]) { g.fillStyle = f; for (const t of l) if (t[c]) { place(t); g.fill(t[c]); } }
     g.strokeStyle = pal.eau; for (const t of l) if (t.riv) { place(t); g.lineWidth = 4 * larg * k / T.q; g.stroke(t.riv); }
     g.strokeStyle = pal.tun; for (const t of l) if (t.tun) { place(t); g.lineWidth = 4 * larg * k / T.q; g.stroke(t.tun); }
-    for (let c = v.mpp > 2 ? 5 : 6; c >= 0; c--) { g.strokeStyle = pal.rt[c]; g.lineWidth = LARG[c] * larg * k / T.q; for (const t of l) if (t.rt[c]) { place(t); g.stroke(t.rt[c]); } }
+    for (let c = v.mpp > 1.2 ? 5 : 6; c >= 0; c--) { g.strokeStyle = pal.rt[c]; g.lineWidth = LARG[c] * larg * k / T.q; for (const t of l) if (t.rt[c]) { place(t); g.stroke(t.rt[c]); } }
     g.setTransform(1, 0, 0, 1, 0, 0);
     /* la trace déjà faite, au second plan */
     if (o.trace && o.trace.length > 1) { g.beginPath(); o.trace.forEach((p, i) => { const x = T.X(p[0], p[1]), y = T.Y(p[0], p[1]); if (i) g.lineTo(x, y); else g.moveTo(x, y); }); g.lineTo(v.px * k, v.py * k); g.strokeStyle = pal.tr; g.globalAlpha = .75; g.lineWidth = 7 * larg * k; g.stroke(); g.globalAlpha = 1; }
