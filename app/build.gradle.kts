@@ -29,10 +29,10 @@ android {
         applicationId = tdbAppId
         minSdk = 29
         targetSdk = 36
-        versionCode = 78
+        versionCode = 79
         versionName = "2.0.18"
         // Marks every build as the modified version (About screen, logs, problem reports).
-        versionNameSuffix = "-tdb16"
+        versionNameSuffix = "-tdb17"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 

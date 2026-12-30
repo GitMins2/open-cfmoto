@@ -6,6 +6,7 @@ package dev.zanderp.opencfmoto
 
 import android.content.ComponentName
 import android.content.Context
+import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.media.AudioManager
 import android.media.MediaMetadata
@@ -55,6 +56,19 @@ object TdbMedia {
     private const val STEPS = 10
     private const val COVER_PX = 320f
 
+    @Volatile private var declared: Boolean? = null
+
+    /**
+     * False when this build has no notification listener in its manifest (see src/debug): then there is nothing the
+     * rider could allow, and the page says so instead of sending them to an Android setting without us in it.
+     */
+    fun possible(context: Context): Boolean = declared ?: try {
+        context.packageManager.getServiceInfo(ComponentName(context, TdbMediaAccess::class.java), 0)
+        true
+    } catch (_: PackageManager.NameNotFoundException) {
+        false
+    }.also { declared = it }
+
     fun allowed(context: Context): Boolean {
         val list = Settings.Secure.getString(context.contentResolver, "enabled_notification_listeners") ?: return false
         val me = ComponentName(context, TdbMediaAccess::class.java)
@@ -78,12 +92,13 @@ object TdbMedia {
         }
     }
 
-    /** `{"ok":permission,"t":title,"a":artist,"app":name,"art":cover id,"on":playing,"vol":0..10}` */
+    /** `{"ok":permission,"no":true when this build cannot ask for it,"t":title,"a":artist,"app":name,"art":cover id,"on":playing,"vol":0..10}` */
     fun json(context: Context): String {
         val audio = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
         val (volume, max) = MediaButtonBridge.volumeLevels(context)
         val out = JSONObject()
             .put("ok", allowed(context))
+            .put("no", !possible(context))
             .put("vol", Math.round(volume * STEPS / max.coerceAtLeast(1).toFloat()))
         val c = controller(context)
         if (c == null) return out.put("on", audio.isMusicActive).toString()

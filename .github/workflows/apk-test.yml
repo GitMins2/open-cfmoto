@@ -3,6 +3,9 @@
 #
 #   * every push to the `tableau-de-bord` branch: builds the debug APK and attaches it to the run
 #     (Actions tab → the run → "Artifacts");
+#     two files: tableau-de-bord-moto.apk is the one to download on the phone; the "-test" one also reads the
+#     notifications (song title, Google Maps guidance), so Google Play Protect blocks it unless it is installed
+#     with a USB cable;
 #   * started by hand ("Run workflow") with "publier" ticked: also publishes the APK as a "test"
 #     pre-release, which gives a direct download link that is easy to open on the phone.
 #     Manual start only shows up once this file is on the repository's default branch.
@@ -129,6 +132,8 @@ jobs:
             "$BT/aapt2" dump badging "$APK" | grep -E "^(package|sdkVersion|targetSdkVersion|minSdkVersion|application-debuggable|testOnly|native-code|application-label:|uses-library|uses-feature)" || true
             echo "---- manifeste"
             "$BT/aapt2" dump xmltree "$APK" --file AndroidManifest.xml | grep -i -E "testOnly|debuggable|sharedUser|authorities|extractNativeLibs|E: (permission|provider|uses-library|uses-sdk|processes)" || true
+            echo "---- what Google Play Protect refuses in an app downloaded with a browser (empty is good)"
+            "$BT/aapt2" dump xmltree "$APK" --file AndroidManifest.xml | grep -o -E "BIND_NOTIFICATION_LISTENER_SERVICE|BIND_ACCESSIBILITY_SERVICE|RECEIVE_SMS|READ_SMS" | sort -u || true
             echo "---- signature"
             "$BT/apksigner" verify --verbose --print-certs --min-sdk-version 29 "$APK" 2>&1 | head -30 || true
             echo "---- contenu"
