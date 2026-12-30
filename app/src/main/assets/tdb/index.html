@@ -2514,8 +2514,8 @@ const PLAN = (() => {
     }
     /* Cadre une liste de points [[x, y], …] dans la partie visible */
     function montre(l, ms, zmax, marge) {
-      if (!l.length) return; const xs = l.map(p => p[0]), ys = l.map(p => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), M = marge || 60;
-      const s = Math.min((v.w - 2 * M) / Math.max(1, x1 - x0), (v.h - v.bas - 2 * M) / Math.max(1, y1 - y0)); vers((x0 + x1) / 2, (y0 + y1) / 2, Math.min(zmax || 15, Math.log2(s) + 18), ms);
+      if (!l.length) return; const xs = l.map(p => p[0]), ys = l.map(p => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), M = marge || 60, D = 44;   /* D : la place des boutons, à droite */
+      const s = Math.min((v.w - 2 * M - D) / Math.max(1, x1 - x0), (v.h - v.bas - 2 * M) / Math.max(1, y1 - y0)); const z = Math.min(zmax || 15, Math.log2(s) + 18); vers((x0 + x1) / 2 + D / 2 / ech(z), (y0 + y1) / 2, z, ms);
     }
     function taille() { const r = host.getBoundingClientRect(); if (!r.width || (r.width === v.w && r.height === v.h)) return; v.w = r.width; v.h = r.height; pose(); demande(0); }
     const obs = new ResizeObserver(taille); obs.observe(host); taille();
