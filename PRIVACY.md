@@ -6,6 +6,13 @@
 > Maps, on the phone, and only while Motiq is on the bike. **Nothing is stored, nothing is sent.** Notifications
 > from other apps are not read; from Android 12 on, the phone does not even hand us your conversations. It uses
 > the access already granted for the song title, and can be switched off in the settings of the bike screen.
+>
+> **Other riders on the map (Motiq only):** switched off for now. Both features need a small server that is not
+> plugged in yet; while `app/src/main/assets/tdb/serveur.json` is empty, nothing is sent. What they will send, to
+> whom and for how long is written in [CONFIDENTIALITE.md](CONFIDENTIALITE.md).
+>
+> **Fuel prices (Motiq only):** opening the Map tab sends the place, rounded to about 1 km, to the open data site of
+> the French Ministry for the Economy (data.economie.gouv.fr).
 
 # OpenCfMoto — Privacy & Permissions
 

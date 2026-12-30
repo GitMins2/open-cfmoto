@@ -708,8 +708,8 @@ input[type=range].vol{max-width:none}
 .tmm i{background:var(--k,rgba(20,20,24,.58))}
 .tma{position:absolute;left:8px;top:8px;padding:4px 10px;border-radius:11px;background:#FFFFFF;color:#000000;font-size:12px;font-weight:700}
 .tma[hidden]{display:none}
-.tmc b{display:flex;align-items:center;gap:6px}
-.tmc b svg{flex:none;color:var(--tx2)}
+.tmc>b{display:flex;align-items:center;gap:6px}
+.tmc>b svg{flex:none;color:var(--tx2)}
 .tmc small{line-height:1.25}
 /* Texte posé directement sur le décor : une ombre douce le garde lisible au-dessus d'une vague, d'une dune ou d'un soleil */
 #phone.themed .h1,#phone.themed .sub,#phone.themed .fine,#phone.themed .lbl,#phone.themed .tmc b,#phone.themed .tmc small,#phone.themed .tmn b{text-shadow:0 1px 2px rgba(0,0,0,.6),0 0 12px rgba(0,0,0,.4)}
@@ -731,7 +731,7 @@ input[type=range].vol{max-width:none}
 .tmm i{border-radius:10px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.13),inset 0 1px 0 rgba(255,255,255,.16)}
 .tmm i:first-child{background:var(--c);box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
 .tmp em{position:absolute;right:8px;top:8px;display:flex;align-items:center;gap:4px;padding:4px 9px;border-radius:11px;background:rgba(0,0,0,.62);font-style:normal;font-size:12px;font-weight:600;color:#FFFFFF}
-.tmc b{font-size:16px;font-weight:600;margin-top:6px}
+.tmc>b{font-size:16px;font-weight:600;margin-top:6px}
 .tmc small{font-size:13px;color:var(--tx3)}
 .tmn{display:flex;flex-direction:column;align-items:flex-end;gap:2px;padding-bottom:3px;text-align:right;white-space:nowrap;flex:none}
 .tmn b{font-size:16px;font-weight:600}
@@ -1082,7 +1082,7 @@ button.row{text-align:left}
 /* Choix du décor au premier lancement */
 .tmg.ob{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 10px}
 .tmg.ob .tmp{aspect-ratio:1;border-radius:20px}
-.tmg.ob b{justify-content:center;font-size:14px;width:100%}
+.tmg.ob .tmc>b{justify-content:center;font-size:18px;width:100%}
 .tmp.ph{display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.1)}
 /* Jauges : des pavés penchés, comme la jauge d'essence d'un compteur de moto. --n pavés, --g entre deux. */
 .fbar,.rgl,.d-fbar,.d-gauge{--n:12;--g:3px;border-radius:2px;transform:skewX(-20deg);-webkit-mask:linear-gradient(90deg,#000 calc(100% - var(--g)),transparent 0) 0 0/calc((100% + var(--g))/var(--n)) 100%;mask:linear-gradient(90deg,#000 calc(100% - var(--g)),transparent 0) 0 0/calc((100% + var(--g))/var(--n)) 100%}
@@ -1123,19 +1123,19 @@ html #phone .dash{--card:rgba(24,24,28,.8)}
 .sh h2,.enth h3,.fuel h3,.mempty h2,.msh h2{font:700 31px/1 var(--fd);letter-spacing:0;text-wrap:balance}
 .enth h3{margin:4px 0 13px}
 .fuel h3{margin-top:5px}
-.fbig,.kmr b,.lv3 b,.tri3 b,.cad>b,.gowx em,.ckm b,.tmn b,.fbig small,.kmr small,.tri3 small,.cad .ech{font-family:var(--fd);letter-spacing:0}
+.fbig,.kmr b,.lv3 b,.tri3 b,.ent .cad>b,.gowx em,.ckm b,.tmn b,.fbig small,.kmr small,.tri3 small,.ent .cad .ech{font-family:var(--fd);letter-spacing:0}
 .fbig{font-size:66px;line-height:.92;margin-top:6px}
 .fbig small{font-size:26px;font-weight:600;margin-left:2px}
 .kmr b{font-size:46px;line-height:.95}.kmr small{font-size:23px}
 .lv3 b{font-size:46px;line-height:.95}
 .tri3 b{font-size:34px;line-height:1}.tri3 small{font-size:21px}
 .ckm b{font-size:33px;line-height:1}
-.cad>b{font-size:54px;top:36.500%}.cad.lg>b{font-size:43px;top:41.500%}.cad>span{top:79%}
+.ent .cad>b{font-size:54px;top:36.500%}.ent .cad.lg>b{font-size:43px;top:41.500%}.ent .cad>span{top:79%}
 .row>b{font-weight:600}
 .row.two .amt{font:600 22px/1.1 var(--fd)}.row.two .amt small{font:500 13px/1.2 var(--f)}
 
 /* ----- Chiffres qui roulent : une colonne de 0 à 9 par chiffre. Le vrai nombre reste écrit, pour les lecteurs d'écran. ----- */
-.rou{display:inline-flex;line-height:1;white-space:pre}
+.rou{display:inline-flex;line-height:1;white-space:pre;font-variant-numeric:normal}
 .rou>span{display:inline-block;width:0;overflow:hidden;opacity:0;white-space:nowrap}
 .rou>s{text-decoration:none}
 .rou>i{display:block;height:1em;width:var(--l);overflow:hidden;font-style:normal;transition:width .5s cubic-bezier(.2,.8,.2,1)}
@@ -1207,7 +1207,8 @@ html:not(.clair) .seg::before{background:#3A3E47;box-shadow:none}
 .stick.on{background:color-mix(in srgb,var(--fo) 94%,transparent);box-shadow:0 1px 0 rgba(var(--en),.08)}
 .foot{background:linear-gradient(to bottom,transparent,var(--fo) 34px)}
 .dots i{background:rgba(var(--en),.2)}.dots i.on{background:var(--tx)}
-#phone.tabbed::after{display:none}
+#phone.tabbed::after{height:36px;bottom:calc(var(--tb) - 15px);background:linear-gradient(to top,var(--fd2,var(--fo)) 26%,transparent)}
+#phone.encarte{--fd2:var(--su)}
 
 /* ----- Barre d'onglets : une route, avec un virage là où tu es ----- */
 #phone{--tb:76px}
@@ -1229,6 +1230,8 @@ html:not(.clair) .seg::before{background:#3A3E47;box-shadow:none}
 #fondh{position:absolute;left:0;right:0;top:0;height:min(46%,390px);z-index:-1;overflow:hidden;background:#07080A;visibility:hidden}
 #phone.avh #fondh{visibility:visible}
 #fondh::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,6,8,.72),rgba(5,6,8,.12) 40%,rgba(5,6,8,.42))}
+/* le soleil du décor « Néon » passe derrière le nom de la moto : plus sombre, le nom reste lisible */
+#fondh .ne-sun{filter:brightness(.56) saturate(1.2)}#fondh .ne-halo{opacity:.5}
 #screen{padding:16px 16px 16px}
 .col{gap:12px}.grp{gap:12px}
 .home .hero{display:flex;flex-direction:column;gap:22px;padding:0 4px 58px}
@@ -1240,6 +1243,9 @@ html:not(.clair) .seg::before{background:#3A3E47;box-shadow:none}
 .nappe{flex:1;display:flex;flex-direction:column;gap:12px;margin:0 -16px;padding:0 16px;background:linear-gradient(var(--fo),var(--fo)) 0 0/100% calc(100% + 200px) no-repeat;position:relative}
 #phone.tabbed .home .nappe{margin-bottom:calc((var(--tb) + 18px)*-1);padding-bottom:calc(var(--tb) + 18px)}
 .nappe>*{position:relative}
+/* une seule entrée, la même au lancement et ensuite : sinon tout clignote une seconde après l'ouverture */
+.nappe>.fd{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
+.nappe>.fd:nth-child(2){animation-delay:.05s}.nappe>.fd:nth-child(3){animation-delay:.1s}.nappe>.fd:nth-child(n+4){animation-delay:.15s}
 .nappe>[data-r]:empty{display:none!important}
 .nappe>.prem{margin-top:-40px}
 /* La route du moment : un panneau. Sa couleur dit si l'on y va. */
@@ -1299,6 +1305,7 @@ html:not(.clair) .seg::before{background:#3A3E47;box-shadow:none}
 .enth{align-items:center}
 .cad svg [stroke="#FFFFFF"]{stroke:currentColor}
 .cad{color:inherit}.nuit .cad,.dash .cad{color:#FFFFFF}
+.dash .cad .ab{stroke:#101216;stroke-width:13}.dash .cad .ab+path{stroke-width:6.500}
 .lg2 .rgl{flex:1}
 .alertc{background:color-mix(in srgb,var(--waf) 16%,var(--su));box-shadow:none}
 .alertc::after{display:none}
@@ -1321,7 +1328,7 @@ html:not(.clair) .seg::before{background:#3A3E47;box-shadow:none}
 #phone.themed .h1,#phone.themed .sub,#phone.themed .fine,#phone.themed .lbl,#phone.themed .tmc b,#phone.themed .tmc small,#phone.themed .tmn b{text-shadow:none}
 .tmc[aria-pressed="true"] .tmp,.walls button[aria-pressed="true"] i,.sw button[aria-pressed="true"] i{box-shadow:0 0 0 3px var(--fo),0 0 0 6px var(--tx)}
 .walls button[aria-pressed="true"]{color:var(--tx)}
-.tmc b{font:700 21px/1.1 var(--fd)}
+.tmc>b{font:700 21px/1.1 var(--fd)}
 .tmo .rv b{color:var(--tx)}
 .mico.tmi{background:var(--card2);color:var(--tx)}
 .tmn b{font-size:22px;line-height:1}
@@ -1331,7 +1338,7 @@ html:not(.clair) .seg::before{background:#3A3E47;box-shadow:none}
 /* ----- Un bloc touché s'ouvre en grand : la feuille part de lui ----- */
 .sh.de{animation:none}
 @media (prefers-reduced-motion:reduce){.rou>i::before,.rtj .c1,.rjr .c1{animation:none;transition:none}}
-@media (max-width:389px){.fbig{font-size:58px}.h1{font-size:42px}.h1.xl{font-size:40px}.gotx b,.gowx em{font-size:39px}.fa.l>b{font-size:68px}.fa>b{font-size:41px}.cad>b{font-size:47px}.cad.lg>b{font-size:38px}.tri3 b{font-size:31px}}
+@media (max-width:389px){.fbig{font-size:58px}.h1{font-size:42px}.h1.xl{font-size:40px}.gotx b,.gowx em{font-size:39px}.fa.l>b{font-size:68px}.fa>b{font-size:41px}.ent .cad>b{font-size:47px}.ent .cad.lg>b{font-size:38px}.tri3 b{font-size:31px}}
 @media (max-height:700px){#phone{--tb:70px}#tabs{padding:13px 4px 5px;bottom:0}.home .hero{gap:12px;padding-bottom:52px}.goh{padding:18px 20px 14px}.fa.l>b{font-size:62px}.nom{font-size:clamp(36px,calc(100cqw/(var(--n)*.44)),76px)}}
 
 /* ----- Carte : le plan prend tout l'écran, une feuille se tire du bas ----- */
@@ -1390,6 +1397,7 @@ html:not(.clair) .seg::before{background:#3A3E47;box-shadow:none}
 .pl-z button{border-radius:0;box-shadow:none;height:46px}
 .pl-z button+button{border-top:1px solid rgba(var(--en),.09)}
 .pl-att{position:absolute;left:12px;z-index:4;bottom:calc(var(--fb,0px) + 8px);font-size:10.500px;font-weight:500;color:#4C525C;text-shadow:0 0 3px #FFFFFF,0 0 3px #FFFFFF;pointer-events:none}
+html:not(.clair) .pl-r>button,html:not(.clair) .pl-z,html:not(.clair) .pl-ch{box-shadow:0 0 0 1px rgba(255,255,255,.12),0 2px 12px rgba(0,0,0,.4)}
 html:not(.clair) .pl-att{color:#A0A6B1;text-shadow:0 0 3px #0B0D11,0 0 3px #0B0D11}
 /* La feuille du bas */
 .pl-f{position:absolute;left:0;right:0;bottom:0;z-index:6;display:flex;flex-direction:column;height:var(--fh,200px);background:var(--su);border-radius:28px 28px 0 0;box-shadow:0 -6px 30px rgba(0,0,0,.16);touch-action:none}
@@ -1430,9 +1438,9 @@ html:not(.clair) .pl-att{color:#A0A6B1;text-shadow:0 0 3px #0B0D11,0 0 3px #0B0D
 .pl-co>.fine{margin:12px 0 2px}
 .plt h2{font:700 33px/1 var(--fd);margin-top:6px}
 .plt p{font-size:16px;line-height:1.42;color:var(--tx2);margin:7px 0 14px}
-.plc{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 6px;padding:14px 18px;border-radius:22px;background:var(--tx);color:var(--inv)}
+.plc{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 12px;margin:8px 0 6px;padding:14px 18px;border-radius:22px;background:var(--tx);color:var(--inv)}
 .plc span{display:block;font-size:14px;font-weight:600;opacity:.8}
-.plc b{display:block;font:700 46px/.95 var(--fd);letter-spacing:.06em;margin-top:3px}
+.plc b{display:block;font:700 clamp(34px,10.4vw,44px)/.95 var(--fd);letter-spacing:.06em;margin-top:3px;white-space:nowrap}
 .plc button{min-height:44px;padding:0 18px;border-radius:22px;background:color-mix(in srgb,var(--inv) 20%,transparent);color:inherit;font-size:15px;font-weight:600}
 .plo{list-style:none;margin:0 0 14px;padding:0;display:flex;flex-direction:column;gap:10px}
 .plo li{display:flex;align-items:center;gap:12px;font-size:16px;line-height:1.3}
@@ -2313,14 +2321,16 @@ const PLAN = (() => {
     function noms(g, d, l, la) {
       g.setTransform(k, 0, 0, k, 0, 0); g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
       const s = ech(d.zo), mis = [], libre = b => b[0] > 2 && b[1] > 2 && b[0] + b[2] < d.W - 2 && b[1] + b[3] < d.H - 2 && !mis.some(q => b[0] < q[0] + q[2] + 7 && b[0] + b[2] + 7 > q[0] && b[1] < q[1] + q[3] + 5 && b[1] + b[3] + 5 > q[1]);
+      if (o.evite) for (const [x, y, gauche, haut, droite, bas] of o.evite()) { const X = (x - d.x) * s + d.W / 2, Y = (y - d.y) * s + d.H / 2; mis.push([X - gauche, Y - haut, gauche + droite, haut + bas]); }
       const lieux = [], vus = new Set();
       for (const q of l) for (const p of q.t.P || []) { const T = 2 ** (Z - q.z), r = RG[p.c]; if (r === undefined || vus.has(p.n + r) || r > (d.zo < 9 ? 1 : d.zo < 11 ? 2 : d.zo < 12.6 ? 3 : d.zo < 14 ? 5 : 6)) continue; vus.add(p.n + r); lieux.push({ n: p.n, r, k: p.r || 9, X: (p.x * T - d.x) * s + d.W / 2, Y: (p.y * T - d.y) * s + d.H / 2 }); }
       lieux.sort((a, b) => a.r - b.r || a.k - b.k);
       for (const p of lieux) {
         const t = [pente([[7, 13], [11, 19], [14, 24]], d.zo), pente([[8, 11], [11, 15], [14, 20]], d.zo), pente([[10, 11.5], [13, 14.5], [15, 17]], d.zo), 13, 12.5, 12, 11.5][p.r];
         g.font = (p.r < 2 ? '700 ' : '600 ') + t + 'px Inter, system-ui, sans-serif';
-        const w = g.measureText(p.n).width, b = [p.X - w / 2, p.Y - t * .62, w, t * 1.24];
-        if (!libre(b)) continue;
+        const w = g.measureText(p.n).width; let b = null;
+        for (const dy of p.r < 3 ? [0, 14, 24, -14] : [0, 12]) { const q = [p.X - w / 2, p.Y + dy - t * .62, w, t * 1.24]; if (libre(q)) { b = q; p.Y += dy; break; } }
+        if (!b) continue;
         g.lineWidth = 3.6; g.strokeStyle = pal.hx; g.strokeText(p.n, p.X, p.Y); g.fillStyle = p.r < 3 ? pal.tx : pal.tx2; g.fillText(p.n, p.X, p.Y); mis.push(b);
       }
       if (d.zo < 10.6) return;
@@ -2352,11 +2362,14 @@ const PLAN = (() => {
     function stop() { cancelAnimationFrame(glisse); cancelAnimationFrame(anim); glisse = anim = 0; }
     function zoome(z, px, py) { const [x, y] = depuis(px, py); v.zo = borne(z, o.zoMin || ZMIN, ZMAX); const s = ech(v.zo); v.x = x - (px - v.w / 2) / s; v.y = y - (py - cy()) / s; cadre(); }
     function cadre() { v.y = borne(v.y, 0, W); v.x = borne(v.x, 0, W); if (o.limite) { const b = o.limite; v.x = borne(v.x, b[0], b[2]); v.y = borne(v.y, b[1], b[3]); } }
-    host.addEventListener('pointerdown', e => { if (e.target.closest('button,a,input,.pl-non')) return; stop(); try { host.setPointerCapture(e.pointerId); } catch (x) {} doigts.set(e.pointerId, local(e)); [lx, ly, ld] = milieu(); if (doigts.size === 1) { tx = lx; ty = ly; boug = 0; } vx = vy = 0; lt = performance.now(); geste = true; if (o.pris) o.pris(); });
+    /* Un doigt posé sur un prix ou un motard déplace la carte aussi ; s'il ne bouge pas, c'est le repère qui reçoit la touche. */
+    let repere = false, finG = 0; const prends = id => { try { host.setPointerCapture(id); } catch (x) {} };
+    host.addEventListener('click', e => { if (performance.now() - finG < 300 && !e.target.closest('.pl-non')) { e.stopPropagation(); e.preventDefault(); } }, true);
+    host.addEventListener('pointerdown', e => { if (e.target.closest('.pl-non')) return; const rp = !!e.target.closest('button'); stop(); if (!rp) prends(e.pointerId); doigts.set(e.pointerId, local(e)); [lx, ly, ld] = milieu(); if (doigts.size === 1) { tx = lx; ty = ly; boug = 0; repere = rp; } else for (const id of doigts.keys()) prends(id); vx = vy = 0; lt = performance.now(); geste = true; if (o.pris) o.pris(); });
     host.addEventListener('pointermove', e => {
       if (!doigts.has(e.pointerId)) return;
       doigts.set(e.pointerId, local(e)); const [x, y, d] = milieu(), t = performance.now(), dt = Math.max(1, t - lt);
-      boug = Math.max(boug, Math.hypot(x - tx, y - ty)); if (doigts.size === 1 && boug < 6) { return; }
+      boug = Math.max(boug, Math.hypot(x - tx, y - ty)); if (doigts.size === 1 && boug < 6) { return; } if (repere) { repere = false; prends(e.pointerId); }
       const s = ech(v.zo); v.x -= (x - lx) / s; v.y -= (y - ly) / s; cadre();
       if (d && ld) { zoome(v.zo + Math.log2(d / ld), x, y); boug = 99; }
       vx = vx * .6 + (x - lx) / dt * .4; vy = vy * .6 + (y - ly) / dt * .4; lx = x; ly = y; ld = d; lt = t; change();
@@ -2364,7 +2377,8 @@ const PLAN = (() => {
     const fin = e => {
       if (!doigts.delete(e.pointerId)) return;
       if (doigts.size) { [lx, ly, ld] = milieu(); return; }
-      geste = false;
+      geste = false; if (boug >= 6) finG = performance.now();
+      if (repere) { repere = false; demande(0); return; }
       if (boug < 6 && e.type === 'pointerup') { const t = performance.now(), [px, py] = local(e); if (t - tap < 320) { tap = 0; vers(null, null, Math.round(v.zo + 1), 260, [px, py]); } else { tap = t; if (o.touche) o.touche(px, py); } return; }
       if (performance.now() - lt < 60 && Math.hypot(vx, vy) > .15 && !o.calme()) { let p = performance.now(); const f = t => { const dt = Math.min(40, t - p); p = t; const s = ech(v.zo); v.x -= vx * dt / s; v.y -= vy * dt / s; cadre(); const q = Math.pow(.994, dt); vx *= q; vy *= q; change(); glisse = Math.hypot(vx, vy) > .02 ? requestAnimationFrame(f) : (demande(0), 0); }; glisse = requestAnimationFrame(f); }
       else demande(0);
@@ -2469,6 +2483,7 @@ const ict = (d, k, s = 20) => `<i class="ict" style="--k:${k}" aria-hidden="true
 I.map = 'M9 4L3.500 6v14L9 18l6 2 5.500-2V4L15 6zM9 4v14M15 6v14';
 I.cible = 'M12 7.500a4.500 4.500 0 1 0 0 9 4.500 4.500 0 0 0 0-9zM12 2.500v3M12 18.500v3M2.500 12h3M18.500 12h3';
 I.virage = 'M7 20.500c0-5 3-6 5.500-7.500s4.500-3 3.500-6-5-2.500-5-3.500';
+I.potes = 'M9 11.200a3.600 3.600 0 1 0 0-7.200 3.600 3.600 0 0 0 0 7.200zM2.500 20c.6-3.600 3.200-5.400 6.500-5.400s5.900 1.800 6.500 5.400M15.800 4.300a3.600 3.600 0 0 1 0 6.600M18 14.900c1.900.8 3.100 2.500 3.500 5.100';
 I.pompe = 'M5 20V5.500A1.500 1.500 0 0 1 6.500 4h6A1.500 1.500 0 0 1 14 5.500V20M3.500 20h12M7.500 7.500h4v3.500h-4zM14 11h1.500a1.500 1.500 0 0 1 1.500 1.500V16a1.500 1.500 0 0 0 3 0V9.500L17 6.500';
 const TABS = [['home', 'Accueil', I.home], ['carte', 'Carte', I.map], ['moto', 'Ma moto', I.wrench], ['trips', 'Trajets', I.bars]];
 /* Quatre tuiles, et chacune ouvre vraiment quelque chose. k : ce que fait openApp */
@@ -3666,7 +3681,7 @@ const SC = {
   trips: () => `<div class="col"><div class="fd"><h1 class="h1">Trajets</h1></div><div class="fd" data-r="tripBot"></div><div class="card wk fd" data-r="week"></div><div class="card tri3 fd" data-r="tot"></div><div class="lbl fd">Derniers trajets</div><div class="card pad fd" data-r="rides"></div></div>`,
   ride: () => `<div class="col"><div class="hd rdh fd" data-r="rdHd"></div><div class="card trc fd" data-r="rdMap"></div><div class="card pad fd" data-r="rdSt"></div><div class="grp fd"><button class="btn pri" data-act="rdShare">${ic(I.share, 20, 2.2)}<span>Partager en image</span></button>${NATIVE ? `<button class="btn" data-act="rdOsm">${ic(I.pin, 20, 2.2)}<span>Voir sur la carte</span></button>` : ''}<button class="btn ghost del" data-act="rdDel">Supprimer ce trajet</button></div></div>`,
   prefs: () => `<div class="col"><div class="hd fd" style="align-items:center"><h1 class="h1">Réglages</h1><button class="chipb pri" data-act="prefsOk">Terminé</button></div><div class="card pad fd" data-r="prof"></div><div class="lbl fd">Rappels</div><div class="card pad fd" data-r="notif"></div><div class="lbl fd">Réservoir et entretien</div><div class="card pad fd" data-r="setFuel"></div>${NATIVE ? (S.dash ? '<div class="lbl fd">Connexion à la moto</div><div class="card pad fd" data-r="natRows"></div>' : '') + '<div class="lbl fd">Mes données</div><div class="card pad fd" data-r="dataRows"></div><div class="lbl fd">À propos</div><div class="card pad fd" data-r="aboutRows"></div>' : ''}<div class="grp fd">${NATIVE ? '' : `<button class="btn" data-act="notifDemo">${ic(I.bell, 22)}<span>Voir un exemple de rappel</span></button>`}<button class="btn${NATIVE ? ' danger' : ' ghost'}" data-act="reset">${NATIVE ? 'Tout réinitialiser' : 'Réinitialiser le prototype'}</button></div></div>`,
-  priv: () => { const it = (i, k, t, s) => `<div class="pvr">${ict(i, k, 19)}<span><b>${t}</b><span>${s}</span></span></div>`; return `<div class="col"><div class="hd rdh fd"><button class="rb sm" data-act="tab" data-arg="prefs" aria-label="Revenir aux réglages">${ic(I.left, 22, 2.4)}</button><div><h1 class="h1">Confidentialité</h1></div></div><p class="sub fd" style="margin:0">Pas de compte, pas de publicité, pas de statistiques. Motiq ne reçoit rien.</p><div class="lbl fd">Reste sur ton téléphone</div><div class="card pad fd">${it(I.route, COL.trip, 'Tes trajets', 'Tracés, vitesses et dates. Tu les effaces un par un dans Trajets.')}${it(I.wrench, COL.ent, 'Ton carnet et tes pleins', 'Ils sortent seulement si tu touches Partager ou Sauvegarder.')}${it(I.nav, COL.eur, 'Le guidage de Google Maps', 'Lu dans sa notification, pour l\'écran de la moto. Rien n\'est gardé, rien n\'est envoyé. Tes autres notifications ne sont pas lues.')}${it(I.lock, COL.grey, 'Le Wi-Fi de ta moto', 'Son mot de passe reste ici, même dans la sauvegarde Google.')}</div><div class="lbl fd">Sort de ton téléphone</div><div class="card pad fd">${it(I.map, COL.fuel, 'La zone de carte affichée', 'Demandée à OpenFreeMap par carrés de 1,7 km ou plus, quand une carte est à l\'écran.')}${it(I.pompe, COL.ent, 'Ta position, arrondie à 1 km', 'Envoyée au site des prix des carburants de l\'État, quand tu ouvres l\'onglet Carte.')}${it(I.drop, COL.fuel, 'Ta position, arrondie à 1 km', 'Envoyée à MET Norway pour la météo, toutes les 30 minutes environ.')}${it(I.nav, COL.eur, 'Tes recherches d\'adresse', 'Seulement si tu te sers de la carte intégrée : Photon, Nominatim, OSRM.')}</div><p class="fine fd">Comme tout site, ces services voient aussi ton adresse IP. Waze et Google Maps suivent leurs propres règles. Météo : MET Norway (CC BY 4.0). Carte : OpenFreeMap, © OpenMapTiles, données © contributeurs OpenStreetMap. Le texte complet est livré avec le code source.</p></div>`; },
+  priv: () => { const it = (i, k, t, s) => `<div class="pvr">${ict(i, k, 19)}<span><b>${t}</b><span>${s}</span></span></div>`; return `<div class="col"><div class="hd rdh fd"><button class="rb sm" data-act="tab" data-arg="prefs" aria-label="Revenir aux réglages">${ic(I.left, 22, 2.4)}</button><div><h1 class="h1">Confidentialité</h1></div></div><p class="sub fd" style="margin:0">Pas de compte, pas de publicité, pas de statistiques.${T.serveur ? '' : ' Motiq ne reçoit rien.'}</p><div class="lbl fd">Reste sur ton téléphone</div><div class="card pad fd">${it(I.route, COL.trip, 'Tes trajets', 'Tracés, vitesses et dates. Tu les effaces un par un dans Trajets.')}${it(I.wrench, COL.ent, 'Ton carnet et tes pleins', 'Ils sortent seulement si tu touches Partager ou Sauvegarder.')}${it(I.nav, COL.eur, 'Le guidage de Google Maps', 'Lu dans sa notification, pour l\'écran de la moto. Rien n\'est gardé, rien n\'est envoyé. Tes autres notifications ne sont pas lues.')}${it(I.lock, COL.grey, 'Le Wi-Fi de ta moto', 'Son mot de passe reste ici, même dans la sauvegarde Google.')}</div><div class="lbl fd">Sort de ton téléphone</div><div class="card pad fd">${it(I.map, COL.fuel, 'La zone de carte affichée', 'Demandée à OpenFreeMap par carrés de 1,7 km ou plus, quand une carte est à l\'écran.')}${it(I.pompe, COL.ent, 'Ta position, arrondie à 1 km', 'Envoyée au site des prix des carburants de l\'État, quand tu ouvres l\'onglet Carte.')}${it(I.drop, COL.fuel, 'Ta position, arrondie à 1 km', 'Envoyée à MET Norway pour la météo, toutes les 30 minutes environ.')}${it(I.nav, COL.eur, 'Tes recherches d\'adresse', 'Seulement si tu te sers de la carte intégrée : Photon, Nominatim, OSRM.')}</div>${T.serveur ? `<div class="lbl fd">Seulement si tu le demandes</div><div class="card pad fd">${it(I.potes, COL.trip, 'Mes potes', 'Ta position exacte, chiffrée avec le code de la balade : seuls ceux qui l\'ont la lisent. Elle s\'efface deux heures après la dernière, ou dès que tu quittes.')}${it(I.pin, COL.fuel, 'Autour de toi', 'Ton pseudo, ta moto et ta position à 500 m près, pour les motards qui se montrent aussi. Rien à moins de 1 km de chez toi, une fois le point noté. Effacés quinze minutes après l\'arrêt.')}</div>` : ''}<p class="fine fd">Comme tout site, ces services voient aussi ton adresse IP. Waze et Google Maps suivent leurs propres règles. Météo : MET Norway (CC BY 4.0). Prix : ministère de l\'Économie (Licence Ouverte 2.0). Carte : OpenFreeMap, © OpenMapTiles, données © contributeurs OpenStreetMap. Le texte complet est livré avec le code source.</p></div>`; },
   themes: () => `<div class="col"><div class="hd fd" style="align-items:flex-end"><div><h1 class="h1">Thèmes</h1><p class="sub">Un décor animé, une couleur, une ambiance.</p></div><div class="tmn" data-r="thNow"></div></div><div class="seg full fd" role="group" aria-label="Filtrer les thèmes" data-r="thSeg"></div><div class="tmg fd" data-r="thGrid"></div><div class="lbl fd">Options</div><div class="card pad tmo fd" data-r="thOpt"></div><div class="card tmx fd" data-r="thCustom"></div><p class="fine fd">Sur l'écran de la moto, le décor reste fixe pour ne pas distraire. Pour régler le fond et la couleur à la main : icône en haut à droite de l'accueil.</p></div>`,
   settings: () => `<div class="col"><div class="hd fd" style="align-items:center"><h1 class="h1">Écran de la moto</h1><button class="chipb pri" data-act="tab" data-arg="home">Terminé</button></div><div class="stick fd">${pv()}</div><div class="lbl fd">Fond d'écran</div><div class="walls fd" data-r="walls"></div><div class="card pad fd" data-r="look"></div><div class="lbl fd">Affichage</div><div class="card pad fd" data-r="prefs"></div><div class="lbl fd">Widgets du mode Route</div><div class="card pad fd" data-r="wid"></div>${NATIVE ? '<p class="fine fd">Carte : OpenFreeMap, © OpenMapTiles, données © contributeurs OpenStreetMap. Météo : MET Norway (CC BY 4.0).</p>' : '<div class="grp fd"><div class="cl"><claude-comment></claude-comment><claude-share></claude-share></div></div>'}</div>`
 };
@@ -3804,6 +3819,7 @@ function nav() {
   scr.innerHTML = SC[k]();
   scr.classList.remove('plein');
   $('#phone').classList.toggle('avh', k === 'home');
+  $('#phone').classList.toggle('encarte', k === 'carte');
   if (T.key && T.key !== k && scr.firstElementChild) scr.firstElementChild.classList.add(over(k) && T.key !== 'bike' ? 'push' : over(T.key) ? 'pop' : 'tabin');
   T.key = k;
   showSec();
@@ -3911,7 +3927,7 @@ async function carteTrajet(pts, w, h, marge, k, haut, jour) {
   await Promise.all(c.l.map(async ([z, x, y]) => { try { const r = await fetch('https://tuiles.motiq.invalid/' + z + '/' + x + '/' + y + '.pbf'); if (!r.ok) return; const t = VC.lire(x, y, new Uint8Array(await r.arrayBuffer())); if (t && (t.L.length || t.eau || t.bois || t.ville)) lues.push(t); } catch (e) {} }));
   if (!lues.length) return '';
   const cv = document.createElement('canvas'); cv.width = Math.round(w * k); cv.height = Math.round(h * k);
-  VC.fond(cv.getContext('2d'), c, k, VC.palette(!!jour, S.accent, jour ? null : tint(th)), lues);
+  VC.fond(cv.getContext('2d'), c, k, jour === undefined ? VC.palette(false, S.accent, tint(th)) : (p => ({ fond: p.sol, ville: p.ville, bois: p.bois, eau: p.eau, rt: p.loin }))(PLAN.teintes(!!jour, S.accent)), lues);
   return cv;
 }
 /* Petite trace d'un trajet, en ruban comme le signe. Chaque trajet n'est relu qu'une fois, un par un, quand la liste est à l'écran. */
@@ -4352,6 +4368,7 @@ const A = {
    Rien d'inventé dans l'appli installée : sans donnée, la feuille dit ce qui manque. Les exemples de l'aperçu portent la mention « Exemple » (T.exemple). */
 const CARB = [['e10', 'SP95-E10'], ['sp98', 'SP98'], ['sp95', 'SP95'], ['e85', 'E85']];
 const PLSEG = [['st', 'Stations'], ['potes', 'Mes potes'], ['autour', 'Autour de toi']];
+const Z14 = 14.45;   /* à partir d'ici, les tuiles portent les stations-service */
 let plan = null, plh = null;
 /* Où je suis : la position du téléphone ; sans elle, le dernier endroit regardé, sinon la France entière */
 const moiU = () => S.pos ? VC.unit(S.pos.la, S.pos.lo) : null;
@@ -4385,6 +4402,8 @@ function demandeFuel(force) {
 const groupe = () => T.potes && T.potes.etat === 'on' ? T.potes : null;
 /* Ce que le code natif doit savoir pour me montrer, ou me taire */
 const dis = () => nat('autour', JSON.stringify({ on: S.map.visible, nearHome: S.map.nearHome, onlyRiding: S.map.onlyRiding, home: S.map.home || null }));
+/* Le point de la maison, arrondi à 100 m environ : il ne sort pas du téléphone, mais il est dans les réglages */
+const chezMoi = () => [Math.round(S.pos.la * 1e3) / 1e3, Math.round(S.pos.lo * 1e3) / 1e3];
 const autres = () => S.map.seg === 'potes' ? (groupe() || { l: [] }).l : S.map.seg === 'autour' && S.map.visible ? (T.autour && T.autour.l || []).filter(r => S.map.hidden.indexOf(r.id) < 0) : [];
 const dMoi = r => { const m = moiU(); return m ? kmTx(kmU(m, r.u)) : ''; };
 const etatMo = r => r.go ? 'roule' : 'à l\'arrêt';
@@ -4392,7 +4411,7 @@ const enDeux = c => c.replace(/(.{4})(?=.)/, '$1\u00a0');
 const mBike = r => [r.b, r.m].filter(Boolean).join(' ');
 
 /* ----- La feuille du bas : trois hauteurs. On la tire par le haut. ----- */
-const plHaut = k => { const h = plh.clientHeight || 700; return Math.round(k === 'grand' ? h - 74 : k === 'moyen' ? Math.min(h * .56, 440) : S.map.seg === 'st' && !T.psel ? 218 : Math.min(h * .52, S.map.seg === 'st' ? 364 : 312)); };
+const plHaut = k => { const h = plh.clientHeight || 700; return Math.round(k === 'grand' ? h - 74 : k === 'moyen' ? Math.min(h * .56, 440) : S.map.seg === 'st' && !T.psel ? 218 : Math.min(h * .54, S.map.seg === 'st' ? 396 : 312)); };
 function feuille(k, doux) {
   if (!plh) return; T.pf = k; const f = $('.pl-f', plh), h = plHaut(k);
   f.classList.toggle('va', !!doux); f.classList.toggle('petit', k === 'petit'); f.style.setProperty('--fh', h + 'px');
@@ -4400,10 +4419,11 @@ function feuille(k, doux) {
   if (k === 'petit') $('.pl-co', f).scrollTop = 0;
 }
 function tireFeuille() {
-  const f = $('.pl-f', plh), c = $('.pl-co', plh); let y0 = 0, h0 = 0, id = null, vit = 0, ly = 0, lt = 0, pris = false;
-  f.addEventListener('pointerdown', e => { if (id !== null) return; const haut = e.target.closest('.pl-po'); if (!haut && T.pf !== 'petit' && c.scrollTop > 0) return; id = e.pointerId; y0 = ly = e.clientY; h0 = f.offsetHeight; lt = performance.now(); vit = 0; pris = false; });
-  f.addEventListener('pointermove', e => {
-    if (e.pointerId !== id) return; const dy = e.clientY - y0, haut = e.target.closest && e.target.closest('.pl-po');
+  const f = $('.pl-f', plh), c = $('.pl-co', plh); let y0 = 0, h0 = 0, id = null, vit = 0, ly = 0, lt = 0, pris = false, haut = false;
+  f.addEventListener('pointerdown', e => { if (id !== null) return; haut = !!e.target.closest('.pl-po'); if (!haut && T.pf !== 'petit' && c.scrollTop > 0) return; id = e.pointerId; y0 = ly = e.clientY; h0 = f.offsetHeight; lt = performance.now(); vit = 0; pris = false; });
+  /* sur la fenêtre : une souris rapide sort de la feuille avant qu'on l'ait prise */
+  window.addEventListener('pointermove', e => {
+    if (e.pointerId !== id) return; const dy = e.clientY - y0;
     if (!pris) { if (Math.abs(dy) < 7) return; if (!haut && T.pf !== 'petit' && dy < 0) { id = null; return; } pris = true; f.classList.remove('va'); try { f.setPointerCapture(id); } catch (x) {} }
     const t = performance.now(); vit = vit * .5 + (e.clientY - ly) / Math.max(1, t - lt) * .5; ly = e.clientY; lt = t;
     const mx = plHaut('grand'), h = h0 - dy; f.style.setProperty('--fh', Math.max(120, h > mx ? mx + (h - mx) * .25 : h) + 'px');
@@ -4412,7 +4432,7 @@ function tireFeuille() {
     if (e.pointerId !== id) return; id = null; if (!pris) return; T.clic = Date.now();
     const h = f.offsetHeight + (Math.abs(vit) > .35 ? -vit * 260 : 0), l = ['petit', 'moyen', 'grand'].map(k => [Math.abs(plHaut(k) - h), k]).sort((a, b) => a[0] - b[0]); feuille(l[0][1], true); refresh();
   };
-  f.addEventListener('pointerup', fin); f.addEventListener('pointercancel', fin);
+  window.addEventListener('pointerup', fin); window.addEventListener('pointercancel', fin);
   f.addEventListener('click', e => { if (Date.now() - (T.clic || 0) < 250) { e.stopPropagation(); e.preventDefault(); } }, true);
 }
 function creePlan() {
@@ -4422,7 +4442,8 @@ function creePlan() {
   document.body.append(plh);   /* le temps d'avoir une taille */
   plan = PLAN.cree(plh, { calme: () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches), virages: () => S.map.vir !== false,
     pris: () => { plh.classList.add('bouge'); T.suit = false; }, touche: () => { if (T.psel) A.plSt(''); else if (T.pf !== 'petit') feuille('petit', true); },
-    dessin: () => { if (S.map.seg === 'st' && !(T.fuel && T.fuel.l.length)) { marques(); } tri(); garde(); }, limite: T.planLim || null, zoMin: T.planMin || 0 });
+    dessin: () => { if (S.map.seg === 'st' && !(T.fuel && T.fuel.l.length)) { marques(); refresh(); } tri(); garde(); },
+    evite: () => { tri(); const l = []; for (const [id, p] of plan ? plan.points : []) { const c = id.charAt(0); if (id === 'moi') l.push([p.x, p.y, 12, 12, 12, 12]); else if (c === 's' && !p.el.classList.contains('pt')) l.push(p.el.classList.contains('muet') ? [p.x, p.y, 14, 14, 14, 14] : [p.x, p.y, 31, 40, 31, 1]); } return l; }, limite: T.planLim || null, zoMin: T.planMin || 0 });
   const c = moiU(), v = S.map.vue;
   if (c) { T.suit = true; plan.vers(c[0], c[1], 12.6); } else if (v) plan.vers(v[0], v[1], v[2]); else { const u = VC.unit(46.6, 2.4); plan.vers(u[0], u[1], 7); }
   tireFeuille(); feuille('petit');
@@ -4445,7 +4466,7 @@ function marques() {
 }
 /* Deux prix ne se chevauchent pas : le plus utile garde son étiquette, l'autre devient un point */
 function tri() {
-  if (S.map.seg !== 'st') return; const mis = [];
+  if (!plan || S.map.seg !== 'st') return; const mis = [];
   [...plan.points].filter(q => q[0].charAt(0) === 's').map(q => q[1]).sort((a, b) => a.k - b.k).forEach(p => { const muet = p.el.classList.contains('muet'), w = muet ? 17 : 31, h = muet ? 17 : 20, y = p.Y - (muet ? 0 : 23), dur = p.k === -2, cache = !dur && mis.some(m => Math.abs(m[0] - p.X) < w + m[2] && Math.abs(m[1] - y) < h + m[3]); p.el.classList.toggle('pt', cache); if (!cache) mis.push([p.X, y, w, h]); });
 }
 
@@ -4463,7 +4484,10 @@ function plStations() {
     const f = fuelInfo(), li = f.unk ? 0 : Math.max(0, Math.round((S.tank - f.pct * S.tank) * 10) / 10), autres = CARB.filter(c => s.p && s.p[c[0]]);
     return `<div class="pld"><div><h2>${esc(stNom(s))}</h2><p>${esc([stSous(s), kmTx(s.d), s.h24 ? 'ouvert 24 h sur 24' : ''].filter(Boolean).join(' · '))}</p></div><button class="rb sm" data-act="plSt" data-arg="" aria-label="Fermer">${ic(I.close, 18, 2.6)}</button></div>${autres.length ? `<div class="plx">${autres.slice(0, 3).map(c => `<div class="${c[0] === S.map.fuel ? 'on' : ''}"><span>${c[1]}</span><b>${eur3(s.p[c[0]][0])}</b></div>`).join('')}</div>` : '<p class="fine">Pas de prix pour cette station.</p>'}<button class="btn pri" data-act="plGo" data-arg="${s.id}">Y aller</button>${s.px !== null ? `<p class="fine">Prix relevé ${jourPx(s.at)}.${li >= 2 ? ` Il te manque environ ${fmt(li)} L : compte ${eur(Math.round(li * s.px * 10) / 10)}.` : ''}</p>` : ''}`;
   }
-  if (!l.length) return `<div class="plt"><h2>${T.fuelEt === 'load' ? 'Je cherche les prix…' : S.pos ? 'Pas de station ici' : 'Où es-tu ?'}</h2><p>${T.fuelEt === 'load' ? 'Ils viennent du fichier officiel de l\'État.' : S.pos ? 'Déplace la carte, ou réessaie avec du réseau.' : 'Autorise la position pour voir les stations autour de toi.'}</p></div>${S.pos ? '' : '<button class="btn pri" data-act="perm" data-arg="loc">Autoriser la position</button>'}`;
+  if (!l.length) {
+    const cas = T.fuelEt === 'load' ? ['Je cherche les prix…', 'Ils viennent du fichier officiel de l\'État.'] : !S.pos ? ['Où es-tu ?', 'Autorise la position pour voir les stations autour de toi.', 'perm', 'loc', 'Autoriser la position'] : plan.v.zo < Z14 ? [T.fuelEt === 'ko' ? 'Pas de prix pour l\'instant' : 'Pas de prix par ici', (T.fuelEt === 'ko' ? 'Le réseau manque. ' : 'Ils existent seulement en France. ') + 'De près, la carte montre quand même les stations.', 'plPres', '', 'Voir les stations'] : ['Pas de station ici', 'Déplace la carte, ou réessaie avec du réseau.'];
+    return `<div class="plt"><h2>${cas[0]}</h2><p>${cas[1]}</p></div>${cas[2] ? `<button class="btn pri" data-act="${cas[2]}" data-arg="${cas[3]}">${cas[4]}</button>` : ''}`;
+  }
   const pres = pr.find(frais) || l[0], bloc = (q, t, v) => q ? `<button class="fa${v ? ' v' : ''}" data-act="plSt" data-arg="${q.id}"><span>${t}</span><b>${q.px === null ? kmTx(q.d) : eur3(q.px) + '<small>€</small>'}</b><em>${q.px === null ? esc(stNom(q)) : kmTx(q.d) + ' · ' + esc(q.v || stNom(q))}</em></button>` : '';
   const tete = reel ? pres === b ? `<div class="pl2">${bloc(b, 'La moins chère', 1)}${bloc(pr.filter(q => q !== b && frais(q))[0], 'La suivante')}</div>` : `<div class="pl2">${bloc(pres, 'La plus proche')}${bloc(b, 'La moins chère', 1)}</div>` : `<div class="pl2">${bloc(l[0], 'La plus proche')}${bloc(l[1], 'La suivante')}</div>`;
   return tete + (reel ? chipsCarb() : '') + (reel && !pr.length ? `<p class="fine">Aucune station ne donne le prix du ${nom} par ici.</p>` : '') + `<div>${(reel ? pr : l).slice(0, 25).map(q => `<button class="plr" data-act="plSt" data-arg="${q.id}">${q.px === null ? '' : `<b class="${q === b ? 'v' : ''}">${eur3(q.px)}</b>`}<span class="ntx"><b>${esc(stNom(q))}</b><span>${esc([q.n || q.a ? q.v : '', q.px === null ? '' : 'prix ' + (jourPx(q.at) === 'hier' ? 'd\'hier' : jourPx(q.at).replace('aujourd\'hui', 'du jour').replace('il y a ', 'd\'il y a '))].filter(Boolean).join(' · '))}</span></span><em>${kmTx(q.d)}</em></button>`).join('')}</div><p class="fine">${reel ? 'Prix officiels, envoyés par les stations à l\'État (data.economie.gouv.fr).' : 'Les prix existent seulement en France. Ici, ce sont les stations de la carte.'}</p>`;
@@ -4479,7 +4503,7 @@ function plAutour() {
   const m = S.map, l = m.visible ? (T.autour && T.autour.l || []).filter(r => m.hidden.indexOf(r.id) < 0).slice().sort((a, b) => { const q = moiU(); return q ? kmU(q, a.u) - kmU(q, b.u) : 0; }) : [], pret = T.serveur, muet = { maison: ['Près de chez toi', 'Tu restes invisible ici. Tu apparaîtras un peu plus loin.'], arret: ['À l\'arrêt', 'Tu apparaîtras dès que tu rouleras.'] }[T.autour && T.autour.muet];
   const sw = (act, arg, on, t, s) => `<button class="row" role="switch" aria-checked="${!!on}" data-act="${act}"${arg ? ` data-arg="${arg}"` : ''}><span class="mtl"><b>${t}</b>${s ? `<small>${s}</small>` : ''}</span><span class="tg" aria-hidden="true"><i></i></span></button>`;
   if (!m.visible) return `<div class="plt"><h2>Tu es invisible</h2><p>Entre motards, on se voit ou on ne se voit pas : apparais pour découvrir ceux qui roulent autour de toi.</p></div>${pret ? '<button class="btn pri" data-act="mapVis" data-arg="1">Apparaître sur la carte</button>' : '<button class="btn" disabled>Bientôt</button>'}<ul class="plo enc" style="margin-top:14px"><li><i>${ic(I.check, 20, 3)}</i>Position à 500 m près, jamais exacte</li><li><i>${ic(I.check, 20, 3)}</i>Invisible autour de chez toi</li><li><i>${ic(I.check, 20, 3)}</i>Effacée quinze minutes après l'arrêt</li></ul>${pret ? '' : '<p class="fine">Il manque encore le petit serveur qui relie les téléphones. Rien n\'est envoyé pour l\'instant.</p>'}`;
-  return `<div class="pld"><div><h2>${muet ? muet[0] : l.length ? l.length + (l.length > 1 ? ' motards' : ' motard') + ' autour de toi' : 'Personne pour l\'instant'}</h2><p>${muet ? muet[1] : l.length ? 'Leur position est approximative, la tienne aussi.' : 'Tu es visible. Les motards proches apparaîtront ici.'}</p></div><button class="chipb" data-act="mapVis" data-arg="0">Me masquer</button></div><div style="margin-top:8px">${l.map(ligneMo).join('')}</div><div style="margin-top:10px">${sw('mapOpt', 'nearHome', m.nearHome && !!m.home, 'Invisible autour de chez moi', m.home ? 'À moins de 1 km du point noté sur ce téléphone' : 'Touche ici quand tu es chez toi : le point reste sur ce téléphone')}${sw('mapOpt', 'onlyRiding', m.onlyRiding, 'Seulement quand je roule')}</div>${m.hidden.length ? `<button class="btn ghost" data-act="mapShowAll">Réafficher ${m.hidden.length > 1 ? 'les ' + m.hidden.length + ' motards masqués' : 'le motard masqué'}</button>` : ''}`;
+  return `<div class="pld"><div><h2>${muet ? muet[0] : l.length ? l.length + (l.length > 1 ? ' motards' : ' motard') + ' autour de toi' : 'Personne pour l\'instant'}</h2><p>${muet ? muet[1] : l.length ? 'Leur position est approximative, la tienne aussi.' : 'Tu es visible. Les motards proches apparaîtront ici.'}</p></div><button class="chipb" data-act="mapVis" data-arg="0">Me masquer</button></div><div style="margin-top:8px">${l.map(ligneMo).join('')}</div><div style="margin-top:10px">${sw('mapOpt', 'nearHome', m.nearHome && !!m.home, 'Invisible autour de chez moi', m.home ? 'À moins de 1 km du point noté sur ce téléphone' : 'Pas encore noté. Touche ici quand tu es chez toi')}${sw('mapOpt', 'onlyRiding', m.onlyRiding, 'Seulement quand je roule')}</div>${m.hidden.length ? `<button class="btn ghost" data-act="mapShowAll">Réafficher ${m.hidden.length > 1 ? 'les ' + m.hidden.length + ' motards masqués' : 'le motard masqué'}</button>` : ''}`;
 }
 SC.carte = () => '<div data-slot="plan"></div>';
 /* Appelé quand l'onglet s'ouvre, puis quand la position change */
@@ -4489,22 +4513,29 @@ function plOuvre() {
 }
 function plSuit() { if (!plan || S.tab !== 'carte') return; if (T.suit && !plan.occupe) { const c = moiU(); if (c && kmU(c, [plan.v.x, plan.v.y]) > .02) plan.vers(c[0], c[1], null, 900); } marques(); demandeFuel(); }
 Object.assign(A, {
-  plSeg(k) { if (S.map.seg === k) { feuille(T.pf === 'petit' ? 'moyen' : 'petit', true); return; } S.map.seg = k; T.psel = ''; marques(); tri(); refresh(); save(); feuille('petit', true); plLoin(); const l = autres(); if (l.length) { const m = moiU(); plan.montre(l.map(r => r.u).concat(m ? [m] : []), 700, 14, 70); } },
+  plSeg(k) { if (S.map.seg === k) { feuille(T.pf === 'petit' ? 'moyen' : 'petit', true); return; } S.map.seg = k; T.psel = ''; marques(); tri(); plan.refais(); refresh(); save(); feuille('petit', true); plLoin(); const l = autres(); if (l.length) { const m = moiU(); plan.montre(l.map(r => r.u).concat(m ? [m] : []), 700, 14, 84); } },
   plVir() { S.map.vir = S.map.vir === false; plan.refais(); update(); if (S.map.vir && !S.map.virVu) { S.map.virVu = 1; save(); } toast(S.map.vir ? 'En couleur : les routes qui tournent' : 'Routes à virages cachées'); },
   plMoi() { const c = moiU(); if (!c) { nat('askPerm', 'loc'); toast('Autorise la position pour te voir sur la carte'); return; } T.suit = true; plan.vers(c[0], c[1], Math.max(plan.v.zo, 13), 700); },
   plZoom(d) { plan.zoome(+d); },
+  plPres() { const c = moiU() || [plan.v.x, plan.v.y]; T.suit = !!S.pos; plan.vers(c[0], c[1], Z14 + .1, 900); },
   plIci() { demandeFuel(true); T.loin = false; refresh(); },
-  plCarb(k) { S.map.fuel = k; T.psel = ''; marques(); tri(); refresh(); save(); },
+  plCarb(k) { S.map.fuel = k; T.psel = ''; marques(); tri(); plan.refais(); refresh(); save(); },
   plSt(id) { T.psel = T.psel === id ? '' : id; marques(); tri(); refresh(); feuille(T.psel ? 'petit' : T.pf === 'grand' ? 'moyen' : T.pf, true); const s = T.psel && stations().find(q => q.id === id); if (s) { T.suit = false; plan.vers(s.u[0], s.u[1], Math.max(plan.v.zo, 13), 600); } },
   plGo(id) { const s = stations().find(q => q.id === id); if (!s) return; const [la, lo] = PLAN.terre(s.u[0], s.u[1]); if (NATIVE) nat('goTo', la, lo, stNom(s)); else toast('Dans la vraie appli : Waze ou Google Maps s\'ouvre'); },
   plMo(id) { const r = autres().find(q => String(q.id) === String(id)); if (!r) return; T.psel = r.id; marques(); T.suit = false; plan.vers(r.u[0], r.u[1], Math.max(plan.v.zo, 13), 600); if (S.map.seg === 'autour') A.rider(id); },
   plCree() { nat('potes', 'cree', ''); }, plQuitte() { nat('potes', 'quitte', ''); }, plCode() { const g = groupe(); if (g) nat('potes', 'envoie', g.code); },
   plJoin() { sheet(`<h2>Rejoindre une balade</h2><p class="sub" style="margin:0">Huit lettres, sans voyelle. Demande le code à celui qui a créé la balade.</p><div class="grp"><input id="pcode" class="inp code" data-enter="plJoinOk" maxlength="12" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="KBZT MRWX" aria-label="Code de la balade"><p class="sherr"></p><button class="btn pri" data-act="plJoinOk">Rejoindre</button><button class="btn ghost" data-act="sheetx">Annuler</button></div>`); },
   plJoinOk() { const c = ($('#pcode').value || '').toUpperCase().replace(/[^A-Z]/g, ''); if (!/^[BCDFGHJKLMNPQRSTVWXZ]{8}$/.test(c)) { sherr('Le code a huit lettres, sans voyelle.'); return; } A.sheetx(); nat('potes', 'rejoint', c); },
-  mapVis(v) { const on = v === '1'; if (on === S.map.visible) return; S.map.visible = on; dis(); T.psel = ''; marques(); update(); feuille('petit', true); toast(on ? 'Tu apparais sur la carte' : 'Tu es invisible : plus personne ne te voit'); if (on) { const l = autres(), m = moiU(); if (l.length) plan.montre(l.map(r => r.u).concat(m ? [m] : []), 800, 13, 70); } },
+  mapVis(v) {
+    const on = v === '1'; if (on === S.map.visible) return;
+    /* La première fois : savoir où il habite, pour ne jamais l'y montrer */
+    if (on && !S.map.home && moiU() && !T.dehors) { sheet(`<h2>Es-tu chez toi, là ?</h2><p class="sub" style="margin:0">Motiq te cache à moins de 1 km de ta maison. Ce point reste sur ton téléphone.</p><div class="grp"><button class="btn pri" data-act="mapChez" data-arg="1">Oui, je suis chez moi</button><button class="btn" data-act="mapChez" data-arg="0">Non, pas ici</button><button class="btn ghost" data-act="sheetx">Annuler</button></div>`); return; }
+    S.map.visible = on; T.cadre = on; dis(); T.psel = ''; marques(); update(); feuille('petit', true); toast(on ? 'Tu apparais sur la carte' : 'Tu es invisible : plus personne ne te voit'); if (on) { const l = autres(), m = moiU(); if (l.length) plan.montre(l.map(r => r.u).concat(m ? [m] : []), 800, 13, 84); }
+  },
+  mapChez(v) { if (v === '1' && moiU()) { S.map.home = chezMoi(); S.map.nearHome = true; } T.dehors = true; A.sheetx(); A.mapVis('1'); },
   mapOpt(k) {
     if (k !== 'nearHome' && k !== 'onlyRiding') return;
-    if (k === 'nearHome' && !S.map.home && moiU()) { S.map.home = [Math.round(S.pos.la * 1e3) / 1e3, Math.round(S.pos.lo * 1e3) / 1e3]; S.map.nearHome = true; dis(); update(); toast('Noté : invisible à moins de 1 km d\'ici'); return; }
+    if (k === 'nearHome' && !S.map.home && moiU()) { S.map.home = chezMoi(); S.map.nearHome = true; dis(); update(); toast('Noté : invisible à moins de 1 km d\'ici'); return; }
     if (k === 'nearHome' && !S.map.home) { toast('Il me faut ta position, une fois, quand tu es chez toi'); return; }
     S.map[k] = !S.map[k]; dis(); update();
     if (!S.map[k]) toast(k === 'nearHome' ? 'Déconseillé : ton domicile pourrait être repéré' : 'Tu resteras visible même à l\'arrêt', () => { S.map[k] = true; dis(); update(); });
@@ -4522,12 +4553,12 @@ const nb = (v, a, b) => typeof v === 'number' && v >= a && v <= b, court = (v, n
 window.__tdbFuel = o => {
   if (!NATIVE || ONBIKE || !o) return; T.fuelEt = o.err ? 'ko' : 'ok';
   if (!o.err && Array.isArray(o.l)) { T.fuel = { at: Date.now(), la: +o.la, lo: +o.lo, l: o.l.filter(s => s && nb(s.la, -85, 85) && nb(s.lo, -180, 180)).slice(0, 150).map(s => { const p = {}; for (const c of CARB) { const q = s.p && s.p[c[0]]; if (Array.isArray(q) && nb(q[0], .3, 6)) p[c[0]] = [q[0], +q[1] || 0]; } return { id: court(s.id, 20).replace(/[^\w-]/g, ''), la: s.la, lo: s.lo, a: court(s.a, 60), v: court(s.v, 40), n: court(s.n, 40), h24: !!s.h24, p }; }) }; }
-  if (plan && S.tab === 'carte') { marques(); tri(); } refresh();
+  if (plan && S.tab === 'carte') { marques(); tri(); plan.refais(); } refresh();
 };
 const gens = l => (Array.isArray(l) ? l : []).filter(r => r && nb(r.la, -85, 85) && nb(r.lo, -180, 180)).slice(0, 60).map(r => ({ id: court(r.id, 40), n: court(r.n, 20) || 'Motard', b: court(r.b, 24), m: court(r.m, 30), c: /^#[0-9a-f]{6}$/i.test(r.c) ? r.c : '#0A84FF', u: VC.unit(r.la, r.lo), r: nb(r.br, 0, 360) ? r.br : -1, go: !!r.go, at: +r.at || 0 }));
 const arrivent = () => { if (plan && S.tab === 'carte') marques(); refresh(); };
 window.__tdbPotes = o => { if (!NATIVE || ONBIKE || !o) return; const was = groupe(); T.potes = { etat: o.etat, code: court(o.code, 8), l: gens(o.l) }; arrivent(); if (o.err) toast(court(o.err, 90)); if (!was && groupe() && plan && S.tab === 'carte') { feuille('petit', true); const m = moiU(), l = groupe().l; if (l.length) plan.montre(l.map(r => r.u).concat(m ? [m] : []), 800, 14, 70); } };
-window.__tdbAutour = o => { if (!NATIVE || ONBIKE || !o) return; T.autour = { l: gens(o.l), muet: court(o.muet, 10) }; arrivent(); if (o.err) toast(court(o.err, 90)); };
+window.__tdbAutour = o => { if (!NATIVE || ONBIKE || !o) return; T.autour = { l: gens(o.l), muet: court(o.muet, 10) }; arrivent(); if (T.cadre && plan && S.tab === 'carte' && S.map.seg === 'autour') { const l = autres(), m = moiU(); if (l.length) { T.cadre = false; plan.montre(l.map(r => r.u).concat(m ? [m] : []), 800, 13, 84); } } if (o.err) toast(court(o.err, 90)); };
 /* CARTE-FIN */
 
 document.addEventListener('click', e => {

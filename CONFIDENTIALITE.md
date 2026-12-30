@@ -1,6 +1,6 @@
 # Motiq : confidentialité et autorisations
 
-_Dernière mise à jour : 29 décembre 2026. Projet à relire avant toute diffusion._
+_Dernière mise à jour : 30 décembre 2026. Projet à relire avant toute diffusion._
 
 Motiq est une version modifiée d'OpenCfMoto (licence AGPL v3). Elle n'est ni l'appli d'origine, ni
 soutenue par ses auteurs.
@@ -44,9 +44,12 @@ Rien ne part sans que tu touches le bouton et que tu choisisses où l'envoyer.
 | OSRM, Valhalla (FOSSGIS), OpenRouteService si tu ajoutes ta clé | Calcul d'un itinéraire | Le départ, l'arrivée et les étapes |
 | Overpass | Lieux proches, routes sinueuses | La zone de recherche |
 | MET Norway (météo) | Toutes les 30 minutes environ, appli ouverte ou trajet en cours | Ta position arrondie à 1 km environ |
+| Prix des carburants (data.economie.gouv.fr, ministère de l'Économie) | Quand tu ouvres l'onglet Carte, ou que tu touches « Chercher ici » | L'endroit cherché, arrondi à 1 km environ |
 | Android Auto (Google) | Waze ou Google Maps sur la moto | Géré par Google et ces applis, selon leurs propres règles |
 
 Comme pour tout site web, ces services voient aussi ton adresse IP. Motiq ne reçoit rien de tout cela.
+
+Prix des carburants : ministère de l'Économie, « Prix des carburants en France, flux instantané », Licence Ouverte 2.0.
 
 Le Wi-Fi de la moto n'a pas internet : pendant la connexion, l'appli demande à Android de garder les données
 mobiles actives pour la carte et la météo. Elle les rend quelques minutes après la fin de la connexion.
@@ -76,10 +79,25 @@ et seulement pendant que Motiq est affiché sur la moto. **Rien n'est gardé, ri
 autres applis ne sont pas lues ; à partir d'Android 12, le téléphone ne nous donne même pas tes conversations. Pour
 couper : Réglages de l'écran ▸ Guidage de Google Maps.
 
-## La carte des motards
+## Les autres motards, sur la carte
 
-C'est une démo, rangée dans Réglages ▸ À propos : les motards affichés sont inventés et ta position n'est envoyée à personne. Cette page
-sera mise à jour avant qu'une vraie carte n'existe.
+**Éteint pour l'instant.** Ces deux fonctions passent par un petit serveur qui n'est pas encore branché. Tant que
+`app/src/main/assets/tdb/serveur.json` est vide, l'appli affiche « Bientôt » et n'envoie rien. Aucun motard inventé n'est
+affiché. Une fois le serveur branché, voici ce qui se passera, et seulement si tu le demandes :
+
+| Fonction | Ce qui part | Qui le voit | Effacé |
+| --- | --- | --- | --- |
+| **Mes potes** : une balade avec un code | Ta position exacte, ton pseudo et ta moto, chiffrés sur ton téléphone avec une clé tirée du code. Le serveur garde des boîtes fermées | Ceux qui ont le code de la balade | Dès que tu quittes, sinon deux heures après la dernière position. La balade s'arrête d'elle-même au bout de douze heures |
+| **Autour de toi** | Ton pseudo, ta moto et ta position arrondie à 500 m environ | Les motards proches qui se montrent aussi. Le nom technique qui te désigne change chaque jour | Quinze minutes après la dernière position |
+
+- Tu es **invisible au départ**. Il faut toucher « Apparaître sur la carte » pour être vu.
+- **Chez toi** : la première fois, l'appli te demande si tu es chez toi. Si oui, plus rien ne part à moins de 1 km de ce
+  point. Le point reste sur ton téléphone. S'il n'est pas noté, cette protection ne marche pas : note-le dans les réglages
+  de la carte.
+- À l'arrêt, tu disparais aussi, sauf si tu coupes ce réglage.
+- Tu peux masquer quelqu'un : vous ne vous voyez plus, ni l'un ni l'autre. Tu peux signaler un pseudo : le signalement est
+  gardé 30 jours.
+- Le serveur est une base de données chez Supabase. Tout ce qu'il sait faire est dans `serveur/motiq.sql`.
 
 ## Contact
 

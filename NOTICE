@@ -73,16 +73,29 @@ complete record):
                 weather that says what is coming; next turn and arrival of a route running in
                 Google Maps, read from its notification (TdbNav.kt). The map makes room for that turn, and draws
                 the start of the next street when its name leaves no doubt.
+  * 2026-12-30  Map tab on the phone: a map to move with the fingers, winding roads found in the
+                shape of the roads, fuel stations with their official prices (TdbFuel.kt). Rides
+                with friends and riders around are written (TdbRiders.kt, serveur/motiq.sql) but
+                switched off until a server is plugged in (assets/tdb/serveur.json). New look for
+                the phone, light by day and dark by night. The bike screen has not changed.
 
 Weather data: MET Norway (https://api.met.no), licensed under CC BY 4.0.
 Vector map: OpenFreeMap (https://openfreemap.org), (c) OpenMapTiles (https://openmaptiles.org),
   data from OpenStreetMap (https://www.openstreetmap.org/copyright). Drawn by assets/tdb/index.html.
 Map pictures, only when that service does not answer: (c) OpenStreetMap contributors.
+Fuel prices: French Ministry for the Economy, "Prix des carburants en France, flux instantane"
+  (https://data.economie.gouv.fr), Licence Ouverte / Open Licence 2.0.
 
 Third-party material added by the modified version:
 
   * Inter typeface (Latin subset, embedded in assets/tdb/index.html).
     Copyright (c) The Inter Project Authors (https://github.com/rsms/inter).
+    Licensed under the SIL Open Font License, Version 1.1
+    (https://openfontlicense.org).
+
+  * Barlow Condensed typeface (Latin subset, weights 600 and 700, embedded in
+    assets/tdb/index.html, taken from the npm package @fontsource/barlow-condensed).
+    Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow).
     Licensed under the SIL Open Font License, Version 1.1
     (https://openfontlicense.org).
 
