@@ -108,9 +108,9 @@ class YunmoFrameTest {
         assertEquals(2048, dim.mapsW)
         assertEquals(928, dim.mapsH)
         val (ew, eh) = YunmoFrame.encodeSizeFrom(dim, 800, 480)
-        // Ride MO maps size (reported×2); raw 1024×464 ACKs but paints black (vc43).
-        assertEquals(2048, ew)
-        assertEquals(928, eh)
+        // The size the dash reports, as the maker's own app does (vc60, see encodeSizeFrom); it was twice that until vc43.
+        assertEquals(1024, ew)
+        assertEquals(464, eh)
     }
 
     @Test

@@ -733,7 +733,7 @@ class MainActivity : AppCompatActivity() {
         if (!explicit && BikeWifi.isSsidInRange(this, saved.ssid) == false) return
         intent?.removeExtra(AndroidAutoService.EXTRA_RESUME)
         log("→ Resuming projection to '${BikeMemory.lastBikeName(this)}' from the foreground")
-        autoConnectStarted = true
+        muteAutoConnect()
         AndroidAutoService.notifyForegroundResuming()
         ProjectionHolder.projection = null
         ensureLocationPermission()
@@ -751,7 +751,7 @@ class MainActivity : AppCompatActivity() {
         ) return
         val saved = BikeMemory.lastQr(this) ?: return
         log("→ Bluetooth trigger: starting Connect for '${BikeMemory.lastBikeName(this)}'")
-        autoConnectStarted = true
+        muteAutoConnect()
         ProjectionHolder.projection = null
         ensureLocationPermission()
         startSavedBike(saved)
@@ -773,7 +773,7 @@ class MainActivity : AppCompatActivity() {
      * bike's Wi-Fi appears. Never interrupts an active session or the setup wizard.
      */
     private fun maybeAutoConnect() {
-        if (autoConnectStarted) return
+        if (autoConnectMuted()) return
         if (!AppSettings.autoConnect(this)) return
         if (AndroidAutoService.isRunning) return
         if (ConnectionState.phase.busy ||
@@ -811,7 +811,7 @@ class MainActivity : AppCompatActivity() {
         // Committed to connecting — latch so an activity recreation (Google AA foregrounding) or a
         // later onResume doesn't fire a second attempt. Use the main looper (not the view) so a
         // dependency dialog can't cancel the delayed start with the view.
-        autoConnectStarted = true
+        muteAutoConnect()
         val why = if (inRange == true) "Wi-Fi in range" else "range unknown — trying anyway"
         log("→ Auto-connect: '${BikeMemory.lastBikeName(this)}' ($why). Disable in Setup ▸ Startup.")
         ProjectionHolder.projection = null   // bike uses the AA pipeline, not mirror
@@ -822,6 +822,7 @@ class MainActivity : AppCompatActivity() {
                 if (activity.isFinishing || activity.isDestroyed) {
                     // Recreated before we fired — let the new instance retry.
                     autoConnectStarted = false
+                    autoConnectAt = 0L
                     return@postDelayed
                 }
                 val phase = ConnectionState.phase
@@ -834,6 +835,20 @@ class MainActivity : AppCompatActivity() {
             }
         }, 1200)
     }
+
+    private fun muteAutoConnect() {
+        autoConnectStarted = true
+        autoConnectAt = android.os.SystemClock.elapsedRealtime()
+    }
+
+    /**
+     * The original starts by itself once per process. With our home screen: not in the ten minutes after a start or a
+     * stop. A rider who has just stopped the link must not see it come back, and the next ride must start by itself
+     * even when Android has kept the app alive since the last one.
+     */
+    private fun autoConnectMuted(): Boolean =
+        if (tdbHome == null) autoConnectStarted
+        else autoConnectAt != 0L && android.os.SystemClock.elapsedRealtime() - autoConnectAt < AUTO_CONNECT_PAUSE_MS
 
     /** Log an auto-connect skip reason at most once per process, so onResume retries don't spam. */
     private fun logAutoConnectSkipOnce(reason: String) {
@@ -1484,6 +1499,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun stopEverything() {
         log("→ stopping everything (Android Auto + bike)")
+        muteAutoConnect()
         try { AaVideoBridge.onSteadyVideo = null } catch (_: Exception) {}
         try { AndroidAutoService.stop(this) } catch (e: Exception) { log("AA stop: $e") }
         try { if (::prober.isInitialized) prober.stop() } catch (e: Exception) { log("prober stop: $e") }
@@ -1988,6 +2004,9 @@ class MainActivity : AppCompatActivity() {
         private const val REQ_BT_FOR_AA = 4
         /** Latched once an auto-connect attempt actually starts, so it fires only once per process. */
         @Volatile private var autoConnectStarted = false
+        /** When the link was last started by itself, or stopped by the rider (elapsedRealtime). */
+        @Volatile private var autoConnectAt = 0L
+        private const val AUTO_CONNECT_PAUSE_MS = 10 * 60_000L
         /** So the "idle/not-in-range" reason is logged once, not on every onResume retry. */
         @Volatile private var autoConnectSkipLogged = false
     }
