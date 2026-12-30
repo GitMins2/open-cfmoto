@@ -86,6 +86,8 @@ complete record):
                 where it begins (LV in assets/tdb/index.html, TdbTiles.kt). Made from OpenStreetMap
                 by serveur/limites and .github/workflows/limites.yml. Nothing is guessed: no sign
                 when the limit is not written there.
+                Film of a ride to share: eleven seconds, drawn by the page, made into an MP4 by the
+                phone itself (FILM in assets/tdb/index.html, TdbFilm.kt). The picture has the same look.
 
 Weather data: MET Norway (https://api.met.no), licensed under CC BY 4.0.
 Vector map: OpenFreeMap (https://openfreemap.org), (c) OpenMapTiles (https://openmaptiles.org),

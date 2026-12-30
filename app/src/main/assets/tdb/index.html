@@ -1588,6 +1588,25 @@ html.native .d-eta b,.d-eta b{font-size:88px;line-height:.88;margin-top:-.07em}
 .d-eta.trop b{color:#FF7466}
 .d-bas .d-eta{overflow:visible}
 .d-eta.trop .d-lim{transform:scale(1.09)}
+/* ---------- Partager un trajet : l'image ou le film ---------- */
+.sh .shp{position:relative;flex:none;--sh:min(41vh,350px);height:var(--sh);width:calc(var(--sh)*.8);max-width:86%;aspect-ratio:auto;border-radius:22px;transition:width .42s var(--res);box-shadow:0 18px 40px -10px rgba(0,0,0,.45)}
+.sh .shp.film{width:calc(var(--sh)*.5625)}
+.shp img,.shp canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.shp canvas{display:block;opacity:0;transition:opacity .3s}
+.shp canvas.on{opacity:1}
+.shp.film img,.shp:not(.film) canvas{opacity:0}
+.shlire{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:rgba(5,7,10,.72);color:#FFFFFF;display:grid;place-items:center}
+.shlire[hidden],.shmot[hidden]{display:none}
+.shmot{margin:0;text-wrap:balance;text-align:center;font-size:15px;line-height:1.35;color:var(--tx2)}
+.shch{display:flex;flex-direction:column;gap:14px}
+.shch[inert],.seg[inert]{opacity:.4}
+/* Le bouton reste sous le pouce, même quand la feuille défile */
+#shbas{position:sticky;bottom:-20px;margin:0 -20px -20px;padding:6px 20px 20px;background:linear-gradient(to top,var(--su) calc(100% - 14px),transparent);z-index:2}
+@media (max-height:700px){.sh .shp{--sh:34vh}.shch{gap:6px}}
+.shfab{position:relative;min-height:58px;border-radius:29px;overflow:hidden;background:rgba(var(--en),.1);display:grid;place-items:center;font:700 22px/1.1 var(--fd);color:var(--tx);font-variant-numeric:tabular-nums}
+.shfab i{position:absolute;inset:0;background:var(--a);opacity:.3;transform-origin:0 50%;transform:scaleX(var(--p,0));transition:transform .2s linear}
+.shfab span{position:relative}
+.shfab button{position:absolute;right:6px;top:50%;margin-top:-23px;width:46px;height:46px}
 /* Texte agrandi dans les réglages du téléphone : on laisse passer à la ligne au lieu de couper */
 .gros .row>b,.gros .ntx b,.gros .ntx span,.gros .st span,.gros .btn{white-space:normal;line-height:1.25}
 .gros .row>b.amt,.gros .gol em{white-space:nowrap}
@@ -2696,6 +2715,123 @@ const LV = (() => {
     return l;
   }
   return { poser, tuile, ici, devant, depart, avance, a: (cx, cy) => carres.has(cx + '_' + cy) };
+})();</script>
+
+<script>/* ===== Partager un trajet : le film et l'image =====
+   Le film : onze secondes, en hauteur, pour une story. Sa première image est aussi la dernière : le trajet entier et ses chiffres. Entre les deux, on revient au départ et la route se redessine.
+   L'image : la même chose, arrêtée, en 1080 x 1350.
+   Dedans : la date, la moto, la forme du trajet, la distance, la durée, la moyenne. Jamais de vitesse de pointe, d'heure ni d'adresse.
+   FILM.prepare : tout ce qui ne change pas, une fois. FILM.dessine : l'image à t secondes. La même fonction sert à l'aperçu et au fichier. */
+const FILM = (() => {
+  const W = 1080, D = 11, IPS = 30, LOIN = 2;   /* largeur, durée, images par seconde, et de combien on s'approche */
+  /* haut, bas : de combien se décalent les titres et les chiffres. marge, monte : la place du trajet, entre les deux. */
+  const FORMES = { film: { H: 1920, haut: 0, bas: 0, marge: [140, 573], monte: 94 }, image: { H: 1350, haut: -120, bas: -398, marge: [140, 427], monte: 68 } };
+  const doux = q => { q = Math.max(0, Math.min(1, q)); return q * q * q * (q * (q * 6 - 15) + 10); };
+  /* Part du trajet déjà tracée. Au milieu : on démarre, on roule à allure égale, on ralentit pour arriver. */
+  const T0 = .7, T1 = 1.8, T2 = 2.15, T3 = 8.6;
+  const fait = t => {
+    if (t <= T0 || t >= T3) return 1;
+    if (t < T1) return 1 - doux((t - T0) / (T1 - T0));
+    if (t < T2) return 0;
+    const q = (t - T2) / (T3 - T2), a = .14, b = .24, v = 1 / (1 - (a + b) / 2);
+    return q < a ? v * q * q / 2 / a : q < 1 - b ? v * (q - a / 2) : 1 - v * (1 - q) * (1 - q) / 2 / b;
+  };
+  /* 1 : on voit tout. 0 : on est près de la route. */
+  const large = t => t < T2 ? 1 - doux((t - T0) / (T1 + .15 - T0)) : doux((t - 5.5) / 3.5);
+
+  /* o : { forme, p : les points dans l'image, bouts : montrer le départ et l'arrivée, jour, moto, km, min, k : taille de la toile (1 : 1080 de large), fond, carte (ou ''), clair, accent, signe } */
+  function prepare(o) {
+    const F = FORMES[o.forme], H = F.H, CY = H / 2 - F.monte, p = o.p, L = [0]; for (let i = 1; i < p.length; i++) L.push(L[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]));
+    const f = Object.assign({ L, long: L[L.length - 1] || 1, F, H, CY }, o), n = o.forme === 'film' ? Math.round(D * 60) + 1 : 1, C = f.cam = new Float32Array(n * 3);
+    /* La caméra, calculée d'avance : elle suit la route comme au bout d'un ressort, en regardant un peu devant, et ne sort jamais de la carte */
+    let x = W / 2, y = CY, vx = 0, vy = 0; const w = 5, dans = (v, b) => Math.max(b[0], Math.min(b[1], v));
+    for (let i = 0; i < n; i++) {
+      const t = i / 60, m = large(t), z = 1 + (LOIN - 1) * (1 - m), q = m < 1 ? ou(f, fait(t < T2 ? t : t + .3)) : { x: W / 2, y: CY }, bx = [W / 2 / z, W - W / 2 / z], by = [CY / z, H - (H - CY) / z];
+      const cx = dans(q.x + (W / 2 - q.x) * m, bx), cy = dans(q.y + (CY - q.y) * m, by);
+      vx += (w * w * (cx - x) - 2 * w * vx) / 60; vy += (w * w * (cy - y) - 2 * w * vy) / 60; x += vx / 60; y += vy / 60;
+      C[i * 3] = dans(x, bx); C[i * 3 + 1] = dans(y, by); C[i * 3 + 2] = z;
+    }
+    const c = f.calque = document.createElement('canvas'); c.width = Math.round(W * f.k); c.height = Math.round(H * f.k);
+    return f;
+  }
+  /* L'endroit où l'on est, une fois faite la part u du trajet */
+  function ou(f, u) {
+    const L = f.L, p = f.p, s = Math.max(0, Math.min(1, u)) * f.long; let a = 0, b = L.length - 1;
+    while (b - a > 1) { const c = (a + b) >> 1; if (L[c] <= s) a = c; else b = c; }
+    const q = Math.min(1, (s - L[a]) / (L[b] - L[a] || 1)); return { i: a, s, x: p[a][0] + (p[b][0] - p[a][0]) * q, y: p[a][1] + (p[b][1] - p[a][1]) * q };
+  }
+  const police = (g, gras, px, nom) => { g.font = gras + ' ' + px + 'px ' + (nom || "'Barlow Condensed'") + ', Inter, system-ui, sans-serif'; };
+  /* Au plus grand, sans dépasser la largeur */
+  function ecrit(g, s, x, y, gras, px, max, nom) { police(g, gras, px, nom); const l = g.measureText(s).width; if (l > max) police(g, gras, Math.floor(px * max / l), nom); g.fillText(s, x, y); return Math.min(l, max); }
+  /* Des chiffres qui défilent sans trembler : chacun a la même place (fixe : 1), puis ils se resserrent une fois arrêtés (0) */
+  function chiffres(g, s, x, y, fixe) {
+    let c = 0; for (let i = 0; i < 10; i++) c = Math.max(c, g.measureText(String(i)).width);
+    for (const q of s) { const l = g.measureText(q).width, e = q >= '0' && q <= '9' ? (c - l) * fixe : 0; g.fillText(q, x + e / 2, y); x += l + e; }
+    return x;
+  }
+  const duree = m => { m = Math.round(m); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0'); };
+  const rond = (g, x, y, r, c, bord, e) => { g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = c; g.fill(); if (bord) { g.lineWidth = e; g.strokeStyle = bord; g.stroke(); } };
+
+  /* La route : tout le trajet à peine visible, puis ce qui est fait, et une lueur juste derrière la moto. Sur son calque : elle s'efface avant les titres et les chiffres. */
+  function route(g, f, t, u, X, Y, z) {
+    const p = f.p, L = f.L, H = f.H, ac = f.accent, carte = !!f.carte, base = carte ? ac : '#FFFFFF', vif = carte ? VC.mele(ac, '#FFFFFF', f.clair ? .62 : 1) : ac, q = ou(f, u);
+    const trait = (s0, s1) => { const a = ou(f, s0 / f.long), b = ou(f, s1 / f.long); g.beginPath(); g.moveTo(X(a.x), Y(a.y)); for (let j = a.i + 1; j <= b.i; j++) g.lineTo(X(p[j][0]), Y(p[j][1])); g.lineTo(X(b.x), Y(b.y)); };
+    g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, W * f.k, H * f.k); g.setTransform(f.k, 0, 0, f.k, 0, 0); g.lineCap = g.lineJoin = 'round';
+    if (u < 1) { trait(q.s, f.long); g.strokeStyle = !carte ? 'rgba(255,255,255,.24)' : f.clair ? 'rgba(11,13,18,.42)' : 'rgba(255,255,255,.5)'; g.lineWidth = 6; g.stroke(); }
+    if (q.s > .5) {
+      trait(0, q.s); if (carte) { g.strokeStyle = f.clair ? '#FFFFFF' : '#05070A'; g.lineWidth = 27; } else { g.strokeStyle = 'rgba(255,255,255,.15)'; g.lineWidth = 38; } g.stroke();
+      g.strokeStyle = base; g.lineWidth = 15; g.stroke();
+      /* la lueur : derrière la moto pendant la route, puis une fois tout du long à l'arrivée */
+      const fin = (t - T3) / 1.05, tete = u < 1 ? q.s : fin > 0 && fin < 1 ? doux(fin) * f.long * 1.35 : 0, l = (u < 1 ? 250 : 420) / z, fort = u < 1 ? Math.min(1, q.s * z / 90) : 1;
+      if (tete > 0) for (let j = 0; j < 14; j++) { const a = tete - l * (1 - j / 14), b = Math.min(q.s, tete - l * (1 - (j + 1) / 14)); if (b <= 0 || a >= q.s) continue; trait(Math.max(0, a), b); g.strokeStyle = VC.mele(base, vif, fort * (j + 1) / 14); g.stroke(); }
+    }
+    if (f.bouts) { rond(g, X(p[0][0]), Y(p[0][1]), 18, '#30D158', '#FFFFFF', 7); if (u >= 1) rond(g, X(q.x), Y(q.y), 18, '#FFFFFF', '#0B0D12', 7); }
+    if (u < 1) {   /* la moto : le rond du signe, avec un halo qui respire */
+      const a = Math.min(1, (1 - u) * 30), x = X(q.x), y = Y(q.y), r = Math.sin(t * 7); g.globalAlpha = a * (.24 + .08 * r); rond(g, x, y, 46 + 5 * r, ac); g.globalAlpha = a; rond(g, x, y, 25, '#FFFFFF', 'rgba(5,7,10,.5)', 3); rond(g, x, y, 11.5, ac); g.globalAlpha = 1;
+    }
+    const h = 432 + f.F.haut, b = 1478 + f.F.bas, m = f.masque || (f.masque = g.createLinearGradient(0, h, 0, b - 145)), n = b - 145 - h;
+    if (!f.masque2) { f.masque2 = 1; m.addColorStop(0, 'rgba(0,0,0,0)'); m.addColorStop(32 / n, '#000000'); m.addColorStop(1 - 68 / n, '#000000'); m.addColorStop(1, 'rgba(0,0,0,0)'); }
+    g.globalCompositeOperation = 'destination-in'; g.fillStyle = m; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over';
+  }
+
+  function dessine(g, f, t) {
+    t = f.forme === 'film' ? (t % D + D) % D : 0;
+    const k = f.k, H = f.H, CY = f.CY, i = Math.min(f.cam.length / 3 - 1, Math.round(t * 60)), cx = f.cam[i * 3], cy = f.cam[i * 3 + 1], z = f.cam[i * 3 + 2], u = fait(t), m = large(t), ac = f.accent, encre = f.clair ? '#0B0D12' : '#FFFFFF', voile = f.clair ? '246,246,243' : '3,4,7';
+    g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1;
+    if (f.carte) { const c = f.carte.width / W; g.drawImage(f.carte, (cx - W / 2 / z) * c, (cy - CY / z) * c, W / z * c, H / z * c, 0, 0, W * k, H * k); }
+    else { const s = 1.02 + (z - 1) * .1, dx = (W / 2 - cx) * .06, dy = (CY - cy) * .06; g.fillStyle = '#07070A'; g.fillRect(0, 0, W * k, H * k); g.drawImage(f.fond, (W * (1 - s) / 2 + dx) * k, (H * (1 - s) / 2 + dy) * k, W * s * k, H * s * k); }
+    g.setTransform(k, 0, 0, k, 0, 0);
+    if (!f.voile) {   /* derrière les mots seulement */
+      const v = f.voile = g.createLinearGradient(0, 0, 0, H), a = (432 + f.F.haut) / H, b = (1478 + f.F.bas) / H, fort = f.clair ? [.86, .8, .9, .93] : f.carte ? [.72, .66, .74, .84] : [.56, .4, .62, .8];
+      [[0, fort[0]], [a * .8, fort[1]], [a + 90 / H, 0], [b - 330 / H, 0], [b - 130 / H, fort[2]], [Math.min(1, b + 160 / H), fort[3]], [1, fort[3]]].forEach(q => v.addColorStop(q[0], 'rgba(' + voile + ',' + q[1] + ')'));
+    }
+    g.fillStyle = f.voile; g.fillRect(0, 0, W, H);
+    if (f.p.length > 2) { const c = f.calque; route(c.getContext('2d'), f, t, u, x => (x - cx) * z + W / 2, y => (y - cy) * z + CY, z); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(c, 0, 0); g.setTransform(k, 0, 0, k, 0, 0); }
+
+    /* Les mots et les chiffres */
+    const h = f.F.haut, b = f.F.bas; g.textBaseline = 'alphabetic'; g.textAlign = 'left'; g.letterSpacing = '0px';
+    g.save(); g.translate(80, 214 + h); g.scale(1.02, 1.02); g.translate(-29, -21); g.lineCap = 'round'; const sg = f.sg || (f.sg = new Path2D(f.signe));
+    g.strokeStyle = f.clair ? 'rgba(11,13,18,.16)' : 'rgba(255,255,255,.28)'; g.lineWidth = 15; g.stroke(sg); g.lineWidth = 8.5; g.strokeStyle = ac; g.stroke(sg); rond(g, 33.8, 77.7, 7.2, '#FFFFFF', f.clair ? ac : '', 2.4); rond(g, 33.8, 77.7, 2.9, ac); g.restore();
+    g.fillStyle = encre; g.letterSpacing = '-2px'; ecrit(g, 'Motiq', 142, 264 + h, 700, 50, 400, 'Inter'); g.letterSpacing = '0px';
+    ecrit(g, f.jour, 78, 372 + h, 700, 96, 924); g.globalAlpha = .88; ecrit(g, f.moto, 80, 430 + h, 500, 40, 920, 'Inter'); g.globalAlpha = 1;
+    const km = f.km * u, rond1 = Math.round(km * 10) / 10, n = f.km >= 100 ? Math.round(km).toLocaleString('fr-FR') : (u < 1 || rond1 % 1 ? rond1.toFixed(1) : String(rond1)).replace('.', ',');
+    police(g, 700, 280); const fin = chiffres(g, n, 70, 1478 + b, Math.min(1, (1 - u) * 14)); police(g, 600, 96); g.fillText('km', fin + 18, 1478 + b);
+    if (f.min > 0) {
+      ecrit(g, duree(f.min * u), 80, 1576 + b, 700, 78, 320); g.globalAlpha = .84; ecrit(g, 'en selle', 80, 1626 + b, 500, 36, 400, 'Inter');
+      if (m > .02) { g.globalAlpha = m; const y = 1576 + b + 14 * (1 - m); ecrit(g, Math.round(f.km / f.min * 60) + ' km/h', 420, y, 700, 78, 420); g.globalAlpha = m * .84; ecrit(g, 'de moyenne', 420, y + 50, 500, 36, 420, 'Inter'); }
+    }
+    if (f.carte) { g.globalAlpha = .7; ecrit(g, 'Carte : OpenFreeMap © OpenMapTiles, données © OpenStreetMap', 80, 1690 + b, 500, 23, 920, 'Inter'); }
+    g.globalAlpha = 1;
+  }
+
+  /* L'aperçu, en boucle tant que sa toile est à l'écran */
+  let tour = 0;
+  function joue(c, f) {
+    const g = c.getContext('2d'), n = ++tour; let t0 = 0;
+    const im = t => { if (n !== tour || !c.isConnected) return; t0 = t0 || t; dessine(g, f, (t - t0) / 1000); requestAnimationFrame(im); };
+    dessine(g, f, 0); requestAnimationFrame(im);
+  }
+  return { W, D, IPS, LOIN, FORMES, prepare, dessine, joue, arrete: () => { tour++; }, fait, large, ou };
 })();</script>
 
 <script>
@@ -4040,7 +4176,7 @@ const SC = {
 <div class="grp sec" data-sec="ess"><div class="card fuel" data-r="fuel"></div><div class="card fuel" data-r="bud"></div><div class="lbl">Mes pleins</div><div class="card pad" data-r="fills"></div></div>
 <div class="grp sec" data-sec="car"><div class="card fuel" data-r="logHd"></div><div class="card pad" data-r="log"></div></div></div>`,
   trips: () => `<div class="col"><div class="fd"><h1 class="h1">Trajets</h1></div><div class="fd" data-r="tripBot"></div><div class="card wk fd" data-r="week"></div><div class="card tri3 fd" data-r="tot"></div><div class="lbl fd">Derniers trajets</div><div class="card pad fd" data-r="rides"></div></div>`,
-  ride: () => `<div class="col"><div class="hd rdh fd" data-r="rdHd"></div><div class="card trc fd" data-r="rdMap"></div><div class="card pad fd" data-r="rdSt"></div><div class="grp fd"><button class="btn pri" data-act="rdShare">${ic(I.share, 20, 2.2)}<span>Partager en image</span></button>${NATIVE ? `<button class="btn" data-act="rdOsm">${ic(I.pin, 20, 2.2)}<span>Voir sur la carte</span></button>` : ''}<button class="btn ghost del" data-act="rdDel">Supprimer ce trajet</button></div></div>`,
+  ride: () => `<div class="col"><div class="hd rdh fd" data-r="rdHd"></div><div class="card trc fd" data-r="rdMap"></div><div class="card pad fd" data-r="rdSt"></div><div class="grp fd"><button class="btn pri" data-act="rdShare">${ic(I.share, 20, 2.2)}<span>Partager ce trajet</span></button>${NATIVE ? `<button class="btn" data-act="rdOsm">${ic(I.pin, 20, 2.2)}<span>Voir sur la carte</span></button>` : ''}<button class="btn ghost del" data-act="rdDel">Supprimer ce trajet</button></div></div>`,
   prefs: () => `<div class="col"><div class="hd fd" style="align-items:center"><h1 class="h1">Réglages</h1><button class="chipb pri" data-act="prefsOk">Terminé</button></div><div class="card pad fd" data-r="prof"></div><div class="lbl fd">Rappels</div><div class="card pad fd" data-r="notif"></div><div class="lbl fd">Réservoir et entretien</div><div class="card pad fd" data-r="setFuel"></div>${NATIVE ? (S.dash ? '<div class="lbl fd">Connexion à la moto</div><div class="card pad fd" data-r="natRows"></div>' : '') + '<div class="lbl fd">Mes données</div><div class="card pad fd" data-r="dataRows"></div><div class="lbl fd">À propos</div><div class="card pad fd" data-r="aboutRows"></div>' : ''}<div class="grp fd">${NATIVE ? '' : `<button class="btn" data-act="notifDemo">${ic(I.bell, 22)}<span>Voir un exemple de rappel</span></button>`}<button class="btn${NATIVE ? ' danger' : ' ghost'}" data-act="reset">${NATIVE ? 'Tout réinitialiser' : 'Réinitialiser le prototype'}</button></div></div>`,
   priv: () => { const it = (i, k, t, s) => `<div class="pvr">${ict(i, k, 19)}<span><b>${t}</b><span>${s}</span></span></div>`; return `<div class="col"><div class="hd rdh fd"><button class="rb sm" data-act="tab" data-arg="prefs" aria-label="Revenir aux réglages">${ic(I.left, 22, 2.4)}</button><div><h1 class="h1">Confidentialité</h1></div></div><p class="sub fd" style="margin:0">Pas de compte, pas de publicité, pas de statistiques.${T.serveur ? '' : ' Motiq ne reçoit rien.'}</p><div class="lbl fd">Reste sur ton téléphone</div><div class="card pad fd">${it(I.route, COL.trip, 'Tes trajets', 'Tracés, vitesses et dates. Tu les effaces un par un dans Trajets.')}${it(I.wrench, COL.ent, 'Ton carnet et tes pleins', 'Ils sortent seulement si tu touches Partager ou Sauvegarder.')}${it(I.nav, COL.eur, 'Le guidage de Google Maps', 'Lu dans sa notification, pour l\'écran de la moto. Rien n\'est gardé, rien n\'est envoyé. Tes autres notifications ne sont pas lues.')}${it(I.lock, COL.grey, 'Le Wi-Fi de ta moto', 'Son mot de passe reste ici, même dans la sauvegarde Google.')}</div><div class="lbl fd">Sort de ton téléphone</div><div class="card pad fd">${it(I.map, COL.fuel, 'La zone de carte affichée', 'Demandée à OpenFreeMap par carrés de 1,7 km ou plus, quand une carte est à l\'écran.')}${it(I.route, COL.trip, 'Le coin où tu roules', 'Un carré de 55 km, demandé à GitHub pour les limitations de vitesse. Le fichier reste deux mois ici.')}${it(I.pompe, COL.ent, 'Ta position, arrondie à 1 km', 'Envoyée au site des prix des carburants de l\'État, quand tu ouvres l\'onglet Carte.')}${it(I.drop, COL.fuel, 'Ta position, arrondie à 1 km', 'Envoyée à MET Norway pour la météo, toutes les 30 minutes environ.')}${it(I.nav, COL.eur, 'Tes recherches d\'adresse', 'Données à Waze ou Google Maps, l\'appli que tu as choisie. Tes quatre dernières restent ici. Avec l\'ancienne carte intégrée : Photon, Nominatim, OSRM.')}</div>${T.serveur ? `<div class="lbl fd">Seulement si tu le demandes</div><div class="card pad fd">${it(I.potes, COL.trip, 'Mes potes', 'Ta position exacte, chiffrée avec le code de la balade : seuls ceux qui l\'ont la lisent. Elle s\'efface deux heures après la dernière, ou dès que tu quittes.')}${it(I.pin, COL.fuel, 'Autour de toi', 'Ton pseudo, ta moto et ta position à 500 m près, pour les motards qui se montrent aussi. Rien à moins de 1 km de chez toi, une fois le point noté. Effacés quinze minutes après l\'arrêt.')}</div>` : ''}<p class="fine fd">Comme tout site, ces services voient aussi ton adresse IP. Waze et Google Maps suivent leurs propres règles. Météo : MET Norway (CC BY 4.0). Prix : ministère de l\'Économie (Licence Ouverte 2.0). Carte : OpenFreeMap, © OpenMapTiles. Carte et limitations de vitesse : données © contributeurs OpenStreetMap (ODbL). Le texte complet est livré avec le code source.</p></div>`; },
   themes: () => `<div class="col"><div class="hd fd" style="align-items:flex-end"><div><h1 class="h1">Thèmes</h1><p class="sub">Un décor animé, une couleur, une ambiance.</p></div><div class="tmn" data-r="thNow"></div></div><div class="seg full fd" role="group" aria-label="Filtrer les thèmes" data-r="thSeg"></div><div class="tmg fd" data-r="thGrid"></div><div class="lbl fd">Options</div><div class="card pad tmo fd" data-r="thOpt"></div><div class="card tmx fd" data-r="thCustom"></div><p class="fine fd">Sur l'écran de la moto, le décor reste fixe pour ne pas distraire. Pour régler le fond et la couleur à la main : icône en haut à droite de l'accueil.</p></div>`,
@@ -4158,7 +4294,7 @@ function refresh(skip) {
 /* Place la pastille de sélection sous le bouton actif : elle glisse quand le choix change */
 const pillSeen = new WeakSet();
 function pills() {
-  $$('#screen .seg, #screen .modes').forEach(c => {
+  $$('#screen .seg, #screen .modes, #sheet .seg').forEach(c => {
     const b = $('[aria-pressed="true"]', c);
     if (!b) { c.style.setProperty('--w', '0px'); return; }
     c.style.setProperty('--pd', pillSeen.has(c) ? '.35s' : '0s');
@@ -4314,12 +4450,8 @@ function lisRuban() {
   refresh();
   rubTm = setTimeout(lisRuban, 40);
 }
-/* Image 1080 x 1350 : le décor choisi, la trace en blanc, les chiffres. Ni adresse, ni vitesse max. La carte seulement si on la demande : elle montre le coin où l'on roule. */
-async function shareCanvas(r, hide, map) {
-  const W = 1080, H = 1350, c = document.createElement('canvas'), x = c.getContext('2d'), f = (w, s) => { x.font = w + ' ' + s + 'px Inter, sans-serif'; };
-  c.width = W; c.height = H;
-  try { await document.fonts.load('700 200px Inter', '0123456789 km'); } catch (e) {}
-  x.fillStyle = '#07070A'; x.fillRect(0, 0, W, H);
+/* Derrière ce qu'on partage : la photo, ou le décor choisi dans Thèmes */
+async function decorPartage(x, W, H) {
   let done = false;
   if (S.wall === 'photo' && photo) { try { const im = new Image(); im.src = photo; await im.decode(); const k = Math.max(W / im.width, H / im.height); x.drawImage(im, (W - im.width * k) / 2, (H - im.height * k) / 2, im.width * k, im.height * k); x.fillStyle = 'rgba(0,0,0,.38)'; x.fillRect(0, 0, W, H); done = true; } catch (e) {} }
   if (!done) {   /* mêmes dégradés que le fond d'écran, relus depuis leur style */
@@ -4327,33 +4459,72 @@ async function shareCanvas(r, hide, map) {
     while ((m = re.exec(w.css))) l.push(m);
     l.reverse().forEach(m => { x.save(); x.translate(W * m[3] / 100, H * m[4] / 100); x.scale(W * m[1] / 100, H * m[2] / 100); const g = x.createRadialGradient(0, 0, 0, 0, 0, m[6] / 100); g.addColorStop(0, m[5]); g.addColorStop(1, m[5] + '00'); x.fillStyle = g; x.fillRect(-9, -9, 18, 18); x.restore(); });
   }
-  const src = T.pts || [], pts = hide ? trimTrack(src, r.id) : src, M = [120, 415], mc = map && pts.length > 2 ? await carteTrajet(pts, W, H, M, 1, 125) : '';
-  if (mc) x.drawImage(mc, 0, 0);
-  const v = x.createLinearGradient(0, 0, 0, H); v.addColorStop(0, 'rgba(0,0,0,.42)'); v.addColorStop(.3, 'rgba(0,0,0,.08)'); v.addColorStop(.58, 'rgba(0,0,0,.12)'); v.addColorStop(1, 'rgba(0,0,0,.74)'); x.fillStyle = v; x.fillRect(0, 0, W, H);
-  x.textBaseline = 'alphabetic'; x.fillStyle = '#FFFFFF';
-  const day = new Date(r.t).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
-  f(700, 62); x.letterSpacing = '-1.500px'; x.fillText(day.charAt(0).toUpperCase() + day.slice(1), 80, 142);
-  f(500, 40); x.letterSpacing = '0px'; x.globalAlpha = .88; x.fillText(bikeFull(), 80, 200); x.globalAlpha = 1;
-  if (pts.length > 2) {
-    const p = VC.cadre(pts, W, H, M, 125).p, path = () => { x.beginPath(); p.forEach((q, i) => x[i ? 'lineTo' : 'moveTo'](q[0], q[1])); };
-    x.lineCap = x.lineJoin = 'round'; x.strokeStyle = '#FFFFFF';
-    x.globalAlpha = .16; x.lineWidth = 34; path(); x.stroke(); x.globalAlpha = 1;
-    if (mc) { x.strokeStyle = '#05070A'; x.lineWidth = 20; path(); x.stroke(); x.strokeStyle = S.accent; } x.lineWidth = 11; path(); x.stroke();
-    if (!hide) [p[0], p[p.length - 1]].forEach((q, i) => { x.beginPath(); x.arc(q[0], q[1], 17, 0, 7); x.fillStyle = i ? '#FFFFFF' : '#30D158'; x.fill(); x.lineWidth = 7; x.strokeStyle = i ? '#000000' : '#FFFFFF'; x.stroke(); });
-    x.fillStyle = '#FFFFFF';
-  }
-  const km = fmt(r.km >= 100 ? Math.round(r.km) : Math.round(r.km * 10) / 10);
-  f(700, 230); x.letterSpacing = '-12px'; x.fillText(km, 66, 1112); const kw = x.measureText(km).width; f(600, 78); x.letterSpacing = '-1px'; x.fillText('km', 66 + kw + 14, 1112);
-  let px = 80; [[dur(r.min), 'en selle'], [(r.min > 0 ? Math.round(r.km / r.min * 60) : 0) + ' km/h', 'de moyenne']].forEach(q => { f(700, 56); x.letterSpacing = '-1.500px'; x.fillText(q[0], px, 1214); const w = x.measureText(q[0]).width; f(500, 34); x.letterSpacing = '0px'; x.globalAlpha = .85; x.fillText(q[1], px, 1264); x.globalAlpha = 1; px += Math.max(w, x.measureText(q[1]).width) + 70; });
-  if (mc) { f(500, 20); x.letterSpacing = '0px'; x.globalAlpha = .75; x.textAlign = 'center'; x.fillText('Carte : OpenFreeMap © OpenMapTiles, données © OpenStreetMap', W / 2, 1322); x.textAlign = 'left'; x.globalAlpha = 1; }
-  /* le signe et le nom, comme dans l'appli */
-  f(700, 50); x.letterSpacing = '-2.500px'; const nw = x.measureText('Motiq').width; x.fillText('Motiq', W - 80 - nw, 1262);
-  x.save(); x.translate(W - 80 - nw - 74, 1190); x.scale(1.02, 1.02); x.translate(-20, -4); x.lineCap = 'round';
-  const sg = new Path2D(SIGNE); x.strokeStyle = '#FFFFFF'; x.globalAlpha = .26; x.lineWidth = 15; x.stroke(sg); x.globalAlpha = 1; x.lineWidth = 8.5; x.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--a').trim() || '#0A84FF'; x.stroke(sg);
-  x.beginPath(); x.arc(33.8, 77.7, 7.2, 0, 7); x.fillStyle = '#FFFFFF'; x.fill(); x.beginPath(); x.arc(33.8, 77.7, 2.9, 0, 7); x.fillStyle = x.strokeStyle; x.fill(); x.restore();
+}
+/* L'image : la même que le film, arrêtée, en 1080 x 1350. Ni adresse, ni vitesse max. La carte seulement si on la demande : elle montre le coin où l'on roule. */
+async function shareCanvas(r, hide, map) {
+  const f = await filmPret(r, hide, map, 1, 'image'), c = document.createElement('canvas'); c.width = FILM.W; c.height = f.H;
+  FILM.dessine(c.getContext('2d'), f, 0);
   return c;
 }
+/* Tout ce qu'il faut pour dessiner, sur une toile de 1080 fois k de large. Un film sans assez de points, une fois les deux bouts cachés : null. */
+async function filmPret(r, hide, map, k, forme = 'film') {
+  const src = T.pts || [], pts = hide ? trimTrack(src, r.id) : src, vu = pts.length > 2, F = FILM.FORMES[forme], W = FILM.W, H = F.H;
+  if (!vu && forme === 'film') return null;
+  try { await Promise.all([["700 96px 'Barlow Condensed'", '0é'], ["600 96px 'Barlow Condensed'", 'km'], ['500 40px Inter', '0é'], ['700 50px Inter', 'M']].map(q => document.fonts.load(q[0], q[1]))); } catch (e) {}
+  /* La carte est claire si l'on a roulé de jour, sombre de nuit. Des routes bien épaisses : on la regarde de loin. */
+  const d = new Date(r.t + (r.min || 0) * 3e4), l = sunTimes(d), h = d.getHours() + d.getMinutes() / 60, clair = h >= l.up && h < l.down, e = 2.4;
+  const carte = map && vu ? await carteTrajet(pts, W / e, H / e, F.marge.map(m => m / e), k * e * (forme === 'film' ? FILM.LOIN : 1), F.monte / e, clair) : '', fond = document.createElement('canvas');
+  if (!carte) { fond.width = W * k; fond.height = H * k; const x = fond.getContext('2d'); x.scale(k, k); x.fillStyle = '#07070A'; x.fillRect(0, 0, W, H); await decorPartage(x, W, H); }
+  const j = new Date(r.t).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+  return FILM.prepare({ forme, p: vu ? VC.cadre(pts, W, H, F.marge, F.monte).p : [], bouts: !hide, jour: j.charAt(0).toUpperCase() + j.slice(1), moto: bikeFull(), km: r.km, min: r.min, k, fond, carte, clair: !!carte && clair, accent: S.accent, signe: SIGNE });
+}
+const shOui = id => { const e = $(id); return e ? e.getAttribute('aria-checked') === 'true' : null; };
+const shBas = () => { const e = $('#shbas'); if (e) e.innerHTML = `<button class="btn pri" id="shgo" data-act="shGo">${ic(I.share, 20, 2.2)}<span></span></button>`; };
+/* Le fichier : la page dessine chaque image, le téléphone les colle dans un film (TdbFilm.kt), puis ouvre l'écran de partage. Une vingtaine de secondes. */
+async function shFilm() {
+  if (T.fab || !T.ride) return;
+  if (!NATIVE) { toast('Dans la vraie appli, le téléphone fabrique le film puis ouvre le partage.'); return; }
+  const m = /^(\d+)x(\d+)$/.exec(String(nat('filmDebut', FILM.IPS) || ''));
+  if (!m) { toast('Ce téléphone ne sait pas fabriquer le film. L\'image, elle, marche.'); return; }
+  const moi = T.fab = { stop: false }, r = T.ride, k = +m[1] / FILM.W, N = FILM.D * FILM.IPS, ch = [$('#shch'), $('#shseg')], bas = $('#shbas'), vue = $('#shfilm'), g2 = vue.getContext('2d'), c = document.createElement('canvas'), g = c.getContext('2d', { alpha: false });
+  c.width = +m[1]; c.height = +m[2]; T.shn++; FILM.arrete(); ch.forEach(e => { e.inert = true; }); const l = $('#shlire'); if (l) l.hidden = true;
+  bas.innerHTML = `<div class="shfab"><i></i><span role="progressbar" aria-label="Fabrication du film" aria-valuemin="0" aria-valuemax="100"></span><button class="rb sm" data-act="shStop" aria-label="Annuler">${ic(I.close, 20, 2.4)}</button></div>`;
+  let dit = '';
+  try {
+    const f = await filmPret(r, shOui('#shhide') !== false, !!shOui('#shmap'), k);
+    if (!f) throw 0;
+    for (let i = 0; i < N; i++) {
+      if (moi.stop || !c || !bas.isConnected) throw 'stop';
+      FILM.dessine(g, f, i / FILM.IPS);
+      if (nat('filmImage', c.toDataURL('image/jpeg', .9)) !== 'ok') throw 0;
+      if (i % 3 === 0) { const q = i / N, b = $('.shfab', bas); b.style.setProperty('--p', q); const e = $('span', b); e.setAttribute('aria-valuenow', Math.round(q * 100)); e.textContent = 'Fabrication… ' + Math.round(q * 100) + ' %'; g2.setTransform(1, 0, 0, 1, 0, 0); g2.drawImage(c, 0, 0, vue.width, vue.height); await new Promise(x => setTimeout(x)); }
+    }
+    if (nat('filmFin', 'motiq-' + ldate(r.t) + '.mp4') !== 'ok') throw 0;
+    dit = 'ok';
+  } catch (e) { nat('filmStop'); if (e !== 'stop') toast('Le film n\'a pas pu être fabriqué. Réessaie, ou partage l\'image.'); }
+  T.fab = null;
+  if (!bas.isConnected) return;
+  if (dit) A.sheetx(); else { ch.forEach(e => { e.inert = false; }); shBas(); shPose(); shareView(); }
+}
+async function filmView() {
+  const n = T.shn = (T.shn || 0) + 1, k = .5, f = await filmPret(T.ride, shOui('#shhide') !== false, !!shOui('#shmap'), k), c = $('#shfilm');
+  if (n !== T.shn || !c) return;
+  if (!f) { T.quoi = 'image'; shPose(); shareView(); toast('Trajet trop court pour un film. L\'image, elle, est prête.'); return; }
+  c.width = FILM.W * k; c.height = f.H * k; T.film = f; c.classList.add('on');
+  if (calme()) FILM.dessine(c.getContext('2d'), f, 0); else FILM.joue(c, f);
+}
+/* Image ou film : ce qui change dans la feuille */
+function shPose() {
+  const film = T.quoi === 'film', b = $('#shgo span'), l = $('#shlire'); $('.shp').classList.toggle('film', film);
+  $$('#shseg button').forEach(e => e.setAttribute('aria-pressed', e.dataset.arg === T.quoi));
+  if (b) b.textContent = film ? 'Partager le film' : 'Partager l\'image';
+  if (l) l.hidden = !film || !calme();
+  const m = $('#shmot'); if (m) m.hidden = !film;
+  pills();
+}
 async function shareView() {
+  if (T.quoi === 'film') return filmView();
+  FILM.arrete();
   const r = T.ride, hide = $('#shhide') ? $('#shhide').getAttribute('aria-checked') === 'true' : true, map = !!$('#shmap') && $('#shmap').getAttribute('aria-checked') === 'true', n = T.shn = (T.shn || 0) + 1, c = await shareCanvas(r, hide, map);
   if (n !== T.shn) return;   /* un autre réglage a été touché entre-temps */
   T.img = c.toDataURL('image/jpeg', 0.92);
@@ -4649,11 +4820,16 @@ const A = {
   rdDelOk() { A.sheetx(); const id = T.ride.id; T.ride = null; S.tab = 'trips'; if (NATIVE) { nat('tripDelete', id); syncTrips(); } nav(); toast('Trajet supprimé'); },
   rdShare() {
     const cut = T.pts && T.pts.length > 2;
-    sheet(`<h2>Partager ce trajet</h2><div class="shp"><img id="shimg" alt="Aperçu de l'image à partager"></div>${cut ? `<button class="row chk" role="switch" aria-checked="true" id="shhide" data-act="shHide"><span class="mtl"><b>Cacher le départ et l'arrivée</b><small>Pour ne pas montrer où tu habites.</small></span><span class="tg" aria-hidden="true"><i></i></span></button>${NATIVE ? `<button class="row chk" role="switch" aria-checked="false" id="shmap" data-act="shHide"><span class="mtl"><b>Montrer la carte</b><small>On voit alors le coin où tu roules.</small></span><span class="tg" aria-hidden="true"><i></i></span></button>` : ''}` : ''}<div class="grp"><button class="btn pri" data-act="shGo">${ic(I.share, 20, 2.2)}<span>Partager</span></button></div>`, 1);
-    shareView();
+    T.quoi = cut && S.partage !== 'image' && (!NATIVE || NATIVE.filmDebut) ? 'film' : 'image'; T.img = '';
+    sheet(`<h2>Partager ce trajet</h2>${cut && (!NATIVE || NATIVE.filmDebut) ? `<div class="seg full" id="shseg" role="group" aria-label="Image ou film"><button data-act="shQuoi" data-arg="film" aria-pressed="true">Film</button><button data-act="shQuoi" data-arg="image" aria-pressed="false">Image</button></div>` : ''}<div class="shp"><img id="shimg" alt="Aperçu de l'image à partager"><canvas id="shfilm" role="img" aria-label="Aperçu du film à partager"></canvas><button class="shlire" id="shlire" data-act="shLire" aria-label="Lire le film" hidden>${ic(I.play, 28, 2.2)}</button></div><p class="shmot" id="shmot" hidden>Sans son : mets ta musique en le postant.</p>${cut ? `<div class="shch" id="shch"><button class="row chk" role="switch" aria-checked="true" id="shhide" data-act="shHide"><span class="mtl"><b>Cacher le départ et l'arrivée</b><small>Pour ne pas montrer où tu habites.</small></span><span class="tg" aria-hidden="true"><i></i></span></button>${NATIVE ? `<button class="row chk" role="switch" aria-checked="false" id="shmap" data-act="shHide"><span class="mtl"><b>Montrer la carte</b><small>On voit alors le coin où tu roules.</small></span><span class="tg" aria-hidden="true"><i></i></span></button>` : ''}</div>` : ''}<div class="grp" id="shbas"></div>`, 1);
+    shBas(); shPose(); shareView();
   },
   shHide(arg, el) { A.sw(arg, el); shareView(); },
+  shQuoi(q) { if (T.fab || T.quoi === q) return; T.quoi = S.partage = q; save(); shPose(); shareView(); },
+  shLire() { $('#shlire').hidden = true; if (T.film) FILM.joue($('#shfilm'), T.film); },
+  shStop() { if (T.fab) T.fab.stop = true; },
   shGo() {
+    if (T.quoi === 'film') { shFilm(); return; }
     if (!T.img) return;
     const n = 'motiq-' + ldate(T.ride.t) + '.jpg'; A.sheetx();
     if (NATIVE) nat('shareImage', n, T.img); else { const a = document.createElement('a'); a.href = T.img; a.download = n; a.click(); }
@@ -4708,7 +4884,7 @@ const A = {
     const dk = k - S.km;
     S.lastChain += dk; S.lastOil += dk; S.km = k; S.kmSet = true; A.sheetx(); update(); toast('Kilométrage mis à jour');
   },
-  sheetx() { const s = $('#sheet'); if (s.hidden) return; s.classList.add('out'); clearTimeout(sheetTm); sheetTm = setTimeout(() => { s.hidden = true; s.classList.remove('out'); s.innerHTML = ''; }, 200); },
+  sheetx() { const s = $('#sheet'); if (s.hidden) return; if (T.fab) T.fab.stop = true; FILM.arrete(); T.film = null; s.classList.add('out'); clearTimeout(sheetTm); sheetTm = setTimeout(() => { s.hidden = true; s.classList.remove('out'); s.innerHTML = ''; }, 200); },
   sim() {
     const km = 38.4, r1 = n => +n.toFixed(1);
     S.km = r1(S.km + km); S.sinceFuel = Math.round(S.sinceFuel + km); S.week[6] = r1(S.week[6] + km); S.total = r1(S.total + km);

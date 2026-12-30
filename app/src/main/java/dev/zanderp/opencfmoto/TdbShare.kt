@@ -16,8 +16,8 @@ import androidx.core.content.FileProvider
 import java.io.File
 
 /**
- * What the rider can take out of the app: the maintenance log (PDF, CSV), a backup, the picture of a
- * ride. The page prepares the content; this hands it to Android's own print and share screens. Nothing
+ * What the rider can take out of the app: the maintenance log (PDF, CSV), a backup, the picture or the
+ * film of a ride. The page prepares the content; this hands it to Android's own print and share screens. Nothing
  * leaves the phone unless the rider then picks an app or a place to save it.
  */
 object TdbShare {
@@ -25,11 +25,21 @@ object TdbShare {
     private const val KEEP_MS = 24 * 3600 * 1000L
     private const val MAX_BYTES = 12_000_000
 
-    fun send(activity: Activity, name: String, mime: String, bytes: ByteArray, now: Long = System.currentTimeMillis()) {
-        val dir = File(activity.cacheDir, DIR).apply { mkdirs() }
-        dir.listFiles()?.filter { now - it.lastModified() > KEEP_MS }?.forEach { it.delete() }
-        val file = File(dir, safeName(name))
+    fun send(activity: Activity, name: String, mime: String, bytes: ByteArray) {
+        val file = place(activity, name)
         file.writeBytes(bytes)
+        send(activity, file, mime)
+    }
+
+    /** Where to put a file before sharing it. What was shared more than a day ago goes away. */
+    fun place(context: Context, name: String, now: Long = System.currentTimeMillis()): File {
+        val dir = File(context.cacheDir, DIR).apply { mkdirs() }
+        dir.listFiles()?.filter { now - it.lastModified() > KEEP_MS }?.forEach { it.delete() }
+        return File(dir, safeName(name))
+    }
+
+    /** A file made with [place]. */
+    fun send(activity: Activity, file: File, mime: String) {
         val uri = FileProvider.getUriForFile(activity, activity.packageName + ".fileprovider", file)
         val send = Intent(Intent.ACTION_SEND)
             .setType(mime)

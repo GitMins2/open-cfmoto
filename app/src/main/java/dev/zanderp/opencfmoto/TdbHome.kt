@@ -245,12 +245,22 @@ class TdbHome(
         TdbState.inputListener = null
         TdbRiders.friendsListener = null
         TdbRiders.aroundListener = null
+        Thread { dropFilm() }.start() // may wait for the picture being glued
         try {
             container.removeAllViews()
             web?.destroy()
         } catch (_: Exception) {
         }
         web = null
+    }
+
+    /** The film being made, if any. WebView's thread makes it; [destroy] may drop it. */
+    private var film: TdbFilm? = null
+    private val filmLock = Any()
+
+    private fun dropFilm(): Unit = synchronized(filmLock) {
+        film?.close()
+        film = null
     }
 
     private fun forcePublish() {
@@ -534,6 +544,46 @@ class TdbHome(
                 try { TdbShare.send(activity, name, "image/jpeg", bytes) } catch (e: Exception) { log("[TDB] share: $e") }
             }
         }
+
+        // ----- The film of a ride: the page draws, the phone glues (see TdbFilm) -----
+
+        /** What to draw, "1080x1920"; "" when this phone cannot make a film. */
+        @JavascriptInterface
+        fun filmDebut(fps: Int): String = synchronized(filmLock) {
+            film?.close()
+            film = TdbFilm.start(TdbShare.place(activity, "motiq-film.part"), fps.coerceIn(10, 60), log)
+            film?.let { "${it.width}x${it.height}" } ?: ""
+        }
+
+        /** The next picture. "ok", or "" when the film is lost. */
+        @JavascriptInterface
+        fun filmImage(dataUrl: String): String = synchronized(filmLock) {
+            try {
+                val bytes = TdbShare.jpeg(dataUrl)
+                if (bytes != null && film?.add(bytes) == true) "ok" else ""
+            } catch (e: Exception) {
+                log("[TDB] film: $e")
+                ""
+            }
+        }
+
+        /** No more pictures: "ok" and Android's share screen, or "". */
+        @JavascriptInterface
+        fun filmFin(name: String): String = synchronized(filmLock) {
+            val made = try { film?.finish() } catch (e: Exception) { log("[TDB] film: $e"); film?.close(); null }
+            film = null
+            if (made == null) return@synchronized ""
+            val file = TdbShare.place(activity, name)
+            if (!made.renameTo(file)) return@synchronized ""
+            main.post {
+                try { TdbShare.send(activity, file, "video/mp4") } catch (e: Exception) { log("[TDB] share: $e") }
+            }
+            "ok"
+        }
+
+        /** The rider changed their mind, or something went wrong. */
+        @JavascriptInterface
+        fun filmStop() = dropFilm()
 
         /** Print the page's paper layout (Android offers "Save as PDF"). */
         @JavascriptInterface
