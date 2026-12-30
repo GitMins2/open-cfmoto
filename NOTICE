@@ -184,10 +184,15 @@ Third-party dependencies (fetched at build time, not vendored)
 Speed limits (branch `limites`, made by serveur/limites from Geofabrik extracts) are a derivative
 database of OpenStreetMap, © OpenStreetMap contributors, under the same licence, ODbL 1.0.
 
-Road trips (`VOYAGES` in app/src/main/assets/tdb/index.html): lines and distances were computed on
+Road trips (`VOYAGES` in app/src/main/assets/tdb/guides.js): lines and distances were computed on
 30 December 2026 with OSRM (project-osrm.org) and the files above, from OpenStreetMap data,
 © OpenStreetMap contributors, ODbL 1.0. The texts come from the guide « Road trips moto en France »,
 © Thermoride.
+
+Upkeep sheets (`FICHES` in the same file): texts and drawings come from the guide « L'entretien de ta
+moto », © Thermoride. In both guides, what is not free is stored encrypted (`COFFRE`, `COFFRE2`) and
+opens with the code printed in the guide. These texts, lines and drawings are content of the
+Thermoride guides: they are not covered by the licence of the program.
 
 OpenStreetMap data used for Map / GPX (and via OpenFreeMap / OSRM / Overpass /
 Nominatim / Valhalla when online) is © OpenStreetMap contributors, available under the

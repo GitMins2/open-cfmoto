@@ -732,15 +732,25 @@ class TdbHome(
             }
         }
 
-        /** The page of the Thermoride guide, in the browser. */
+        /** The page of one of the two Thermoride guides, in the browser: "road" for the road trips, "soin" for the upkeep. */
         @JavascriptInterface
-        fun guide() {
+        fun guide(which: String) {
+            val url = GUIDES[which] ?: return
             main.post {
                 try {
-                    activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(GUIDE)))
+                    activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
                 } catch (e: Exception) {
                     log("[TDB] guide: ${e.javaClass.simpleName}")
                 }
+            }
+        }
+
+        /** The step by step sheet: the screen stays on while the rider has both hands on the bike. */
+        @JavascriptInterface
+        fun veille(on: Boolean) {
+            main.post {
+                val flag = android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+                if (on) activity.window.addFlags(flag) else activity.window.clearFlags(flag)
             }
         }
 
@@ -806,7 +816,8 @@ class TdbHome(
     companion object {
         const val ASSET_PREFIX = "file:///android_asset/tdb/"
         private const val POLL_MS = 1000L
-        private const val GUIDE = "https://thermo-ride.com/products/guide-road-trips-moto-en-france"
+        /** Short addresses of the shop: they can be pointed elsewhere later without a new app. */
+        private val GUIDES = mapOf("road" to "https://thermo-ride.com/guide", "soin" to "https://thermo-ride.com/carnet")
 
         /** Google Maps takes a destination and nine stops before it. */
         private const val TRIP_POINTS = 10
