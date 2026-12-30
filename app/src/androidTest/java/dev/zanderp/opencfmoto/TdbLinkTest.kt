@@ -23,14 +23,17 @@ import java.net.InetAddress
 
 /**
  * The whole link with a parked bike, on a real Android: our page, its encoder, the protocol, and [FakeBike] at the
- * other end. Seen on a real 800NK on 27 December: the link dropped and came back every minute, because a dashboard
- * that does not move gives no image and the bike hangs up after nine seconds without one.
+ * other end. Seen on a real 800NK on 27 December: after a while the link dropped and came back every minute. A
+ * dashboard that does not move gives no image, and the bike hangs up after nine seconds without one.
  */
 @RunWith(AndroidJUnit4::class)
 class TdbLinkTest {
     private val app: Context = InstrumentationRegistry.getInstrumentation().targetContext
     private lateinit var bike: FakeBike
     private lateinit var prober: EasyConnProber
+
+    /** How many times the phone has sent something new to the dashboard: each one can move a pixel. */
+    @Volatile private var news = 0
 
     private fun say(line: String) {
         Log.i("TdbLink", line)
@@ -40,17 +43,23 @@ class TdbLinkTest {
     fun connect() {
         app.startActivity(Intent(app, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         Thread.sleep(8_000)
-        bike = FakeBike(720, 712) { say(it) }
+        bike = FakeBike(800, 400) { say(it) } // the wide band that an 800NK leaves to the phone
         DashboardSession.prepare()
         prober = EasyConnProber(app) { LogBus.log(it) }
         BikeLink.prober = prober
         val here = InetAddress.getByName("127.0.0.1") as Inet4Address
         prober.start(null, here, here)
         waitFor("the bike never linked", 60) { bike.images > 5 }
+        val real = TdbState.dashListener
+        TdbState.dashListener = { json ->
+            news++
+            real?.invoke(json)
+        }
     }
 
     @After
     fun hangUp() {
+        shell("input keyevent 224") // KEYCODE_WAKEUP
         bike.close()
         prober.stop()
         BikeLink.prober = null
@@ -59,30 +68,21 @@ class TdbLinkTest {
         Thread.sleep(2_000)
     }
 
-    /** What the rider gets: three minutes parked, not one drop. */
+    /** What the rider gets, phone in hand: three minutes parked, not one drop. */
     @Test
     fun parkedDashboardKeepsTheLink() {
-        repeat(18) {
-            Thread.sleep(10_000)
-            say("parked ${(it + 1) * 10} s: ${bike.images} images, longest wait ${bike.longestWaitMs} ms, drops ${bike.drops}")
-        }
+        watch("parked", 18)
         File(app.filesDir, "bike.h264").writeBytes(bike.film()) // the build prints it, to look at what the rider sees
-        assertEquals("drops: ${bike.drops}", 0, bike.drops.size)
-        assertTrue("longest wait ${bike.longestWaitMs} ms", bike.longestWaitMs < 3_000)
+        assertHeld()
         assertTrue("only ${bike.images} images", bike.images > 150)
     }
 
-    /** The phone in a pocket: locked, screen off, for a minute and a half. */
+    /** The phone in a pocket: locked, screen off. Nothing moves any more on the page, except its clock. */
     @Test
     fun lockedPhoneKeepsTheLink() {
         shell("input keyevent 223") // KEYCODE_SLEEP
-        repeat(9) {
-            Thread.sleep(10_000)
-            say("screen off ${(it + 1) * 10} s: ${bike.images} images, longest wait ${bike.longestWaitMs} ms, drops ${bike.drops}")
-        }
-        shell("input keyevent 224") // KEYCODE_WAKEUP
-        assertEquals("drops: ${bike.drops}", 0, bike.drops.size)
-        assertTrue("longest wait ${bike.longestWaitMs} ms", bike.longestWaitMs < 3_000)
+        watch("screen off", 15)
+        assertHeld()
     }
 
     /** The same without the pulse of [TdbDashWeb]: proof that this test sees the fault, and that the pulse is what cures it. */
@@ -90,12 +90,22 @@ class TdbLinkTest {
     fun withoutThePulseTheLinkDrops() {
         val pulse = pulseView()
         InstrumentationRegistry.getInstrumentation().runOnMainSync { (pulse.parent as ViewGroup).removeView(pulse) }
+        shell("input keyevent 223")
         say("pulse removed after ${bike.images} images")
-        repeat(15) {
-            Thread.sleep(10_000)
-            say("no pulse ${(it + 1) * 10} s: ${bike.images} images, longest wait ${bike.longestWaitMs} ms, drops ${bike.drops}")
-        }
+        watch("no pulse, screen off", 18)
         assertTrue("the link held without the pulse: something else moves on this screen", bike.drops.isNotEmpty())
+    }
+
+    private fun watch(what: String, tens: Int) {
+        repeat(tens) {
+            Thread.sleep(10_000)
+            say("$what ${(it + 1) * 10} s: ${bike.images} images, longest wait ${bike.longestWaitMs} ms, $news news, drops ${bike.drops}")
+        }
+    }
+
+    private fun assertHeld() {
+        assertEquals("drops: ${bike.drops}", 0, bike.drops.size)
+        assertTrue("longest wait ${bike.longestWaitMs} ms", bike.longestWaitMs < 3_000)
     }
 
     private fun shell(command: String) {

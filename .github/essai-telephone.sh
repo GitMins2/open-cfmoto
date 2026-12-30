@@ -30,7 +30,26 @@ joindre() { # name, file
 
 capture() { # name
   timeout 30 adb exec-out screencap -p > "$1.png"
-  if convert "$1.png" -resize 540x -quality 78 "$1.jpg" 2> /dev/null; then joindre "$1.jpg" "$1.jpg"; else joindre "$1.png" "$1.png"; fi
+  if python3 -c 'import sys; from PIL import Image; i = Image.open(sys.argv[1]).convert("RGB"); i.resize((540, round(i.height * 540 / i.width)), Image.LANCZOS).save(sys.argv[2], quality=80)' "$1.png" "$1.jpg" 2> /dev/null; then
+    joindre "$1.jpg" "$1.jpg"
+  else
+    joindre "$1.png" "$1.png"
+  fi
+}
+
+toucher() { # text on the screen
+  local ou
+  timeout 40 adb shell uiautomator dump /sdcard/ecran.xml > /dev/null 2>&1
+  ou=$(adb exec-out cat /sdcard/ecran.xml 2> /dev/null | python3 -c '
+import html, re, sys
+for n in re.findall(r"<node [^>]*>", sys.stdin.read()):
+    a = dict(re.findall(r"([\w-]+)=\"([^\"]*)\"", n))
+    if html.unescape(a.get("text") or a.get("content-desc") or "").strip() == sys.argv[1]:
+        x, y, z, t = map(int, re.findall(r"\d+", a["bounds"]))
+        print((x + z) // 2, (y + t) // 2)
+        break' "$1")
+  if [ -n "$ou" ]; then adb shell input tap $ou; echo "touché : $1"; else echo "pas à l'écran : $1"; fi
+  sleep 4
 }
 
 vivant() { [ -n "$TELEPHONE" ] && kill -0 "$TELEPHONE" 2> /dev/null && [ "$(timeout 20 adb get-state 2> /dev/null | tr -d '\r')" = device ]; }
@@ -85,6 +104,7 @@ demarrer() { # graphics mode
 echo "Installation du téléphone virtuel"
 "$TOOLS/sdkmanager" --install emulator platform-tools "$IMAGE" < /dev/null > sdk.txt 2>&1 || { grep -v "%" sdk.txt | tail -20; exit 1; }
 emulator -version 2> /dev/null | head -1
+python3 -m pip install --quiet --break-system-packages pillow > /dev/null 2>&1 || true
 
 essai() { # graphics mode -> 0 passed, 1 not passed, 2 the virtual phone died
   demarrer "$1" || return 2
@@ -102,6 +122,8 @@ essai() { # graphics mode -> 0 passed, 1 not passed, 2 the virtual phone died
     return 1
   fi
   capture "premier-lancement-$API"
+  toucher Commencer
+  capture "choix-moto-$API"
 
   titre "La liaison avec une moto à l'arrêt"
   adb install -r -t -g "$APK/debug/app-debug.apk" || return 1
@@ -109,7 +131,7 @@ essai() { # graphics mode -> 0 passed, 1 not passed, 2 the virtual phone died
   adb logcat -c
   adb logcat -v time > journal.txt 2>&1 &
   local journal=$! bilan=0 nom
-  for nom in parkedDashboardKeepsTheLink withoutThePulseTheLinkDrops lockedPhoneKeepsTheLink; do
+  for nom in parkedDashboardKeepsTheLink lockedPhoneKeepsTheLink withoutThePulseTheLinkDrops; do
     timeout 600 adb shell am instrument -w -e class "dev.zanderp.opencfmoto.TdbLinkTest#$nom" \
       "$ID.test/androidx.test.runner.AndroidJUnitRunner" > "$nom.txt" 2>&1
     vivant || { bilan=2; break; }
@@ -125,7 +147,8 @@ essai() { # graphics mode -> 0 passed, 1 not passed, 2 the virtual phone died
   return "$bilan"
 }
 
-for dessin in swiftshader_indirect swiftshader lavapipe; do
+# The two others fall when the video encoder reads the picture ("bad color buffer handle"), at least with Android 15.
+for dessin in lavapipe swiftshader_indirect; do
   essai "$dessin"
   resultat=$?
   [ "$resultat" = 2 ] || break

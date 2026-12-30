@@ -526,7 +526,8 @@ class MainActivity : AppCompatActivity() {
 
         // Android 13+: request notification permission up front so the mediaProjection
         // foreground-service notification can be posted (some setups gate the FGS on it).
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU &&
+        // Our own home screen asks for it itself, once its welcome is over and not on top of it.
+        if (tdbHome == null && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU &&
             ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
             != PackageManager.PERMISSION_GRANTED
         ) {
@@ -1832,10 +1833,7 @@ class MainActivity : AppCompatActivity() {
             "mediaAccess" -> startActivity(Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
             "location" -> tdbAskLocation()
             "gps" -> startActivity(Intent(android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS))
-            "notif" -> startActivity(
-                Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-                    .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, packageName),
-            )
+            "notif" -> tdbAskNotifications()
             "buttons" -> startActivity(Intent(this, ControlsActivity::class.java))
             "forget" -> {
                 // "Reset everything" in our settings: back to a first launch for the bike link too.
@@ -1845,6 +1843,24 @@ class MainActivity : AppCompatActivity() {
                 log("[TDB] reset: link stopped, saved bikes forgotten")
             }
             else -> log("[TDB] unknown action '$what'")
+        }
+    }
+
+    /** The first time Android asks by itself; after a clear refusal, only its settings page can change it. */
+    private fun tdbAskNotifications() {
+        val prefs = getSharedPreferences("tdb_perms", MODE_PRIVATE)
+        val canAsk = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED &&
+            (!prefs.getBoolean("notif_asked", false) ||
+                ActivityCompat.shouldShowRequestPermissionRationale(this, Manifest.permission.POST_NOTIFICATIONS))
+        if (canAsk) {
+            prefs.edit().putBoolean("notif_asked", true).apply()
+            ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.POST_NOTIFICATIONS), 3)
+        } else {
+            startActivity(
+                Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                    .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, packageName),
+            )
         }
     }
 
