@@ -42,6 +42,9 @@ capture() { # name
 
 toucher() { # text on the screen
   local ou
+  # Twice: a web page only describes itself once it has been asked.
+  adb shell uiautomator dump /sdcard/ecran.xml > /dev/null 2>&1
+  sleep 2
   adb shell uiautomator dump /sdcard/ecran.xml > /dev/null 2>&1
   ou=$(adb exec-out cat /sdcard/ecran.xml 2> /dev/null | python3 -c '
 import html, re, sys
@@ -129,6 +132,15 @@ essai() { # graphics mode -> 0 passed, 1 not passed, 2 the virtual phone died
   capture "premier-lancement-$API"
   toucher Commencer
   capture "choix-moto-$API"
+  toucher Continuer
+  toucher Terminer
+  toucher Allow
+  toucher "While using the app"
+  capture "accueil-$API"
+  toucher Carte
+  toucher "While using the app"
+  sleep 6
+  capture "carte-$API"
 
   titre "La liaison avec une moto à l'arrêt"
   for nom in debug/app-debug androidTest/debug/app-debug-androidTest; do

@@ -32,8 +32,14 @@ class TdbLinkTest {
     private lateinit var bike: FakeBike
     private lateinit var prober: EasyConnProber
 
-    /** How many times the phone has sent something new to the dashboard: each one can move a pixel. */
+    /** How many times the phone has sent something new to the dashboard: each one moves a pixel. */
     @Volatile private var news = 0
+
+    /**
+     * Whether the dashboard gets them. The virtual phone has a new position every second, a phone in a garage has none:
+     * without them the page only moves with its own clock, once a minute.
+     */
+    @Volatile private var heard = true
 
     private fun say(line: String) {
         Log.i("TdbLink", line)
@@ -53,7 +59,7 @@ class TdbLinkTest {
         val real = TdbState.dashListener
         TdbState.dashListener = { json ->
             news++
-            real?.invoke(json)
+            if (heard) real?.invoke(json)
         }
     }
 
@@ -77,11 +83,12 @@ class TdbLinkTest {
         assertTrue("only ${bike.images} images", bike.images > 150)
     }
 
-    /** The phone in a pocket: locked, screen off. Nothing moves any more on the page, except its clock. */
+    /** The worst case: the phone in a pocket, screen off, in a garage. Nothing moves on the page, except its clock. */
     @Test
     fun lockedPhoneKeepsTheLink() {
+        heard = false
         shell("input keyevent 223") // KEYCODE_SLEEP
-        watch("screen off", 15)
+        watch("garage, screen off", 15)
         assertHeld()
     }
 
@@ -90,9 +97,10 @@ class TdbLinkTest {
     fun withoutThePulseTheLinkDrops() {
         val pulse = pulseView()
         InstrumentationRegistry.getInstrumentation().runOnMainSync { (pulse.parent as ViewGroup).removeView(pulse) }
+        heard = false
         shell("input keyevent 223")
         say("pulse removed after ${bike.images} images")
-        watch("no pulse, screen off", 18)
+        watch("garage, screen off, no pulse", 18)
         assertTrue("the link held without the pulse: something else moves on this screen", bike.drops.isNotEmpty())
     }
 
