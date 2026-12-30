@@ -1516,6 +1516,8 @@ html.native .d-eta b,.d-eta b{font-size:82px;line-height:.8}
 .al1.d-ess .d-ou{border-color:rgba(0,0,0,.25)}.al2.d-ess .d-ou{border-color:rgba(255,255,255,.35)}
 .cal.d-ess .d-ou b{color:#FFFFFF}
 .d-ess.seule{height:auto;flex:1 1 auto}
+/* l'exemple du premier lancement */
+.dash.demo .d-rue b{font-size:36px;white-space:nowrap}
 /* les autres écrans */
 .d-huge b{font-size:190px;line-height:.76;margin-left:-3px}
 .d-huge small{font-size:52px;font-weight:600}
@@ -3553,7 +3555,7 @@ const P = {
 const msg = (ico, t, s, half) => `<div class="g dc d-msg up"${half === 1 ? ' style="flex:1;min-width:0"' : ''}><i>${ic(ico, 46, 2)}</i><b>${t}</b><span>${s}</span></div>`;
 const hasTrack = () => !S.real || !!(S.mu && S.mu.t);
 /* Tuile du mode Route. al : 0 normal, 1 orange, 2 rouge ; bar : jauge de 0 à 1. Une seule chose crie à la fois : un virage qui presse assombrit les autres alertes. */
-const band = (ico, val, lab, o = {}) => `<div class="g dc d-band up d1${!o.al ? '' : criant() ? ' cal' : ' al' + o.al}"><i class="d-ico"${o.k ? ` style="color:${o.k}"` : ''}>${ico}</i><div class="d-val"><b>${val}</b>${o.bar === undefined ? '' : routeJ(o.bar, o.al)}<span>${lab}</span></div></div>`;
+const band = (ico, val, lab, o = {}) => `<div class="g dc d-band up d1${!o.al ? '' : criant() ? ' cal' : ' al' + o.al}"><i class="d-ico"${o.k ? ` style="color:${o.k}"` : ''}>${ico}</i><div class="d-val"><b>${val}</b>${o.bar === undefined ? '' : routeJ(o.bar, o.al)}<span>${String(lab).replace(/(\d) h\b/g, '$1\u00a0h')}</span></div></div>`;
 /* Colonne de droite du mode Route : seulement ce qui est connu. Une alerte météo passe avant le widget du thème. */
 function routeTiles() {
   const w = S.widgets, t = track(), m = meteo(), f = fuelInfo(), tw = m.w || m.fort ? null : thWid(), l = [];
@@ -3571,7 +3573,7 @@ function routeTiles() {
 }
 /* Où est la station, en toutes lettres : une flèche seule se lirait « tourne ici » */
 const pompeCap = s => s.a === null ? null : Math.abs(s.a) <= 45 ? 0 : Math.abs(s.a) >= 135 ? 180 : s.a > 0 ? 90 : -90;   /* quatre directions : la flèche et les mots disent la même chose */
-const pompeOu = s => ({ 0: 'Station devant toi', 180: 'Station derrière toi', 90: 'Station à droite', '-90': 'Station à gauche' })[pompeCap(s)] || 'Station la plus proche';
+const pompeOu = s => ({ 0: 'Station devant toi', 180: 'Station derrière toi', 90: 'Station à droite', '-90': 'Station à gauche' })[pompeCap(s)] || 'Station proche';
 function essence(f) {
   const s = pompeLa(), d = s && pompeTxt(s).split(' ');
   return `<div class="g dc d-ess up d1${criant() ? ' cal' : ' al' + f.lv}"><div><i>${ic(I.drop, 50, 2.2)}</i><div><b>${fmt(f.range)}<small> km</small></b>${s ? '' : '<span>Fais le plein</span>'}</div></div>${s ? `<div class="d-ou"><i>${pompeFl({ a: pompeCap(s) }, 46) || ic(I.pin, 44, 2.2)}</i><div><b>${d[0]}<small> ${d[1]}</small></b><span>${pompeOu(s)}</span></div></div>` : ''}</div>`;
@@ -3948,9 +3950,6 @@ function refresh(skip) {
   });
   const cur = { remote: 'home', ride: 'trips' }[routeKey()] || routeKey();
   $$('#tabs button').forEach((b, i) => { const on = b.dataset.arg === cur; b.setAttribute('aria-pressed', on); if (on) virageOnglet(i); });
-  /* Le premier bloc de l'accueil mord sur le décor */
-  const np = $('#screen .nappe');
-  if (np) Array.from(np.children).filter(e => e.offsetHeight > 0).sort((a, b) => getComputedStyle(a).order - getComputedStyle(b).order).forEach((e, i) => e.classList.toggle('prem', i === 0));
   $$('#screen .home').forEach(h => h.classList.toggle('on', S.conn === 'on'));
   pills();
 }
@@ -3968,7 +3967,8 @@ function pills() {
     c.style.setProperty('--h', b.offsetHeight + 'px');
   });
 }
-function update(skip) { applyGlobals(); refresh(skip); dashes.forEach(d => d.update()); save(); }
+function premier() { const np = $('#screen .nappe'); if (np) Array.from(np.children).map(e => [e, e.offsetHeight > 0 ? +getComputedStyle(e).order : 99]).sort((a, b) => a[1] - b[1]).forEach((q, i) => q[0].classList.toggle('prem', i === 0)); }
+function update(skip) { applyGlobals(); refresh(skip); premier(); dashes.forEach(d => d.update()); save(); }
 function nav() {
   const k = routeKey(), scr = $('#screen'), over = x => ['settings', 'bike', 'prefs', 'remote', 'ride', 'priv'].indexOf(x) >= 0;
   T.preview = k === 'home' || k === 'settings' || /^ob/.test(k);
