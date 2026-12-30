@@ -24,4 +24,6 @@
     <string name="tdb_trip_stop">Arrêter et enregistrer</string>
     <string name="tdb_media_access">Motiq : musique en cours et guidage Google Maps</string>
     <string name="tdb_reminders_channel">Rappels d\'entretien</string>
+    <!-- Shared with friends, so that they can join the ride. %1$s is the code. -->
+    <string name="tdb_ride_code">Rejoins ma balade sur Motiq. Code : %1$s</string>
 </resources>

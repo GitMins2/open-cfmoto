@@ -5,7 +5,9 @@
 package dev.zanderp.opencfmoto
 
 import android.annotation.SuppressLint
+import android.content.Intent
 import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
 import android.location.Location
 import android.net.Uri
 import android.os.Handler
@@ -23,6 +25,7 @@ import android.webkit.WebViewClient
 import android.widget.FrameLayout
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import org.json.JSONObject
 
@@ -83,6 +86,33 @@ class TdbHome(
     }
 
     val isShown: Boolean get() = container.visibility == View.VISIBLE
+
+    /** Colours behind the system bars, as the page last asked, and whether their icons must be dark. */
+    private class Bars(val top: Int, val bottom: Int, val darkTop: Boolean, val darkBottom: Boolean)
+
+    private var bars: Bars? = null
+    private var iconsBefore: Pair<Boolean, Boolean>? = null
+
+    /** Null: back to what the original screens had. */
+    private fun applyBars(b: Bars?) {
+        try {
+            val icons = WindowCompat.getInsetsController(activity.window, container)
+            val before = iconsBefore ?: (icons.isAppearanceLightStatusBars to icons.isAppearanceLightNavigationBars).also { iconsBefore = it }
+            // The page covers the middle: only the plain ends of this gradient ever show.
+            if (b != null) container.background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(b.top, b.top, b.bottom, b.bottom))
+            icons.isAppearanceLightStatusBars = b?.darkTop ?: before.first
+            icons.isAppearanceLightNavigationBars = b?.darkBottom ?: before.second
+        } catch (e: Exception) {
+            log("[TDB] system bars: $e")
+        }
+    }
+
+    /** Calls one of the page's functions with a JSON value, from any thread. */
+    private fun send(function: String, json: String) {
+        main.post {
+            if (pageReady && !destroyed) try { web?.evaluateJavascript("window.$function&&$function($json)", null) } catch (_: Exception) {}
+        }
+    }
 
     init {
         container.setBackgroundColor(Color.BLACK)
@@ -159,6 +189,8 @@ class TdbHome(
             w.loadUrl(ASSET_PREFIX + "index.html?fs=" + String.format(java.util.Locale.US, "%.2f", textSize))
             TdbState.liveListener = { main.post { publish() } }
             TdbState.inputListener = { what -> main.post { onInput(what) } }
+            TdbRiders.friendsListener = { json -> send("__tdbPotes", json) }
+            TdbRiders.aroundListener = { json -> send("__tdbAutour", json) }
             main.postDelayed(poll, POLL_MS)
             log("[TDB] home screen loaded")
         } catch (e: Exception) {
@@ -171,12 +203,14 @@ class TdbHome(
     fun show() {
         if (web == null) return
         container.visibility = View.VISIBLE
+        applyBars(bars)
         forcePublish()
     }
 
     /** Reveal the original OpenCfMoto screen underneath. */
     fun hide() {
         container.visibility = View.GONE
+        applyBars(null)
     }
 
     /** Called from [MainActivity.renderStatus] on every connection-state change. */
@@ -209,6 +243,8 @@ class TdbHome(
         TdbNav.stop()
         TdbState.liveListener = null
         TdbState.inputListener = null
+        TdbRiders.friendsListener = null
+        TdbRiders.aroundListener = null
         try {
             container.removeAllViews()
             web?.destroy()
@@ -580,6 +616,65 @@ class TdbHome(
                 publishTrip()
             }
         }
+
+        /** The page went from its day look to its night look, or to another tab. Colours as "#RRGGBB". */
+        @JavascriptInterface
+        fun bars(top: String, bottom: String, darkTop: Boolean, darkBottom: Boolean) {
+            val b = try { Bars(Color.parseColor(top), Color.parseColor(bottom), darkTop, darkBottom) } catch (_: Exception) { return }
+            main.post {
+                bars = b
+                if (isShown) applyBars(b)
+            }
+        }
+
+        /** Fuel prices around this place (see [TdbFuel]): the answer comes to `__tdbFuel`. */
+        @JavascriptInterface
+        fun fuel(lat: Double, lon: Double) = TdbFuel.ask(lat, lon) { json -> send("__tdbFuel", json) }
+
+        /** Open this place in the rider's own navigation app (Waze, Google Maps…). */
+        @JavascriptInterface
+        fun goTo(lat: Double, lon: Double, name: String) {
+            if (lat !in -90.0..90.0 || lon !in -180.0..180.0) return
+            val at = String.format(java.util.Locale.US, "%.6f,%.6f", lat, lon)
+            main.post {
+                try {
+                    activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("geo:$at?q=$at(${Uri.encode(name.take(60))})")))
+                } catch (e: Exception) {
+                    log("[TDB] go to: $e")
+                }
+            }
+        }
+
+        /** True when the small server that links the phones is set (see [TdbRiders]). */
+        @JavascriptInterface
+        fun serveur(): Boolean = TdbRiders.ready(activity)
+
+        /** A ride with friends: "cree", "rejoint", "quitte", or "envoie" to share the code. */
+        @JavascriptInterface
+        fun potes(what: String, code: String) {
+            if (what != "envoie") {
+                TdbRiders.friends(activity, what, code.take(20))
+                return
+            }
+            main.post {
+                try {
+                    val text = activity.getString(R.string.tdb_ride_code, code.filter { it.isLetter() }.take(8).chunked(4).joinToString(" "))
+                    activity.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), null))
+                } catch (e: Exception) {
+                    log("[TDB] share the code: $e")
+                }
+            }
+        }
+
+        /** Show ourselves on the map, or not (see [TdbRiders.aroundSet]). */
+        @JavascriptInterface
+        fun autour(json: String) = TdbRiders.aroundSet(activity, json)
+
+        @JavascriptInterface
+        fun masque(id: String) = TdbRiders.mask(activity, id)
+
+        @JavascriptInterface
+        fun signale(id: String) = TdbRiders.report(activity, id)
 
         /** "Reset everything": stop the link and forget the saved bikes. */
         @JavascriptInterface

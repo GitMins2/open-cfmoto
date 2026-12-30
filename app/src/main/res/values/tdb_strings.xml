@@ -30,4 +30,6 @@
     <string name="tdb_trip_stop">Stop and save</string>
     <string name="tdb_media_access">Motiq: song playing and Google Maps guidance</string>
     <string name="tdb_reminders_channel">Maintenance reminders</string>
+    <!-- Shared with friends, so that they can join the ride. %1$s is the code. -->
+    <string name="tdb_ride_code">Join my ride on Motiq. Code: %1$s</string>
 </resources>
