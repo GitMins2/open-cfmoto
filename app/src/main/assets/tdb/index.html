@@ -1438,7 +1438,7 @@ html:not(.clair) .pl-att{color:#A0A6B1;text-shadow:0 0 3px #0B0D11,0 0 3px #0B0D
 .pl-f.va{transition:height .5s var(--res2),opacity .16s}
 .pl-po{flex:none;padding:9px 16px 8px;touch-action:none;cursor:grab}
 .pl-po::before{content:'';display:block;width:40px;height:5px;margin:0 auto 9px;border-radius:3px;background:rgba(var(--en),.18)}
-.pl-co{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 16px 26px;scrollbar-width:none;touch-action:pan-y}
+.pl-co{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 16px 42px;scrollbar-width:none;touch-action:pan-y}
 .pl-co::-webkit-scrollbar{display:none}
 .pl-f.petit .pl-co{overflow:hidden;touch-action:none}
 .pl-co>*{animation:fd .25s ease-out both}
@@ -1607,6 +1607,99 @@ html.native .d-eta b,.d-eta b{font-size:88px;line-height:.88;margin-top:-.07em}
 .shfab i{position:absolute;inset:0;background:var(--a);opacity:.3;transform-origin:0 50%;transform:scaleX(var(--p,0));transition:transform .2s linear}
 .shfab span{position:relative}
 .shfab button{position:absolute;right:6px;top:50%;margin-top:-23px;width:46px;height:46px}
+/* ----- Road trips : la forme de chaque route, les étapes, et ce qu'on vérifie avant de partir ----- */
+.pl-bas{flex:none;display:flex;gap:10px;padding:10px 16px 44px;background:var(--su)}
+.pl-bas:empty{display:none}
+.pl-bas:not(:empty){margin-top:-1px}
+.pl-co:has(+.pl-bas:not(:empty)){padding-bottom:14px}
+.pl-bas .btn.pri{flex:1;min-width:0;font-size:18px}
+.pl-bas .btn.vys{width:56px;padding:0;flex:none;box-shadow:none;background:rgba(var(--en),.07)}
+/* sur la carte : la longueur au départ de chaque route ; les étapes, numérotées */
+.pl-vy.plus button{background:#EDEEF0;color:#5A606B}
+.pl-vy.plus{z-index:0}
+.pl-et{z-index:2}
+.pl-et>i,.pl-et button{position:absolute;left:-22px;top:-22px;width:44px;height:44px;display:flex;align-items:center;justify-content:center}
+.pl-et i{font-style:normal}
+.pl-et button i,.pl-et>i>*{flex:none}
+.pl-et button i,.pl-et.fin>i::before{width:28px;height:28px;border-radius:50%;background:#111318;color:#FFFFFF;font:700 18px/28px var(--fd);text-align:center;box-shadow:0 0 0 2.500px #FFFFFF,0 2px 9px rgba(0,0,0,.35);transition:transform .4s var(--res)}
+.pl-et.fin>i{color:#FFFFFF}
+.pl-et.fin>i::before{content:'';position:absolute;left:8px;top:8px}
+.pl-et.fin>i>svg{position:relative}
+.pl-et.on{z-index:3}
+.pl-et.on button i{background:var(--vir);transform:scale(1.25)}
+.pl-et.pt{z-index:1}
+.pl-et.pt button i{width:9px;height:9px;font-size:0;box-shadow:0 0 0 2px #FFFFFF,0 1px 4px rgba(0,0,0,.35)}
+.pl-et.pt.fin{visibility:hidden}
+/* la liste */
+.vyh{font:700 23px/1.1 var(--fd);margin:20px 0 9px}
+.pl-co>.vyh:first-child{margin-top:4px}
+.vyg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.vyc{display:flex;flex-direction:column;align-items:flex-start;min-width:0;padding:8px 13px 14px;border-radius:22px;background:rgba(var(--en),.05);text-align:left;transition:transform .3s var(--res)}
+.vyc:active{transform:scale(.97)}
+.vyc svg{align-self:center;width:100%;height:78px;margin-bottom:4px}
+.vyc path{fill:none;stroke:var(--vir2);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.vyc circle{fill:var(--su);stroke:var(--tx);stroke-width:2.500}
+.vyc{position:relative}
+/* un trajet du guide : l'encre et l'orange de Thermoride */
+.vyc.clef{background:#16181D;color:#FFFFFF}
+html:not(.clair) .vyc.clef{background:#23262E}
+.vyc.clef path{stroke:#FF6A1F}
+.vyc.clef circle{fill:#16181D;stroke:#FFFFFF}
+.vyc.clef b small,.vyc.clef em{color:#C3C8D1}
+.vyk{position:absolute;right:11px;top:11px;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.12);color:#FFFFFF}
+.vyc .vyk svg{width:15px;height:15px;margin:0}
+.vyc .vyk path{stroke:#FFFFFF;stroke-width:2.6}
+.pl-vy.clef button{background:#16181D;color:#FFFFFF}
+.pl-vy.clef{z-index:0}
+.pl-st.pt.pl-vy.clef button{border-color:#FFFFFF}
+.pl-bas .btn.vyo{flex:none;width:auto;padding:0 20px;font-size:17px;box-shadow:none;background:rgba(var(--en),.07)}
+.vyg .vyc:last-child:nth-child(odd){grid-column:1/-1;display:grid;grid-template-columns:minmax(0,132px) minmax(0,1fr);grid-template-rows:auto auto auto;align-content:center;column-gap:16px;padding:12px 14px}
+.vyg .vyc:last-child:nth-child(odd) svg{grid-row:1/4;margin:0;align-self:center}
+.vyg .vyc:last-child:nth-child(odd) em{align-self:start}
+.vyc.plus path{stroke:var(--tx3);opacity:.75}
+.vyc b{font:700 34px/1 var(--fd)}
+.vyc b small{font-size:18px;font-weight:600;margin-left:3px;color:var(--tx2)}
+.vyc span{font-size:16px;font-weight:600;line-height:1.22;margin-top:3px;text-wrap:balance}
+.vyc em{font-style:normal;font-size:13.500px;line-height:1.3;color:var(--tx2);margin-top:5px}
+/* un road trip */
+.nw{display:inline-block;max-width:100%;font-style:normal}
+.vyf{display:inline-block;vertical-align:-1.500px;color:var(--tx3)}
+.vyf svg{display:block}
+.pld p .vyf{color:inherit}
+.pld p{text-wrap:balance}
+.vyz{margin:12px 0 12px}
+.vyz b{white-space:nowrap}
+.vyz b small{font-size:18px;font-weight:600;margin-left:2px}
+.vyn{font-size:15px;line-height:1.42;color:var(--tx2)}
+.vyt{font-size:16px;line-height:1.46;color:var(--tx);margin-top:12px}
+.vyh+.vyt{margin-top:0}
+.vya{display:flex;gap:10px;align-items:flex-start;margin:0 0 10px;padding:11px 13px;border-radius:16px;background:rgba(var(--en),.05);font-size:15px;line-height:1.38}
+.vya svg{flex:none;margin-top:1px;color:#2A7FD0}
+.vyl .plr{padding:11px 0;gap:12px}
+.vyl .ntx b{white-space:normal;line-height:1.3;font-size:16px;text-wrap:pretty}
+.vye{flex:none;width:30px;height:30px;border-radius:50%;background:rgba(var(--en),.08);font:700 19px/30px var(--fd);text-align:center;transition:background .2s,color .2s}
+.plr[aria-pressed="true"] .vye{background:var(--vir);color:#FFFFFF}
+.plr[aria-pressed="true"] em{color:var(--tx)}
+.vyp{display:flex;align-items:center;gap:14px;width:100%;min-height:68px;margin:18px 0 12px;padding:10px 14px;border-radius:20px;background:rgba(var(--en),.05);text-align:left}
+.vyp>svg{flex:none;color:var(--tx3)}
+.vyp .ntx b{font-size:17px}
+.vyp .ntx span{color:var(--tx2)}
+.vyj{flex:none;width:36px;height:36px;border-radius:50%;background:radial-gradient(closest-side,var(--suv,var(--su)) 72%,transparent 74%),conic-gradient(var(--ok) calc(var(--p)*1%),rgba(var(--en),.14) 0)}
+/* avant de partir */
+.vyb{display:flex;align-items:center;gap:12px;margin-top:-2px}
+.vyb span{flex:1;height:8px;border-radius:4px;background:rgba(var(--en),.1);overflow:hidden}
+.vyb i{display:block;height:100%;border-radius:4px;background:var(--ok);transform-origin:0 50%;transition:transform .5s var(--res2)}
+.vyb b{flex:none;font:700 21px/1 var(--fd)}
+.vyx{display:flex;align-items:center;gap:13px;width:100%;min-height:54px;padding:7px 0;border-bottom:1px solid rgba(var(--en),.08);text-align:left}
+.vyx:last-child{border-bottom:0}
+.vyx .ck{width:28px;height:28px}
+.vyx .mtl{min-width:0;padding:0}
+.vyx .mtl b{font-size:17px;font-weight:600;line-height:1.25;transition:color .2s}
+.vyx .mtl small{font-size:14px;line-height:1.35;color:var(--tx2)}
+.vyx .mtl small.warn{color:var(--warn);font-weight:600}
+.vyx[aria-pressed="true"] .mtl b{color:var(--tx3)}
+#sheet .lbl{color:var(--tx2);margin:6px 0 0}
+@media (prefers-reduced-motion:reduce){.vyb i,.vyc,.pl-et i{transition:none}}
 /* Texte agrandi dans les réglages du téléphone : on laisse passer à la ligne au lieu de couper */
 .gros .row>b,.gros .ntx b,.gros .ntx span,.gros .st span,.gros .btn{white-space:normal;line-height:1.25}
 .gros .row>b.amt,.gros .gol em{white-space:nowrap}
@@ -2385,7 +2478,7 @@ const VC = (() => {
    Repère : les unités de VC. zo : le zoom habituel des cartes (15 : un quartier, 10 : un département).
    Les routes à virages sont trouvées ici, dans la forme des routes : hors des villes, au moins 130 degrés tournés par kilomètre. */
 const PLAN = (() => {
-  const { Z, E, W, unit, mpu, mele } = VC, ZMIN = 7, ZMAX = 17.5, DEB = .3;   /* DEB : ce qui déborde de chaque côté, en part de l'écran */
+  const { Z, E, W, unit, mpu, mele } = VC, ZMIN = 4.8, ZMAX = 17.5, DEB = .3;   /* DEB : ce qui déborde de chaque côté, en part de l'écran */
   const ech = zo => 2 ** (zo - 18);   /* pixels par unité */
   const borne = (v, a, b) => Math.max(a, Math.min(b, v));
   const terre = (x, y) => [360 / Math.PI * Math.atan(Math.exp(Math.PI * (1 - 2 * y / W))) - 90, x / W * 360 - 180];
@@ -2439,13 +2532,13 @@ const PLAN = (() => {
 
   /* ----- La carte ----- */
   function cree(host, o) {
-    const v = { x: W / 2, y: W / 2, zo: 13, w: 0, h: 0, bas: 0 }, lues = new Map(), attente = new Set(), points = new Map();
+    const v = { x: W / 2, y: W / 2, zo: 13, w: 0, h: 0, bas: 0, but: 0 }, lues = new Map(), attente = new Set(), points = new Map();
     const toile = () => { const c = document.createElement('canvas'); c.className = 'pl-cv'; c.setAttribute('aria-hidden', 'true'); return c; };
     let A = toile(), B = toile(), vu = null, sale = true, file = 0, tour = 0, geste = false, anim = 0, mort = false, pal = teintes(true, '#0A84FF'), dernier = 0, minut = 0;
     const calque = document.createElement('div'); calque.className = 'pl-pt';
     host.append(B, A, calque); B.style.visibility = 'hidden';
     const k = Math.min(2, window.devicePixelRatio || 1);
-    const niveau = zo => borne(Math.floor(zo - .45), o.zmin || 6, Z);
+    const niveau = zo => borne(Math.floor(zo - .45), 5, Z);
     const cy = () => v.h / 2 - v.bas / 2;   /* le milieu de ce qui n'est pas caché par la feuille du bas */
     const pos = (x, y) => { const s = ech(v.zo); return [v.w / 2 + (x - v.x) * s, cy() + (y - v.y) * s]; };
     const depuis = (px, py) => { const s = ech(v.zo); return [v.x + (px - v.w / 2) / s, v.y + (py - cy()) / s]; };
@@ -2481,9 +2574,9 @@ const PLAN = (() => {
       const W2 = Math.ceil(v.w * (1 + 2 * DEB)), H2 = Math.ceil(v.h * (1 + 2 * DEB)), d = { x: v.x, y: v.y - (cy() - v.h / 2) / ech(v.zo), zo: v.zo, W: W2, H: H2 }, l = liste(d), la = terre(d.x, d.y)[0];
       const plein = [], trous = [];
       for (const q of l) { const t = charge(...q); if (t) plein.push({ t, z: q[0] }); else trous.push(q); }
-      /* en attendant une tuile, la plus proche au-dessus la remplace, en moins fin */
+      /* en attendant une tuile, la plus proche au-dessus la remplace, en moins fin. Une tuile introuvable (pas de réseau) : on va chercher celle du dessus, peut-être déjà gardée par le téléphone. */
       const des = [], pris = new Set();
-      for (const [z, x, y] of trous) for (let q = 1; q <= 5 && z - q >= 6; q++) { const c = (z - q) + '/' + (x >> q) + '/' + (y >> q), u = lues.get(c); if (u && u.t) { u.vu = tour; if (!pris.has(c)) { pris.add(c); des.push({ t: u.t, z: z - q }); } break; } }
+      for (const [z, x, y] of trous) for (let q = 1, rate = lues.has(z + '/' + x + '/' + y); q <= 5 && z - q >= 5; q++) { const c = (z - q) + '/' + (x >> q) + '/' + (y >> q), u = lues.get(c); if (u && u.t) { u.vu = tour; if (!pris.has(c)) { pris.add(c); des.push({ t: u.t, z: z - q }); } break; } if (rate && !u) { charge(z - q, x >> q, y >> q); break; } }
       des.sort((a, b) => a.z - b.z);
       const c = B, g = c.getContext('2d', { alpha: false });
       if (c.width !== Math.round(W2 * k) || c.height !== Math.round(H2 * k)) { c.width = Math.round(W2 * k); c.height = Math.round(H2 * k); c.style.width = W2 + 'px'; c.style.height = H2 + 'px'; }
@@ -2491,6 +2584,7 @@ const PLAN = (() => {
       if (des.length) couches(g, d, des, false);
       if (plein.length) couches(g, d, plein, des.length > 0);
       if (o.virages && o.virages() && d.zo >= 10.4) virages(g, d, plein.length ? plein : des);
+      if (o.traces) traces(g, d, o.traces());
       noms(g, d, plein.concat(des), la);
       /* le nouveau dessin remplace l'ancien d'un coup */
       B = A; A = c; vu = d; A.style.visibility = ''; B.style.visibility = 'hidden';
@@ -2516,14 +2610,30 @@ const PLAN = (() => {
       for (const [c, x, a] of [[pal.vb, w + 3, .9], [pal.v, w, 1]]) { g.strokeStyle = c; g.globalAlpha = a; for (const q of v2) { const u = place(g, d, q); g.lineWidth = x * k / u; g.stroke(q.t.vi); } }
       g.globalAlpha = 1;
     }
+    /* Les tracés posés sur la carte : { p: Path2D, x, y: son origine, f: en retrait }. Ceux en retrait passent dessous.
+       De loin, une ligne bordée. De près, un large trait de surligneur : le tracé est simplifié, la route exacte se lit dessous. */
+    function traces(g, d, l) {
+      const s = ech(d.zo), w = pente([[5, 2.8], [8, 3.6], [11, 5], [13, 7], [15, 24], [17.5, 90]], d.zo), a = pente([[12.8, 1], [14.2, .4]], d.zo);
+      g.lineJoin = g.lineCap = 'round'; g.globalAlpha = a;
+      for (const f of [1, 0]) for (const [c, e] of [[pal.vb, w + 3.6], [f ? mele(pal.sol, pal.v, .42) : pal.v, w]]) if (a === 1 || c !== pal.vb) for (const q of l) { if (!q.f === !!f) continue; g.setTransform(s * k, 0, 0, s * k, ((q.x - d.x) * s + d.W / 2) * k, ((q.y - d.y) * s + d.H / 2) * k); g.strokeStyle = c; g.lineWidth = e / s; g.stroke(q.p); }
+      g.globalAlpha = 1;
+    }
     /* Villes et numéros de route : les plus importants d'abord, jamais l'un sur l'autre */
     const RG = { city: 0, town: 1, village: 2, suburb: 3, quarter: 4, neighbourhood: 5, hamlet: 5, isolated_dwelling: 6 };
     function noms(g, d, l, la) {
       g.setTransform(k, 0, 0, k, 0, 0); g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
       const s = ech(d.zo), mis = [], libre = b => b[0] > 2 && b[1] > 2 && b[0] + b[2] < d.W - 2 && b[1] + b[3] < d.H - 2 && !mis.some(q => b[0] < q[0] + q[2] + 7 && b[0] + b[2] + 7 > q[0] && b[1] < q[1] + q[3] + 5 && b[1] + b[3] + 5 > q[1]);
       if (o.evite) for (const [x, y, gauche, haut, droite, bas] of o.evite()) { const X = (x - d.x) * s + d.W / 2, Y = (y - d.y) * s + d.H / 2; mis.push([X - gauche, Y - haut, gauche + droite, haut + bas]); }
+      /* les lieux du tracé passent avant les villes, qui ne répètent pas leur nom */
+      const deja = new Set();
+      if (o.lieux) for (const p of o.lieux()) {
+        deja.add(p.n); const X = (p.x - d.x) * s + d.W / 2, Y = (p.y - d.y) * s + d.H / 2; if (X < 0 || Y < 0 || X > d.W || Y > d.H) continue;
+        g.font = '700 14px Inter, system-ui, sans-serif'; const w = g.measureText(p.n).width, a = p.g ? 19 : 10, b = [[X + a, Y - 9, w, 18], [X - a - w, Y - 9, w, 18], [X - w / 2, Y + a, w, 18], [X - w / 2, Y - a - 18, w, 18]].find(libre);
+        if (!p.g) { g.beginPath(); g.arc(X, Y, 4.6, 0, 7); g.fillStyle = pal.vb; g.fill(); g.lineWidth = 2.4; g.strokeStyle = pal.tx; g.stroke(); }
+        if (!b) continue; g.lineWidth = 3.8; g.strokeStyle = pal.hx; g.strokeText(p.n, b[0] + w / 2, b[1] + 9.5); g.fillStyle = pal.tx; g.fillText(p.n, b[0] + w / 2, b[1] + 9.5); mis.push(b);
+      }
       const lieux = [], vus = new Set();
-      for (const q of l) for (const p of q.t.P || []) { const T = 2 ** (Z - q.z), r = RG[p.c]; if (r === undefined || vus.has(p.n + r) || r > (d.zo < 9 ? 1 : d.zo < 11 ? 2 : d.zo < 12.6 ? 3 : d.zo < 14 ? 5 : 6)) continue; vus.add(p.n + r); lieux.push({ n: p.n, r, k: p.r || 9, X: (p.x * T - d.x) * s + d.W / 2, Y: (p.y * T - d.y) * s + d.H / 2 }); }
+      for (const q of l) for (const p of q.t.P || []) { const T = 2 ** (Z - q.z), r = RG[p.c]; if (r === undefined || deja.has(p.n) || vus.has(p.n + r) || r > (d.zo < 9 ? 1 : d.zo < 11 ? 2 : d.zo < 12.6 ? 3 : d.zo < 14 ? 5 : 6)) continue; vus.add(p.n + r); lieux.push({ n: p.n, r, k: p.r || 9, X: (p.x * T - d.x) * s + d.W / 2, Y: (p.y * T - d.y) * s + d.H / 2 }); }
       lieux.sort((a, b) => a.r - b.r || a.k - b.k);
       for (const p of lieux) {
         const t = [pente([[7, 13], [11, 19], [14, 24]], d.zo), pente([[8, 11], [11, 15], [14, 20]], d.zo), pente([[10, 11.5], [13, 14.5], [15, 17]], d.zo), 13, 12.5, 12, 11.5][p.r];
@@ -2596,16 +2706,17 @@ const PLAN = (() => {
       anim = requestAnimationFrame(f);
     }
     /* Cadre une liste de points [[x, y], …] dans la partie visible */
-    function montre(l, ms, zmax, marge) {
+    function montre(l, ms, zmax, marge, haut) {   /* haut : ce que cache la barre de recherche */
       if (!l.length) return; const xs = l.map(p => p[0]), ys = l.map(p => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), M = marge || 60, D = 44;   /* D : la place des boutons, à droite */
-      const s = Math.min((v.w - 2 * M - D) / Math.max(1, x1 - x0), (v.h - v.bas - 2 * M) / Math.max(1, y1 - y0)); const z = Math.min(zmax || 15, Math.log2(s) + 18); vers((x0 + x1) / 2 + D / 2 / ech(z), (y0 + y1) / 2, z, ms);
+      const s = Math.min((v.w - 2 * M - D) / Math.max(1, x1 - x0), (v.h - v.but - 2 * M - (haut || 0)) / Math.max(1, y1 - y0)); const z = Math.min(zmax || 15, Math.log2(s) + 18); vers((x0 + x1) / 2 + D / 2 / ech(z), (y0 + y1) / 2 - (haut || 0) / 2 / ech(z), z, ms);
     }
     function taille() { const r = host.getBoundingClientRect(); if (!r.width || (r.width === v.w && r.height === v.h)) return; v.w = r.width; v.h = r.height; pose(); demande(0); }
     const obs = new ResizeObserver(taille); obs.observe(host); taille();
     return {
       v, pos, depuis, vers, montre, zoome: (dz, ms) => vers(null, null, v.zo + dz, ms || 220, [v.w / 2, cy()]), refais: () => demande(0), stop,
       couleurs(clair, a, v) { const c = clair + a + v; if (c === this._c) return; this._c = c; pal = teintes(clair, a, v); host.style.background = pal.sol; demande(0); },
-      bas(h, ms) { if (h === v.bas) return; if (ms) { const b0 = v.bas, t0 = performance.now(), f = t => { const p = Math.min(1, (t - t0) / ms), q = 1 - Math.pow(1 - p, 3); v.bas = b0 + (h - b0) * q; pose(); if (p < 1 && !mort) requestAnimationFrame(f); else demande(0); }; requestAnimationFrame(f); } else { v.bas = h; pose(); demande(); } },
+      /* but : la hauteur où la feuille va s'arrêter. Pour cadrer, c'est elle qui compte. */
+      bas(h, ms) { v.but = h; if (h === v.bas) return; if (ms) { const b0 = v.bas, t0 = performance.now(), f = t => { const p = Math.min(1, (t - t0) / ms), q = 1 - Math.pow(1 - p, 3); v.bas = b0 + (h - b0) * q; pose(); if (p < 1 && !mort) requestAnimationFrame(f); else demande(0); }; requestAnimationFrame(f); } else { v.bas = h; pose(); demande(); } },
       point(id, x, y, el) { let p = points.get(id); if (!p) { p = { el }; points.set(id, p); calque.append(el); } p.x = x; p.y = y; const [X, Y] = pos(x, y); p.X = X; p.Y = Y; p.el.style.transform = `translate(${X.toFixed(1)}px,${Y.toFixed(1)}px)`; return p; },
       ote(id) { const p = points.get(id); if (p) { p.el.remove(); points.delete(id); } }, points, stations() { const l = []; for (const q of lues.values()) if (q.t && q.z === Z) for (const s of q.t.S) l.push(s); return l; },
       get occupe() { return geste || !!anim || !!glisse; }, get attend() { return attente.size; }, lues,
@@ -2834,6 +2945,15 @@ const FILM = (() => {
   return { W, D, IPS, LOIN, FORMES, prepare, dessine, joue, arrete: () => { tour++; }, fait, large, ou };
 })();</script>
 
+<script>/* ===== Road trips =====
+   Les itinéraires du guide Thermoride « Road trips moto en France ». Distances et tracés calculés avec OSRM et OpenStreetMap (ODbL), le 30 décembre 2026.
+   Trois sont offerts : e, les étapes { n : ce qui est écrit, km, g : le tracé (polyline, précision 5), p : les points de passage donnés à Google Maps }. r : les points donnés d'une seule traite (étape, point).
+   Six sont dans le guide : ici, seulement leur présentation et leur silhouette (o). Le reste est dans COFFRE, chiffré avec le code imprimé dans le guide.
+   co, a : le nom court et l'étape où il est posé sur la carte de France. b : boucle. m : les bons mois. f : ce qui ferme l'hiver. */
+const VOYAGES = [{"id":"alpes","n":"Route des Grandes Alpes","co":"Grandes Alpes","s":"Du Léman à la Méditerranée","d":"5 à 6 jours","dc":"5 à 6 j","q":"Juin à octobre","m":[6,10],"f":"les cols ferment","v":"Expert","t":"Le road trip mythique des Alpes françaises : on enchaîne les plus grands cols de France, des lacs de montagne jusqu'aux palmiers de la Côte d'Azur.","km":667,"b":false,"ne":6,"dep":"Thonon-les-Bains","o":{"g":"cqyA}sKnBeGrFcDxOpPlFuGxCFx@eJvA{BfAb@j@cFrFcCf@uDj@jAfB_BfCtB|@|ItC`DGpPvIxBnIySrGqAzChFlJcFhD~Ey@iExC}@d@aFvE}CnA{EfFaAeAgGlEqCToDpKoD","k":1000}},{"id":"napoleon","n":"Route Napoléon","co":"Napoléon","a":4,"s":"De la Côte d'Azur aux Alpes","d":"1 à 2 jours","dc":"1 à 2 j","q":"Toute l'année","m":null,"f":"","v":"Facile","t":"L'ancienne N85, la route qu'a prise Napoléon à son retour de l'île d'Elbe en 1815. Un ruban de virages réguliers, des clues spectaculaires et des villages perchés.","c":"Le Col Bayard peut être enneigé en hiver. Grasse et Castellane sont parfaits pour une pause.","km":333,"b":false,"r":"00 13 22 32 33 42 43 51 55","e":[{"n":"Golfe-Juan → Grasse","km":21,"g":"qm|hGopdj@_H\\mOhPaKjCqBnDyIb@sD~BEdRkLxd@aAyFaMdEUfJoBrB{@vGwBz@eKNsf@}EeMwGk[D{KkQcIkDaCsIm[rn@sIpWgIrOcI`IyG~VaQh_@uGla@_Rdl@Dx^wDdIwElTOlpAcErVyQhg@sHfDyH|Hmg@liAeP~OuFjB}MxLcH`KqFbSsL`M?bFsFvK_@pGmFpA}CsFk@\\K`VmB|Ed@~EyB|J~ChPiExIoC|\\mGtNd@vOuCdRyDfJlExQyCtPbBfU_CrBjA|D{EdKkF{E","p":[[43.5684,7.0735,"Golfe-Juan"],[43.6586,6.9221,"Grasse"]]},{"n":"Grasse → Saint-Vallier-de-Thiey → Castellane","km":62,"g":"ganiGg~fi@zLjMRjD{HjJwQqIkE?cEjCwCvKyE{\\cI}HmKuPpF|]@`L_Kre@iL~@vDfLk@|JeElLm@nOqCbH}PfH}A{@mDiNa@kJgAMuBvGwCtA`DfNcEdTyDjFTxFqV~g@cAfHiFlLgBbSqXjeAgLbm@kIdRcEjSeV|c@aCfLsN}C}E|CaK{@oHlNoAzInDdVb@rUaEnTd@|x@|DxTtEnIzBvSg@jB_FqPoIgFuHgWuB}MoAyYePoo@Sye@eCk[aMyOoA_GM_McFgPq@eN{CwFuBk@qK`ClDdKD`VtEtN`Efb@oApU~AnOoAbNwD|JT`[_AdMmW~n@mH~I_MhIiOdRaClRoBPkBwBgM_\\yAn@U|JgArBaK}FsJlAiExEnTjl@tU`bAdAzMfEtICz]_AhIaGto@aJdRk@|L_KfHwEr@}PpN_HzOwD`EsDlMtBpNyAlPwFzKi@tJmBxEqKnBcA`CvC`MMrKtBpPcAvBuMnF_Pj^uBbHg@zIhBpV}Rdd@kSdp@_BlL_Tl]eEi@mEgIkJaHyDg@wDtAgXnv@kFdh@Hh_@xRrw@bGne@rSvp@|Jfi@VhR{JzOuQbk@if@vM{ExJwXdI}PhVeCfH{NzIuEdAuJwCmGbFsOyC_Q~G{L~Q}@vEm@td@iGhGmCyAeJjA}@hEpDrFDdCkB|E_Eq@eBhEpAnJmEhRUpNdEr\\aLzdAw@d@cAmBFmHiAgEeDp@zBqE?aFgGjFoDhIcJwMyWvK}NpM`@pArDwB~Fr@l@tC_A`EkKnAmPnc@sGfH_JlCaAdOaIpCgHhYnGzKyDfp@oDlEuCaGkBQeDfOiNlNEjUeEn^OrMkQjOyDfHyDXkA|CaOhGzDpUeVnr@ObCxCvImBb[}@HoFdX_E|JoD`TGtL_CrDq@dGkBT","p":[[43.6586,6.9221,"Grasse"],[43.6985,6.8481,"Saint-Vallier-de-Thiey"],[43.73,6.7855],[43.8466,6.5126,"Castellane"]]},{"n":"Castellane → Digne-les-Bains","km":54,"g":"kyrjG}}vf@wDbByFbP_PrGeOpa@_HhLqGzBuHrHaGv_@wJ?}RpIcIgAvHnDlLcAhG`HmIqBwFjAwEdCgCjHaGtEZ~@xD}AtDd@nDcCzFbHaItAnDd@DlP}CrF{A`P_FjHiDxS_GbLiAtJIrFxA`DdNiBjFvHoBlYsDnQlCwBnBaIj@n@wFld@}IjHgRla@}@bFqHlCaN|L}IfAaC{BsCr@{GrHI|DuEdBKpCuGLcEjD_EaAxEzGnA?hAeEbDlAiAhCkIxEgIoDcLlTKnK}@`BeB}A]qGsAMNxWiQ~a@sFfSoRdAoStEsTtJc^vDgGxCqEpGcUhGwHnMc@xLuMm@}G~Bwz@prAq]jb@uIvVe_@fSiZnXgHnOuGrXuXf`@{D_DkEeOThc@aGvD_MxOk]lj@KzD|BfMmArMTbLlIfOgAbYqGlW~A|Ym@lTkF~Pu@zMcS~T_Ir`@aTvIkGeBcW\\kIpC_JbLG|L_CdM{CbDiP`G{FzQmLdEuDbJ}KoB_EjBmCvDoCnMyLjBiI`FuOxA{GdTk^xWyFpPiAjKuIvZgC|wAiDnQEpPcGtEkQ]aHtCsAfD[fv@`B`c@nEhb@Ida@lL|UrUvXd@pKoEbJia@tLgUzT_EK_GcHoDQmMhPs]lPwe@_HeJcN{FYeEvFwB`PmIvDkWx[cDlAeDyE`BiLg@iCoEgCqKmNyIe@cHwEk\\bD{O{@}S_Hy^Y}TyGkHtAuD_ByF~AiNga@wAeKE{MsCeGCiG{AmE_L_SeK_EQmG_GwMoIkBiNyHZoDuAgCyEkB","p":[[43.8468,6.5125,"Castellane"],[43.9538,6.3698],[44.0921,6.2352,"Digne-les-Bains"]]},{"n":"Digne-les-Bains → Sisteron et sa citadelle","km":42,"g":"ivblGyx`e@nHrFkAtNhHbHDhLjTlRnM~XzVz}@xEl^~A`v@~Fv[~Vjg@lRfYjPhf@rHbLnCpJdOhOxq@paA`BlGfAtRxMtW~G|U~@pPhDxQfYtq@fGxT`]lo@h_@flDkJnl@c`@hdAk^paBsHhcAnBjq@gAn{@tBGuBF_ApLcDlGuTxLwPzV}H~DcKDoTeG_dAwGuKpCw`@tWmR|CwBaHsh@_UmVeCeT{IuMC_GxCqKsH_A`BzBnDe@zBoQfZiRdP}HCa@hDeATuBvBdBbJ}GxD}Xv^gd@hRw\\b\\ySn^eCjOiQ`QaC|H_G`CeMRmUsFmIlIcCnGiPzKqIhMok@|k@emA`zAeD~@wI}AiFzBmKzR_F`BkEt[aQ{BKpCiPgAkQlBybAje@aEU","p":[[44.0921,6.2352,"Digne-les-Bains"],[44.0458,6.0301],[44.1105,6.0149],[44.1964,5.9429,"Sisteron"]]},{"n":"Sisteron → Gap → Col Bayard","km":57,"g":"}cwlGiwgc@iNkJuARa|BvzCa@~BwX`V?nD}BjDyDoBcC{MmB}CcIkBep@hRiHlGcKB{KtCsjE|oAutBuA_FNyMsDmd@zB}h@YszA|n@uJsCs@uCeDCsPoKHgCgjEaqC{GoHyIkDY_ByvDujCaAbAoKuGcUwRqDaGecBmpEyBsa@\\_YcA_g@qCo`@uAgm@{CcMwSq[}XkJWmB_yAkp@iAyBmfCcR_g@xCc_AoK_`AeXN}AkgDaiAeJLa^hReHQ}E|CsY]_E{BaJ{M{BTmF_D{_@uf@uAkF_CBwsAuhB_FyCoC_GgDq@uIqQoCsBeCsIcACm|@tEcClCyBsF{BnFqDeEeArB{CLsFwGsEhIkPpAc@hGiFoJl@pIo@LoIcOr@|He]xA{CnDqDsIiBxJ{EcJ_BfFkOFeU}RcIjH{BzQgO_Jcd@`C","p":[[44.1966,5.9431,"Sisteron"],[44.293,5.9004],[44.3632,5.9218],[44.5589,6.0787,"Gap"],[44.6095,6.0805,"Col Bayard"]]},{"n":"Corps → La Mure → Grenoble","km":97,"g":"qxgoG_rbd@{tAiLeQcEsiAkIoZ|BqLcFaa@mEwHvDmEe@uGjFoZXsi@bPuVhY{~@tx@gmAre@}P|NsNbFuInHyFdI_@|UsM~a@iKrI{i@r_A_h@~hA{Y~d@gFjNiq@ru@eKlE{GpAcD{GkY{GwQ]oIcEc~@wGeCj@gEzJ{DLyn@_f@}MNqCqAcNw^@iEnCoK[oHsF_H}CBqAdCoCv\\mLjIkAdDiHva@a@fQqEb^l@xf@tA~OrExQ{Fd_@yPnHux@nQwInI{DfAwH`MiN{DsElCoA~DNrIsFw@yBbD~BbU}GfNsDrOi@|JkFnK{@tPoBdIeIbDIvHiFxAqAnIoHhKgHOsD~FoFS_E~FkIvEaL{@kA}DeDlEwCj@a@hKW{BoEgBiDsOuHmTqAa@Ila@yGd]_Cfo@wBjKoFtGaQb_AeKjQkAjk@wAeGuIiMmA]_A|AdCfQJvV|E~O\\pUhFjUqH~TvCvHf@`IoKfQaIbHiBrFiApf@qTbOw@~OqTz[aGph@}M|NwWxJuMsBwI`IyJkAwMy\\_TgNmCEwA|F`Ehd@gD`ZgZ`u@g@fHuD|EeAnIsNzFeJLkIfJi@pE~B~GIlEoSfg@eGbEwRzCyOqCePjHuHmCoCh@uJ`LwCbR\\pFjC|CnGfS_V}QoFxDsDyAqEbC}Ji@uCmGsDzDAhC|HvJrBSfBrBdAlI|Es@aBr@mEpLuAaGTcFcAoAXlE_C~OdAjDlErDfKoBsGvMs@bOmCnJqEdCaFvHwP|FsB|Cy@zy@xMdGsKuEmAdIkNlIgm@mBoa@|AqEjBitCbWe}@qHcLP_LxC_~@xk@oZbQ{I~Bc`AiVojAz@{ZjFo]qEuVk@iLgFq^kDsGf@{n@|RsEC}DzBmBvGgGpEeL~@aJtF_HBwLdGia@le@qOzKcQrXaLcAcQjFiEw@y_@lEaMcAia@}UsPuNe[c`@m@mEvCcWcDF^cFuAoDy@mIwGeAe@gEgYuLcYsVwHqAwHrBuDhP?}JoAiE}_@yb@yQuGg`@aX}Kc@yU`]qF|CmzBtx@cZdf@cn@l@{I`TwFvGcDdKStPbEfZi@xJ}EpPk{EnkBqHlGoCzSeFdGp@tC","p":[[44.6095,6.0805,"Col Bayard"],[44.819,5.9452,"Corps"],[44.9032,5.7861,"La Mure"],[45.0307,5.7697],[45.0774,5.7706],[45.1869,5.7268,"Grenoble"]]}]},{"id":"verdon","n":"Gorges du Verdon","co":"Verdon","s":"La boucle du grand canyon","d":"1 jour","dc":"1 jour","q":"Avril à octobre","m":[4,10],"f":"une partie de la route des Crêtes ferme","v":"Intermédiaire","t":"Une boucle autour d'un des plus grands canyons d'Europe : falaises vertigineuses, eaux turquoise et le lac de Sainte-Croix.","km":149,"b":true,"ne":5,"dep":"Castellane","o":{"g":"mstAavKH`@LD?PJZ@NIl@FVZUFBJIPDHZKTFJA^ELH??JHEEFJLF\\BYEk@Zd@BCPLB?AGLVAFJCINDREPECQ\\]q@I?LRJf@EBKn@IDH?IBGXWFKPQAMf@SL@Da@FfAO@IH??_@JLBTPIBBCDX?CIFAGCBGE?@YE?DEFFAENQGMPWNcAJEDa@Zo@M@DQKDCELE?UDCIIGJ@HG?AOSW@]PIJQP_AXg@Jo@WLCIKJOG?DI@?d@k@|@eBVYVIYHm@AOK[?QMEIa@","k":1000}},{"id":"cretes","n":"Route des Crêtes","co":"Vosges","s":"Le balcon des Vosges","d":"½ à 1 jour","dc":"½ à 1 j","q":"Mai à octobre","m":[5,10],"f":"une partie de la route ferme","v":"Facile","t":"Tracée pendant la Première Guerre mondiale, elle suit la ligne de crête des Vosges, avec la plaine d'Alsace, la Forêt-Noire et parfois les Alpes à l'horizon.","km":71,"b":false,"ne":4,"dep":"Cernay","o":{"g":"}j|Am_MUIMn@GMKRGGMb@DMUDGKQt@KMYB?NO@FPa@HEjBYXI`@o@@[z@aAXUBg@}@Y@i@e@Q@g@mAMLUWEL_@YK]?r@w@c@","k":1000}},{"id":"esterel","n":"Corniche de l'Estérel","co":"Estérel","a":0,"s":"Roches rouges et mer bleue","d":"½ journée","dc":"½ jour","q":"Toute l'année","m":null,"f":"","v":"Facile","t":"Entre Saint-Raphaël et Mandelieu, la roche volcanique rouge de l'Estérel plonge dans la Méditerranée. Courte mais inoubliable.","c":"À faire au lever ou au coucher du soleil, quand les roches rougeoient et que la route est plus calme. Combine-la avec la Route Napoléon.","km":32,"b":false,"r":"00 01 11 12","e":[{"n":"Saint-Raphaël → Agay","km":10,"g":"}d`hGu~hh@~DmEvDj@zL_FpCqR|NeR|JcYxEcFjJgSj@mGo@eIwDqJqJgg@pAgSkD{Z?gUiC}YqG{YoA{Z_CyH_AeZkCwKzK_f@uFylAuBeTcGsQs@{MiFaG{NXiEjHqDe@yIuHsHnFmUcE","p":[[43.4237,6.7686,"Saint-Raphaël"],[43.4326,6.8575,"Agay"]]},{"n":"Le Trayas → Théoule-sur-Mer → Mandelieu-la-Napoule","km":22,"g":"u|ahG}lzh@{EeEkAiIq@yU`B_S~D{IbFgA|GyHbKaBzI|ArAeBoEiPfAkSaH_D?yNyBwDj@yJaB{TFqTaFwKyO}HcG]kGhKmKv@wC_UyEwDeEUE}G_AgBiCpCcEyCqE{IqBkOyCoD}D?MiI}BcFTmEuE}FoMok@x@{KiDCkG{IeEn@{FaBeCcDwGw@gDrIcHJkEyHkEH}BgDqBzBuFe@sB_FkJu@aHoDuBz@eCuAiEvBeDjF}LyFmHb@yIeUfAmEc@cGoK`@qCePcFpJqPmAwB}AoB`@iA|CkCi@wH}YrAcMwDuAaGpA}@yA~EaMs@e[`DwIyAmI{DbAy@lNuHn@yGhIoGwDaDcJuHpCeC}BwC?i@eFqC_BuFmMeCcBqBmIqOmL}C~@wHyA}DhGHjMrAnD_CnDDxJcFlRzL|ZcKoK}CqHaC`C}AxOaAbEaMhE{D}B_ExAaNGmF}CcHtNy@iA_@cPsBwEiKmEoExAkDyAuBoDI}D","p":[[43.4326,6.8579,"Agay"],[43.508,6.9388,"Théoule-sur-Mer"],[43.5231,6.9424,"Mandelieu-la-Napoule"]]}]},{"id":"tarn","n":"Gorges du Tarn","co":"Tarn","s":"Falaises et villages de pierre","d":"½ à 1 jour","dc":"½ à 1 j","q":"Mars à novembre","m":[3,11],"f":"","v":"Facile","t":"Entre causses et falaises calcaires, la route longe le Tarn à travers des villages de pierre comme Sainte-Enimie, un des plus beaux de France.","km":75,"b":false,"ne":3,"dep":"Ispagnac","o":{"g":"etuA_|EK\\t@DALHAT^Kx@WNARKFBNQF@h@z@x@K^\\f@PB`@n@@NKVPd@O\\Eb@FPZB\\Vl@Kl@BjAj@QnADRP@Bj@b@P^l@r@HNVd@N","k":1000}},{"id":"cantal","n":"Volcans d'Auvergne","co":"Cantal","s":"Au cœur du Cantal","d":"1 jour","dc":"1 jour","q":"Mai à octobre","m":[5,10],"f":"le Pas de Peyrol ferme","v":"Intermédiaire","t":"Une boucle au milieu des volcans endormis : estives à perte de vue et le Pas de Peyrol, au pied du Puy Mary, le plus haut col routier du Massif central.","km":186,"b":true,"ne":4,"dep":"Aurillac","o":{"g":"awvAuwCWCYY}@{AWOW}@i@a@CMJIG]s@y@WoAe@]Ik@ARIGKL?b@EQMADYOd@R?E\\q@X@Jc@jAEzAXlACRNFOGBSUq@CaBZqALOAKp@YD]S?Ra@i@g@Y_C]i@Hs@VMx@_BbAlAFCd@jAXk@b@a@AXZHKVPDIh@Tq@ROb@BEFNH`@@Ad@F?Jp@NT?j@SHIVBPKFPr@]DDL_@\\LBHPGHWOGLh@z@^tAh@dA?ROHARb@vAEHU@","k":1000}},{"id":"pyrenees","n":"Cols des Pyrénées","co":"Pyrénées","s":"Tourmalet et Aubisque","d":"1 jour","dc":"1 jour","q":"Juin à octobre","m":[6,10],"f":"les cols ferment","v":"Expert","t":"Les cols légendaires du Tour de France, à faire à moto : le Tourmalet, 2 115 m, puis l'Aubisque, 1 709 m, et la route en corniche du Cirque du Litor.","km":134,"b":false,"ne":5,"dep":"Luz-Saint-Sauveur","o":{"g":"qvrADcAqE?w@HEUGNSIaAWi@HQQXw@}@{@CoAxBsA`@eBrADzBd@jA?nBdAEx@l@f@~@P@IBl@xARxAb@l@ILIKAVXvBS^UDFh@O^LFV[e@vCDVEKQT","k":1000}},{"id":"granit","n":"Côte de Granit Rose","co":"Granit Rose","a":0,"s":"La Bretagne côté mer","d":"1 jour","dc":"1 jour","q":"Toute l'année","m":null,"f":"","v":"Facile","t":"Des rochers roses sculptés par le vent, des petits ports et des phares : une balade côtière parfaite pour les week-ends.","c":"Le vent et les embruns rendent la route glissante par endroits. Prévois une couche imperméable, même en été.","km":67,"b":false,"r":"00 01 11 12 21 31 32","e":[{"n":"Lannion → Trébeurden","km":10,"g":"y`mhHj_bTiBbFInHrCtRyBzEEfFuExCuAdEoR`KqLcBcGnDwEhJM`FkTfg@aNhf@aVblAmCzqAmEtq@cG`g@wNf^kOlz@ak@ppAsDp[iFrUXtWyCnDt@|SyAiA[~@","p":[[48.7324,-3.4561,"Lannion"],[48.77,-3.5679,"Trébeurden"]]},{"n":"Trégastel → Ploumanac'h et ses chaos rocheux","km":13,"g":"mlthHrzwTc@vBzAtJ^t_@mHpLeo@nHeu@uRkXacB|AoUGaIqBkKaN_NqNck@oSg\\yLkZgXwDkMn@ci@cr@cM{c@iEwHtFiUW_RqBaP_A_ScSbKqG}\\aAYcGml@{EsXnAqN|I}WcBi]gRzOkJlNJbG","p":[[48.7701,-3.5679,"Trébeurden"],[48.818,-3.5088,"Trégastel"],[48.8288,-3.4864,"Ploumanac'h"]]},{"n":"Perros-Guirec → Louannec","km":11,"g":"e{_iH||gTdMkEbGuHdJg]bKqLnFaCzCuIvFqCwA_VbXkIbBmEViN~A{E`Ka@pGmCQmEcGuCsEaVeBki@{IoZlBcKpA[nBxUtFxLfS}LvLrMhJvQdEfBzBqHbAc]vQJl@qPpH}EzCqJeAoF?uQlBcNV_UtE}d@vAm]~DoTc@kSdKqP","p":[[48.8288,-3.4864,"Ploumanac'h"],[48.8145,-3.4443,"Perros-Guirec"],[48.793,-3.411,"Louannec"]]},{"n":"Tréguier → Paimpol","km":33,"g":"c{xhH~eySf@uZtN{[n_@i`@bMoQ|Gia@dF}CdbAsbDhDm~G~Z}jB`YqY_Py[mLsj@q\\kgA}EuWcD}\\yQy`AwQmf@cVuY_IeO_Tyt@kDxGbL_R_BsTmB{FmBxA~JwIpDkQMcLxA}QsDuTzBiPFwR|P{XpBaMqAsy@oJsi@g@kJl@qL~HaXy@{YvAog@aDsg@\\{ZeE_^}@cWjCgx@Go{@iGs{@fFmd@~KiV~DwOtv@ap@~d@gqBcS}gAxFok@ex@av@qF~DuOa@LwG","p":[[48.793,-3.411,"Louannec"],[48.787,-3.2309,"Tréguier"],[48.779,-3.048,"Paimpol"]]}]}];
+const COFFRE = {"n":300000,"s":"MW78juxRJ9EvzbIeH6PvmA==","i":"CgZ+fslF2njBe0Im","d":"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"};
+const AVANT = [["La moto",[["pneus","Pneus : pression et usure"],["freins","Freins et niveaux","Huile, liquide de frein"],["chaine","Chaîne tendue et graissée"],["feux","Feux et clignotants"],["revision","Révision à jour"]]],["L'itinéraire",[["cols","Cols ouverts","À vérifier la veille du départ"],["stations","Stations repérées","Elles sont rares en montagne"],["rythme","200 à 300 km par jour, pas plus"],["cartes","Carte téléchargée dans Google Maps","Pour être guidé même sans réseau"]]],["L'équipement",[["tenue","Casque, gants, blouson, chaussures","Homologués"],["chaud","Couches chaudes","Il fait froid en altitude, même en été"],["pluie","Combinaison de pluie"],["crevaison","Kit crevaison et petits outils"],["secours","Trousse de premiers secours"]]],["La sécurité",[["pause","Une pause toutes les deux heures"],["eau","De l'eau à portée de main"],["proche","Un proche connaît mon itinéraire","Envoie-le-lui depuis le road trip"],["gravier","Gravillons et bouses en sortie de virage","J'anticipe"]]]];</script>
+
 <script>
 (() => {
 'use strict';
@@ -2904,6 +3024,9 @@ I.virage = 'M7 20.500c0-5 3-6 5.500-7.500s4.500-3 3.500-6-5-2.500-5-3.500';
 I.loupe = 'M10.500 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13zM15.200 15.200L20.500 20.500';
 I.vers = 'M4.500 12h14.500M12.500 5.500L19 12l-6.500 6.500';
 I.potes = 'M9 11.200a3.600 3.600 0 1 0 0-7.200 3.600 3.600 0 0 0 0 7.200zM2.500 20c.6-3.600 3.200-5.400 6.500-5.400s5.900 1.800 6.500 5.400M15.800 4.300a3.600 3.600 0 0 1 0 6.600M18 14.900c1.900.8 3.100 2.500 3.500 5.100';
+I.drapeau = 'M6 21V4M6 4.500h12l-2.700 4 2.700 4H6';
+I.flocon = 'M12 3v18M4.200 7.500l15.600 9M19.800 7.500l-15.600 9';
+I.cadenas = 'M8 11V8a4 4 0 0 1 8 0v3M6.500 11h11v8.500h-11z';
 I.pompe = 'M5 20V5.500A1.500 1.500 0 0 1 6.500 4h6A1.500 1.500 0 0 1 14 5.500V20M3.500 20h12M7.500 7.500h4v3.500h-4zM14 11h1.500a1.500 1.500 0 0 1 1.500 1.500V16a1.500 1.500 0 0 0 3 0V9.500L17 6.500';
 const TABS = [['home', 'Accueil', I.home], ['carte', 'Carte', I.map], ['moto', 'Ma moto', I.wrench], ['trips', 'Trajets', I.bars]];
 /* Quatre tuiles, et chacune ouvre vraiment quelque chose. k : ce que fait openApp */
@@ -3141,12 +3264,16 @@ const thPoint = el => {
   return { x: Math.round(x), y: Math.round(y), r: Math.ceil(Math.hypot(Math.max(x, p.width - x), Math.max(y, p.height - y))) + 8 };
 };
 /* Carte : ce qui est montré, le carburant suivi, la dernière vue. Vie privée par défaut : invisible, et les deux protections activées. */
-DEF.map = { seg: 'st', fuel: 'e10', vir: true, vue: null, visible: false, nearHome: true, onlyRiding: true, home: null, hidden: [] };
+DEF.map = { seg: 'st', fuel: 'e10', vir: true, vue: null, visible: false, nearHome: true, onlyRiding: true, home: null, hidden: [], vy: '', ve: -1, prep: [], cle: '' };
 /* Au chargement : complète avec les valeurs par défaut. Dans le doute, on reste invisible et protégé. */
 function mapLoad() {
   const m = Object.assign(clone(DEF.map), S.map && typeof S.map === 'object' ? S.map : {}), n = v => typeof v === 'number' && isFinite(v);
   m.visible = m.visible === true; m.nearHome = m.nearHome !== false; m.onlyRiding = m.onlyRiding !== false; m.vir = m.vir !== false;
-  if (['st', 'potes', 'autour'].indexOf(m.seg) < 0) m.seg = 'st';
+  if (['st', 'road', 'potes', 'autour'].indexOf(m.seg) < 0) m.seg = 'st';
+  const v = VOYAGES.find(x => x.id === m.vy), tout = AVANT.flatMap(g => g[1].map(x => x[0]));
+  m.vy = v ? v.id : ''; m.ve = v && v.e && Number.isInteger(m.ve) && m.ve >= 0 && m.ve < v.e.length ? m.ve : -1;
+  if (!/^[A-Z0-9]{12}$/.test(m.cle)) m.cle = '';
+  m.prep = tout.filter(k => Array.isArray(m.prep) && m.prep.indexOf(k) >= 0);
   if (['e10', 'sp98', 'sp95', 'e85'].indexOf(m.fuel) < 0) m.fuel = 'e10';
   if (!Array.isArray(m.vue) || m.vue.length !== 3 || !m.vue.every(n)) m.vue = null;
   if (!Array.isArray(m.home) || m.home.length !== 2 || !m.home.every(n)) m.home = null;
@@ -4180,7 +4307,7 @@ const SC = {
   prefs: () => `<div class="col"><div class="hd fd" style="align-items:center"><h1 class="h1">Réglages</h1><button class="chipb pri" data-act="prefsOk">Terminé</button></div><div class="card pad fd" data-r="prof"></div><div class="lbl fd">Rappels</div><div class="card pad fd" data-r="notif"></div><div class="lbl fd">Réservoir et entretien</div><div class="card pad fd" data-r="setFuel"></div>${NATIVE ? (S.dash ? '<div class="lbl fd">Connexion à la moto</div><div class="card pad fd" data-r="natRows"></div>' : '') + '<div class="lbl fd">Mes données</div><div class="card pad fd" data-r="dataRows"></div><div class="lbl fd">À propos</div><div class="card pad fd" data-r="aboutRows"></div>' : ''}<div class="grp fd">${NATIVE ? '' : `<button class="btn" data-act="notifDemo">${ic(I.bell, 22)}<span>Voir un exemple de rappel</span></button>`}<button class="btn${NATIVE ? ' danger' : ' ghost'}" data-act="reset">${NATIVE ? 'Tout réinitialiser' : 'Réinitialiser le prototype'}</button></div></div>`,
   priv: () => { const it = (i, k, t, s) => `<div class="pvr">${ict(i, k, 19)}<span><b>${t}</b><span>${s}</span></span></div>`; return `<div class="col"><div class="hd rdh fd"><button class="rb sm" data-act="tab" data-arg="prefs" aria-label="Revenir aux réglages">${ic(I.left, 22, 2.4)}</button><div><h1 class="h1">Confidentialité</h1></div></div><p class="sub fd" style="margin:0">Pas de compte, pas de publicité, pas de statistiques.${T.serveur ? '' : ' Motiq ne reçoit rien.'}</p><div class="lbl fd">Reste sur ton téléphone</div><div class="card pad fd">${it(I.route, COL.trip, 'Tes trajets', 'Tracés, vitesses et dates. Tu les effaces un par un dans Trajets.')}${it(I.wrench, COL.ent, 'Ton carnet et tes pleins', 'Ils sortent seulement si tu touches Partager ou Sauvegarder.')}${it(I.nav, COL.eur, 'Le guidage de Google Maps', 'Lu dans sa notification, pour l\'écran de la moto. Rien n\'est gardé, rien n\'est envoyé. Tes autres notifications ne sont pas lues.')}${it(I.lock, COL.grey, 'Le Wi-Fi de ta moto', 'Son mot de passe reste ici, même dans la sauvegarde Google.')}</div><div class="lbl fd">Sort de ton téléphone</div><div class="card pad fd">${it(I.map, COL.fuel, 'La zone de carte affichée', 'Demandée à OpenFreeMap par carrés de 1,7 km ou plus, quand une carte est à l\'écran.')}${it(I.route, COL.trip, 'Le coin où tu roules', 'Un carré de 55 km, demandé à GitHub pour les limitations de vitesse. Le fichier reste deux mois ici.')}${it(I.pompe, COL.ent, 'Ta position, arrondie à 1 km', 'Envoyée au site des prix des carburants de l\'État, quand tu ouvres l\'onglet Carte.')}${it(I.drop, COL.fuel, 'Ta position, arrondie à 1 km', 'Envoyée à MET Norway pour la météo, toutes les 30 minutes environ.')}${it(I.nav, COL.eur, 'Tes recherches d\'adresse', 'Données à Waze ou Google Maps, l\'appli que tu as choisie. Tes quatre dernières restent ici. Avec l\'ancienne carte intégrée : Photon, Nominatim, OSRM.')}</div>${T.serveur ? `<div class="lbl fd">Seulement si tu le demandes</div><div class="card pad fd">${it(I.potes, COL.trip, 'Mes potes', 'Ta position exacte, chiffrée avec le code de la balade : seuls ceux qui l\'ont la lisent. Elle s\'efface deux heures après la dernière, ou dès que tu quittes.')}${it(I.pin, COL.fuel, 'Autour de toi', 'Ton pseudo, ta moto et ta position à 500 m près, pour les motards qui se montrent aussi. Rien à moins de 1 km de chez toi, une fois le point noté. Effacés quinze minutes après l\'arrêt.')}</div>` : ''}<p class="fine fd">Comme tout site, ces services voient aussi ton adresse IP. Waze et Google Maps suivent leurs propres règles. Météo : MET Norway (CC BY 4.0). Prix : ministère de l\'Économie (Licence Ouverte 2.0). Carte : OpenFreeMap, © OpenMapTiles. Carte et limitations de vitesse : données © contributeurs OpenStreetMap (ODbL). Le texte complet est livré avec le code source.</p></div>`; },
   themes: () => `<div class="col"><div class="hd fd" style="align-items:flex-end"><div><h1 class="h1">Thèmes</h1><p class="sub">Un décor animé, une couleur, une ambiance.</p></div><div class="tmn" data-r="thNow"></div></div><div class="seg full fd" role="group" aria-label="Filtrer les thèmes" data-r="thSeg"></div><div class="tmg fd" data-r="thGrid"></div><div class="lbl fd">Options</div><div class="card pad tmo fd" data-r="thOpt"></div><div class="card tmx fd" data-r="thCustom"></div><p class="fine fd">Sur l'écran de la moto, le décor reste fixe pour ne pas distraire. Pour régler le fond et la couleur à la main : icône en haut à droite de l'accueil.</p></div>`,
-  settings: () => `<div class="col"><div class="hd fd" style="align-items:center"><h1 class="h1">Écran de la moto</h1><button class="chipb pri" data-act="tab" data-arg="home">Terminé</button></div><div class="stick fd">${pv()}</div><div class="lbl fd">Fond d'écran</div><div class="walls fd" data-r="walls"></div><div class="card pad fd" data-r="look"></div><div class="lbl fd">Affichage</div><div class="card pad fd" data-r="prefs"></div><div class="lbl fd">Widgets du mode Route</div><div class="card pad fd" data-r="wid"></div>${NATIVE ? '<p class="fine fd">Carte : OpenFreeMap, © OpenMapTiles. Carte et limitations de vitesse : données © contributeurs OpenStreetMap (ODbL). Météo : MET Norway (CC BY 4.0).</p>' : '<div class="grp fd"><div class="cl"><claude-comment></claude-comment><claude-share></claude-share></div></div>'}</div>`
+  settings: () => `<div class="col"><div class="hd fd" style="align-items:center"><h1 class="h1">Écran de la moto</h1><button class="chipb pri" data-act="tab" data-arg="home">Terminé</button></div><div class="stick fd">${pv()}</div><div class="lbl fd">Fond d'écran</div><div class="walls fd" data-r="walls"></div><div class="card pad fd" data-r="look"></div><div class="lbl fd">Affichage</div><div class="card pad fd" data-r="prefs"></div><div class="lbl fd">Widgets du mode Route</div><div class="card pad fd" data-r="wid"></div>${NATIVE ? '<p class="fine fd">Carte : OpenFreeMap, © OpenMapTiles. Carte et limitations de vitesse : données © contributeurs OpenStreetMap (ODbL). Road trips : guide Thermoride, tracés OSRM. Météo : MET Norway (CC BY 4.0).</p>' : '<div class="grp fd"><div class="cl"><claude-comment></claude-comment><claude-share></claude-share></div></div>'}</div>`
 };
 
 /* ---------- Rendu ---------- */
@@ -4901,16 +5028,16 @@ const A = {
 };
 /* CARTE-DEBUT */
 /* ---------- Onglet Carte ----------
-   Un vrai plan, avec les routes à virages. Trois feuilles : les stations et leurs prix, mes potes (un code, le temps d'une balade), les motards autour de soi.
+   Un vrai plan, avec les routes à virages. Quatre feuilles : les stations et leurs prix, les road trips du guide Thermoride, mes potes (un code, le temps d'une balade), les motards autour de soi.
    Rien d'inventé dans l'appli installée : sans donnée, la feuille dit ce qui manque. Les exemples de l'aperçu portent la mention « Exemple » (T.exemple). */
 const CARB = [['e10', 'SP95-E10'], ['sp98', 'SP98'], ['sp95', 'SP95'], ['e85', 'E85']];
-const PLSEG = [['st', 'Stations'], ['potes', 'Mes potes'], ['autour', 'Autour de toi']];
+const PLSEG = [['st', 'Stations'], ['road', 'Road trips'], ['potes', 'Potes'], ['autour', 'Autour']];
 /* La couleur des routes à virages : violette, jamais celle de ma position ni d'un itinéraire. Si le motard a choisi du violet ou du rose, elles passent à l'orange. Rend [sur la carte, sur le bouton]. */
 function teinteVir() {
   const [r, g, b] = [1, 3, 5].map(i => parseInt(S.accent.slice(i, i + 2), 16) / 255), M = Math.max(r, g, b), m = Math.min(r, g, b), d = M - m || 1, h = (M === r ? (g - b) / d + 6 : M === g ? (b - r) / d + 2 : (r - g) / d + 4) % 6 * 60, or = M - m > .15 && h > 235 && h < 345;
   return luminosite() ? or ? ['#D9480F', '#C2410C'] : ['#7A2FE0', '#7A2FE0'] : or ? ['#FF8A3D', '#C2410C'] : ['#B08BFF', '#7A2FE0'];
 }
-function peinsPlan() { const v = teinteVir(); plan.couleurs(luminosite(), S.accent, v[0]); plh.style.setProperty('--vir', v[1]); }
+function peinsPlan() { const v = teinteVir(); plan.couleurs(luminosite(), S.accent, v[0]); plh.style.setProperty('--vir', v[1]); plh.style.setProperty('--vir2', v[0]); }
 const Z14 = 14.45;   /* à partir d'ici, les tuiles portent les stations-service */
 let plan = null, plh = null;
 /* Où je suis : la position du téléphone ; sans elle, le dernier endroit regardé, sinon la France entière */
@@ -4956,12 +5083,13 @@ const mBike = r => [r.b, r.m].filter(Boolean).join(' ');
 /* ----- La feuille du bas : trois hauteurs. On la tire par le haut. ----- */
 /* En bas : les deux prix entiers, même en grand texte */
 const plPrix = () => { const c = $('.pl2', plh); return c ? c.offsetTop + c.offsetHeight + 49 : 0; };
-const plHaut = k => { const h = plh.clientHeight || 700; return Math.round(k === 'grand' ? h - 74 : k === 'moyen' ? Math.min(h * .56, 440) : S.map.seg === 'st' && !T.psel ? Math.min(h * .55, Math.max(246, plPrix())) : Math.min(h * .55, S.map.seg === 'st' ? 404 : 324)); };
+const plHaut = k => { const h = plh.clientHeight || 700; return Math.round(k === 'grand' ? h - 74 : k === 'moyen' ? Math.min(h * .56, 440) : S.map.seg === 'st' && !T.psel ? Math.min(h * .55, Math.max(246, plPrix())) : S.map.seg === 'road' ? Math.min(h * .62, voy(S.map.vy) ? 346 : 356) : Math.min(h * .55, S.map.seg === 'st' ? 404 : 324)); };
 function feuille(k, doux) {
   if (!plh) return; T.pf = k; const f = $('.pl-f', plh), h = plHaut(k);
   f.classList.toggle('va', !!doux); f.classList.toggle('petit', k === 'petit'); f.style.setProperty('--fh', h + 'px');
   plh.style.setProperty('--fb', Math.min(h, plHaut('moyen')) + 'px'); plan.bas(Math.min(h, plHaut('moyen')), doux ? 380 : 0);
   if (k === 'petit') $('.pl-co', f).scrollTop = 0;
+  if (doux && S.map.seg === 'road' && !T.vyl) vyCadre(380);   /* tant qu'on n'a pas bougé la carte, le trajet reste cadré */
 }
 function tireFeuille() {
   const f = $('.pl-f', plh), c = $('.pl-co', plh); let y0 = 0, h0 = 0, id = null, vit = 0, ly = 0, lt = 0, pris = false, haut = false;
@@ -4983,17 +5111,18 @@ function tireFeuille() {
 function creePlan() {
   if (plan) return;
   plh = document.createElement('div'); plh.className = 'plan'; plh.id = 'plan';
-  plh.innerHTML = `<div class="pl-h pl-non"><div class="pl-q">${ic(I.loupe, 21, 2.4)}<input id="plq" type="text" inputmode="search" enterkeyhint="search" data-enter="plTrouve" maxlength="80" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Où vas-tu ?" aria-label="Où vas-tu ? Une ville, une adresse, un lieu"><button data-act="plTrouve" aria-label="Chercher dans Waze ou Google Maps">${ic(I.vers, 22, 2.6)}</button></div><div class="pl-d" data-r="plDern"></div><div class="pl-h2" data-r="plHaut"></div></div><div class="pl-r pl-non"><button data-act="plMoi" aria-label="Revenir à ma position">${ic(I.cible, 24, 2.1)}</button><span class="pl-z"><button data-act="plZoom" data-arg="1" aria-label="Zoomer">${ic(I.plus, 22, 2.4)}</button><button data-act="plZoom" data-arg="-1" aria-label="Dézoomer">${ic(I.minus, 22, 2.4)}</button></span></div><span class="pl-att">© OpenMapTiles © OpenStreetMap</span><div class="pl-f pl-non petit"><div class="pl-po"><div class="seg full" role="group" aria-label="Ce que montre la carte" data-r="plSeg"></div></div><div class="pl-co" data-r="plCo"></div></div>`;
+  plh.innerHTML = `<div class="pl-h pl-non"><div class="pl-q">${ic(I.loupe, 21, 2.4)}<input id="plq" type="text" inputmode="search" enterkeyhint="search" data-enter="plTrouve" maxlength="80" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Où vas-tu ?" aria-label="Où vas-tu ? Une ville, une adresse, un lieu"><button data-act="plTrouve" aria-label="Chercher dans Waze ou Google Maps">${ic(I.vers, 22, 2.6)}</button></div><div class="pl-d" data-r="plDern"></div><div class="pl-h2" data-r="plHaut"></div></div><div class="pl-r pl-non"><button data-act="plMoi" aria-label="Revenir à ma position">${ic(I.cible, 24, 2.1)}</button><span class="pl-z"><button data-act="plZoom" data-arg="1" aria-label="Zoomer">${ic(I.plus, 22, 2.4)}</button><button data-act="plZoom" data-arg="-1" aria-label="Dézoomer">${ic(I.minus, 22, 2.4)}</button></span></div><span class="pl-att">© OpenMapTiles © OpenStreetMap</span><div class="pl-f pl-non petit"><div class="pl-po"><div class="seg full" role="group" aria-label="Ce que montre la carte" data-r="plSeg"></div></div><div class="pl-co" data-r="plCo"></div><div class="pl-bas" data-r="plBas"></div></div>`;
   document.body.append(plh);   /* le temps d'avoir une taille */
   /* La recherche s'ouvre dans Waze ou Google Maps, l'appli de navigation du téléphone. Ici : le texte, et les quatre dernières recherches. */
   const q = $('#plq', plh), dern = $('.pl-d', plh);
   q.addEventListener('focus', () => { clearTimeout(T.plqt); T.plq = 1; plh.classList.add('ecrit'); refresh(); }); q.addEventListener('input', () => refresh());
   q.addEventListener('blur', () => { T.plqt = setTimeout(() => { T.plq = 0; plh.classList.remove('ecrit'); refresh(); }, 180); });
   dern.addEventListener('mousedown', e => e.preventDefault());   /* toucher la liste ne ferme pas le clavier avant le choix */
-  plan = PLAN.cree(plh, { calme: () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches), virages: () => S.map.vir !== false,
-    pris: () => { q.blur(); plh.classList.add('bouge'); T.suit = false; T.main = true; }, touche: () => { if (document.activeElement === q) { q.blur(); return; } if (T.psel) A.plSt(''); else if (T.pf !== 'petit') feuille('petit', true); },
+  plan = PLAN.cree(plh, { calme: () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches), virages: () => S.map.vir !== false && S.map.seg !== 'road', traces: vyTraces, lieux: vyLieux,
+    pris: () => { q.blur(); plh.classList.add('bouge'); T.suit = false; T.main = T.vyl = true; }, touche: () => { if (document.activeElement === q) { q.blur(); return; } if (T.psel) A.plSt(''); else if (T.pf !== 'petit') feuille('petit', true); },
     dessin: () => { if (S.map.seg === 'st' && !(T.fuel && T.fuel.l.length)) { marques(); refresh(); } tri(); garde(); },
-    evite: () => { tri(); const l = []; for (const [id, p] of plan ? plan.points : []) { const c = id.charAt(0); if (id === 'moi') l.push([p.x, p.y, 12, 12, 12, 12]); else if (c === 's' && !p.el.classList.contains('pt')) l.push(p.el.classList.contains('muet') ? [p.x, p.y, 14, 14, 14, 14] : [p.x, p.y, 31, 40, 31, 1]); else if (c === 'm') { const n = p.el.querySelector('s'), w = Math.max(26, n ? n.offsetWidth / 2 : 0), sud = p.el.classList.contains('sud'); l.push([p.x, p.y, w, sud ? 54 : 26, w, sud ? 26 : 50]); } } return l; }, limite: T.planLim || null, zoMin: T.planMin || 0 });
+    evite: () => { tri(); const l = []; for (const [id, p] of plan ? plan.points : []) { const c = id.charAt(0); if (id === 'moi') l.push([p.x, p.y, 12, 12, 12, 12]); else if (c === 's' && !p.el.classList.contains('pt')) l.push(p.el.classList.contains('muet') ? [p.x, p.y, 14, 14, 14, 14] : [p.x, p.y, 31, 40, 31, 1]); else if (c === 't') l.push(p.el.classList.contains('pt') ? [p.x, p.y, 8, 8, 8, 8] : [p.x, p.y, 34, 38, 34, 2]); else if (c === 'e') l.push([p.x, p.y, 15, 15, 15, 15]); else if (c === 'm') { const n = p.el.querySelector('s'), w = Math.max(26, n ? n.offsetWidth / 2 : 0), sud = p.el.classList.contains('sud'); l.push([p.x, p.y, w, sud ? 54 : 26, w, sud ? 26 : 50]); } } return l; }, /* l'aperçu n'a de carte qu'autour de son trajet d'exemple, et le long des road trips */
+    get limite() { return S.map.seg === 'road' ? null : T.planLim || null; }, get zoMin() { return S.map.seg === 'road' ? 0 : T.planMin || 0; } });
   const c = moiU(), v = S.map.vue;
   if (c) { T.suit = true; plan.vers(c[0], c[1], 12.6); } else if (v) plan.vers(v[0], v[1], v[2]); else { const u = VC.unit(46.6, 2.4); plan.vers(u[0], u[1], 7); }
   tireFeuille(); feuille('petit');
@@ -5011,20 +5140,21 @@ function marques() {
   if (S.map.seg === 'st') {
     const l = stations(), b = bonPrix(l), pr = (T.fuel && T.fuel.l.length) ? l.filter(s => frais(s)) : l;
     pr.slice(0, 80).forEach(s => { const on = T.psel === s.id, p = pose('s' + s.id, s.u, 'pl-st' + (s.px === null ? ' muet' : '') + (b === s ? ' min' : '') + (on ? ' on' : ''), s.px === null ? ic(I.pompe, 17, 2.2) : eur3(s.px), 'plSt', s.id, stNom(s) + (s.px === null ? '' : ', ' + eur3(s.px) + ' euros')); p.k = on ? -2 : b === s ? -1 : s.d; });
-  } else autres().forEach(r => { const flou = S.map.seg === 'autour'; pose('m' + r.id, r.u, 'pl-mo' + (r.go && r.r >= 0 && !flou ? r.r > 115 && r.r < 245 ? ' sud' : '' : ' arr') + (flou ? ' flou' : '') + (T.psel === r.id ? ' on' : ''), esc((r.n || '?').charAt(0).toUpperCase()), 'plMo', r.id, r.n + ', ' + etatMo(r), { css: { '--c': r.c, '--cx': sombreSur(r.c), '--r': (r.r || 0) + 'deg' }, plus: `<u></u><s>${esc(r.n)}</s>` }); });
+  } else if (S.map.seg === 'road') vyMarques(pose);
+  else autres().forEach(r => { const flou = S.map.seg === 'autour'; pose('m' + r.id, r.u, 'pl-mo' + (r.go && r.r >= 0 && !flou ? r.r > 115 && r.r < 245 ? ' sud' : '' : ' arr') + (flou ? ' flou' : '') + (T.psel === r.id ? ' on' : ''), esc((r.n || '?').charAt(0).toUpperCase()), 'plMo', r.id, r.n + ', ' + etatMo(r), { css: { '--c': r.c, '--cx': sombreSur(r.c), '--r': (r.r || 0) + 'deg' }, plus: `<u></u><s>${esc(r.n)}</s>` }); });
   for (const id of [...plan.points.keys()]) if (!vus.has(id)) plan.ote(id);
 }
 /* Deux prix ne se chevauchent pas : le plus utile garde son étiquette, l'autre devient un point */
 function tri() {
-  if (!plan || S.map.seg !== 'st') return; const mis = [];
-  [...plan.points].filter(q => q[0].charAt(0) === 's').map(q => q[1]).sort((a, b) => a.k - b.k).forEach(p => { const muet = p.el.classList.contains('muet'), w = muet ? 17 : 31, h = muet ? 17 : 20, y = p.Y - (muet ? 0 : 23), dur = p.k === -2, cache = !dur && mis.some(m => Math.abs(m[0] - p.X) < w + m[2] && Math.abs(m[1] - y) < h + m[3]); p.el.classList.toggle('pt', cache); if (!cache) mis.push([p.X, y, w, h]); });
+  const c = !plan ? '' : S.map.seg === 'st' ? 's' : S.map.seg === 'road' ? voy(S.map.vy) ? 'e' : 't' : ''; if (!c) return; const mis = [];
+  [...plan.points].filter(q => q[0].charAt(0) === c).map(q => q[1]).sort((a, b) => a.k - b.k).forEach(p => { const muet = c === 'e' || p.el.classList.contains('muet'), w = c === 'e' ? 14 : muet ? 17 : c === 't' ? 35 : 31, h = c === 'e' ? 14 : muet ? 17 : 20, y = p.Y - (muet ? 0 : 23), dur = p.k === -2, cache = !dur && mis.some(m => Math.abs(m[0] - p.X) < w + m[2] && Math.abs(m[1] - y) < h + m[3]); p.el.classList.toggle('pt', cache); if (!cache) mis.push([p.X, y, w, h]); });
 }
 
 Object.assign(R, {
-  plHaut: () => `<button class="pl-ch" data-act="plVir" aria-pressed="${S.map.vir !== false}">${ic(I.virage, 22, 2.8)}<span>Virages</span></button>${T.exemple ? '<span class="pl-ex">Exemple</span>' : ''}${T.loin ? '<button class="pl-ch pl-ici" data-act="plIci">Chercher ici</button>' : ''}`,
+  plHaut: () => `${S.map.seg === 'road' ? '' : `<button class="pl-ch" data-act="plVir" aria-pressed="${S.map.vir !== false}">${ic(I.virage, 22, 2.8)}<span>Virages</span></button>`}${T.exemple && !(S.map.seg === 'road' && S.map.vy) ? '<span class="pl-ex">Exemple</span>' : ''}${T.loin ? '<button class="pl-ch pl-ici" data-act="plIci">Chercher ici</button>' : ''}`,
   plDern: () => { const v = T.plq ? cherche($('#plq').value).toLowerCase() : '', l = T.plq ? dernieres().map((x, i) => [x, i]).filter(x => x[0].toLowerCase().includes(v)) : []; return l.length ? `<span>Dernières recherches</span>${l.map(x => `<button data-act="plEncore" data-arg="${x[1]}"><b>${esc(x[0])}</b>${ic(I.vers, 19, 2.4)}</button>`).join('')}<button class="ou" data-act="plOubli">Effacer la liste</button>` : ''; },
   plSeg: () => PLSEG.map(f => `<button data-act="plSeg" data-arg="${f[0]}" aria-pressed="${S.map.seg === f[0]}">${f[1]}</button>`).join(''),
-  plCo: () => S.map.seg === 'st' ? plStations() : S.map.seg === 'potes' ? plPotes() : plAutour()
+  plCo: () => S.map.seg === 'st' ? plStations() : S.map.seg === 'road' ? plTrips() : S.map.seg === 'potes' ? plPotes() : plAutour()
 });
 const cherche = v => String(v || '').replace(/\s+/g, ' ').trim().slice(0, 80), dernieres = () => Array.isArray(S.map.q) ? S.map.q.filter(x => typeof x === 'string').slice(0, 4) : [];
 /* Ouvre l'appli de navigation avec ce texte. C'est elle qui trouve le lieu et guide ; Motiq lit ensuite son guidage et l'affiche sur la moto. */
@@ -5063,20 +5193,203 @@ function plAutour() {
   if (!m.visible) return `<div class="plt"><h2>Tu es invisible</h2><p>Entre motards, on se voit ou on ne se voit pas : apparais pour découvrir ceux qui roulent autour de toi.</p></div>${pret ? '<button class="btn pri" data-act="mapVis" data-arg="1">Apparaître sur la carte</button>' : '<button class="btn" disabled>Bientôt</button>'}<ul class="plo enc" style="margin-top:14px"><li><i>${ic(I.check, 20, 3)}</i>Position à 500 m près, jamais exacte</li><li><i>${ic(I.check, 20, 3)}</i>Invisible autour de chez toi</li><li><i>${ic(I.check, 20, 3)}</i>Effacée quinze minutes après l'arrêt</li></ul>${pret ? '' : '<p class="fine">Il manque encore le petit serveur qui relie les téléphones. Rien n\'est envoyé pour l\'instant.</p>'}`;
   return `<div class="pld"><div><h2>${muet ? muet[0] : l.length ? l.length + (l.length > 1 ? ' motards' : ' motard') + ' autour de toi' : 'Personne pour l\'instant'}</h2><p>${muet ? muet[1] : l.length ? 'Leur position est approximative, la tienne aussi.' : 'Tu es visible. Les motards proches apparaîtront ici.'}</p></div><button class="chipb" data-act="mapVis" data-arg="0">Me masquer</button></div><div style="margin-top:8px">${l.map(ligneMo).join('')}</div><div style="margin-top:10px">${sw('mapOpt', 'nearHome', m.nearHome && !!m.home, 'Invisible autour de chez moi', m.home ? 'À moins de 1 km du point noté sur ce téléphone' : 'Pas encore noté. Touche ici quand tu es chez toi')}${sw('mapOpt', 'onlyRiding', m.onlyRiding, 'Seulement quand je roule')}</div>${m.hidden.length ? `<button class="btn ghost" data-act="mapShowAll">Réafficher ${m.hidden.length > 1 ? 'les ' + m.hidden.length + ' motards masqués' : 'le motard masqué'}</button>` : ''}`;
 }
+/* ===== Road trips : les itinéraires du guide Thermoride (VOYAGES), sur la carte =====
+   Trois sont offerts. Les autres sont dans le guide : on en voit la présentation, le code du guide ouvre le reste (COFFRE).
+   S.map.vy : celui qui est ouvert, '' pour la liste. S.map.ve : l'étape choisie, -1 pour tout le trajet. S.map.prep : ce qui est coché avant de partir.
+   Tout est dans la page : les distances, les étapes et le tracé s'affichent sans réseau. Le guidage, lui, est celui de Google Maps. */
+const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+const voy = id => VOYAGES.find(v => v.id === id) || null, vyClos = v => !v.e, vyEt = v => v.e || [v.o];
+const vyOk = v => { const m = nowD().getMonth() + 1; return !v.m || (m >= v.m[0] && m <= v.m[1]); };
+/* Le tracé d'une étape, en unités de la carte : décodé une fois */
+function vyU(e) {
+  if (e.u) return e.u; const l = []; let i = 0, la = 0, lo = 0;
+  const n = () => { let r = 0, s = 0, b; do { b = e.g.charCodeAt(i++) - 63; r |= (b & 31) << s; s += 5; } while (b > 31); return r & 1 ? ~(r >> 1) : r >> 1; };
+  const k = e.k || 1e5;   /* la silhouette d'un trajet du guide est bien plus grossière */
+  while (i < e.g.length) { la += n(); lo += n(); l.push(VC.unit(la / k, lo / k)); }
+  return e.u = l;
+}
+const vyDep = v => vyU(vyEt(v)[0])[0], vyFin = v => vyU(vyEt(v).slice(-1)[0]).slice(-1)[0];
+const vyLoin = v => { const m = moiU(); return m ? kmU(m, vyDep(v)) : null; };
+/* ----- Sur la carte ----- */
+const vyP = e => { if (!e.t) { const l = vyU(e), [x, y] = l[0], p = new Path2D(); l.forEach((q, i) => p[i ? 'lineTo' : 'moveTo'](q[0] - x, q[1] - y)); e.t = { p, x, y }; } return e.t; };
+function vyTraces() {
+  if (S.map.seg !== 'road') return [];
+  const v = voy(S.map.vy), en = (e, f) => Object.assign({ f }, vyP(e));
+  return v ? vyEt(v).map((e, i) => en(e, vyClos(v) || (S.map.ve >= 0 && S.map.ve !== i))) : VOYAGES.flatMap(q => vyEt(q).map(e => en(e, vyClos(q) || !vyOk(q))));
+}
+/* Les noms du trajet : le départ, l'arrivée, les bouts d'étape, puis le reste. g : une pastille d'étape est déjà posée là. */
+function vyLieux() {
+  const v = S.map.seg === 'road' && voy(S.map.vy); if (!v) return [];
+  if (vyClos(v)) { const u = vyDep(v); return [{ n: v.dep, x: u[0], y: u[1], k: 0 }]; }
+  if (!v.l) {
+    const l = [], met = (p, k, g) => { if (p.length > 2 && !l.some(q => q.n === p[2])) { const u = VC.unit(p[0], p[1]); l.push({ n: p[2], x: u[0], y: u[1], k, g }); } };
+    v.e.forEach((e, i) => { met(e.p[0], i ? 2 : 0, true); if (i === v.e.length - 1) met(e.p[e.p.length - 1], 1, !v.b); }); v.e.forEach(e => e.p.forEach(p => met(p, 3, false)));
+    v.l = l.sort((a, b) => a.k - b.k);
+  }
+  return v.l;
+}
+function vyMarques(pose) {
+  const v = voy(S.map.vy);
+  if (!v) { VOYAGES.forEach((q, i) => { const ok = vyOk(q), clos = vyClos(q), p = pose('t' + q.id, vyU(clos ? q.o : q.e[q.a])[0], 'pl-st pl-vy' + (clos ? ' clef' : ok ? '' : ' plus'), esc(q.co), 'vy', q.id, q.n + ', ' + fmt(q.km) + ' kilomètres'); p.k = (clos ? 40 : ok ? 0 : 20) + i; }); return; }
+  if (vyClos(v)) return;
+  v.e.forEach((e, i) => { const on = S.map.ve === i, p = pose('e' + i, vyU(e)[0], 'pl-et' + (on ? ' on' : ''), '<i>' + (i + 1) + '</i>', 'vyE', String(i), 'Étape ' + (i + 1)); p.k = on ? -1 : i; });
+  if (!v.b) pose('e' + v.e.length, vyFin(v), 'pl-et fin', '<i>' + ic(I.drapeau, 15, 2.6) + '</i>').k = .5;
+}
+const vyCadreDe = l => { const x = l.map(p => p[0]), y = l.map(p => p[1]); return [[Math.min(...x), Math.min(...y)], [Math.max(...x), Math.max(...y)]]; };
+let vyFrance = null;
+function vyCadre(ms) {
+  const v = voy(S.map.vy);
+  if (!v && !vyFrance) vyFrance = vyCadreDe(VOYAGES.flatMap(q => vyEt(q).flatMap(vyU)));
+  plan.montre(v ? vyCadreDe(S.map.ve < 0 ? vyEt(v).flatMap(vyU) : vyU(v.e[S.map.ve])) : vyFrance, ms, 14, v ? 34 : 52, v ? 62 : 72);
+}
+/* ----- Ce qu'on donne à Google Maps : dix points au plus -----
+   Les Grandes Alpes : une étape par jour. Les autres : d'une traite, depuis le départ ou depuis l'étape choisie.
+   Déjà en route, à moins de 2 km du tracé : on repart d'ici, sans repasser par ce qui est derrière. */
+function vyRoute(v, i) {
+  const j = Math.max(0, i), f = v.r ? v.e.length - 1 : j, l = [];
+  const qui = v.r ? (j ? [[j, 0]] : []).concat(v.r.split(' ').map(q => [+q[0], +q[1]]).filter(q => !j || q[0] > j || (q[0] === j && q[1]))) : v.e[j].p.map((q, k) => [j, k]);
+  let pts = qui.map(q => v.e[q[0]].p[q[1]]), km = 0, sur = false; for (let k = j; k <= f; k++) { km += v.e[k].km; l.push(...(k > j ? vyU(v.e[k]).slice(1) : vyU(v.e[k]))); }
+  const me = moiU(), dep = pts[0], loin = me ? kmU(me, l[0]) : null;
+  if (me) {
+    const m = VC.mpu(S.pos.la) / 1000, L = [0]; let b = 2, n = -1, a = 0;
+    for (let k = 1; k < l.length; k++) {
+      const [x, y] = l[k - 1], dx = l[k][0] - x, dy = l[k][1] - y, c = dx * dx + dy * dy, q = c ? Math.max(0, Math.min(1, ((me[0] - x) * dx + (me[1] - y) * dy) / c)) : 0, d = Math.hypot(me[0] - x - q * dx, me[1] - y - q * dy) * m, s = Math.sqrt(c) * m;
+      if (d < b - .02) { b = d; n = k; a = L[k - 1] + q * s; } L.push(L[k - 1] + s);
+    }
+    const tot = L[L.length - 1];
+    if (n > 0 && a > 3 && a < tot - .5) {
+      let k = 0; const reste = pts.filter(p => { const u = VC.unit(p[0], p[1]); while (k < l.length - 1 && Math.hypot(l[k][0] - u[0], l[k][1] - u[1]) * m > .03) k++; return k >= n && L[k] > a + .3; });
+      if (reste.length) { sur = true; km = Math.max(1, Math.round(km * (1 - a / tot))); pts = reste; }
+    }
+  }
+  return { pts: pts.map(p => [p[0], p[1]]), km, sur, dep: dep[2], loin };
+}
+const vyLien = l => { const p = q => q[0] + ',' + q[1]; return 'https://www.google.com/maps/dir/?api=1&travelmode=driving&origin=' + p(l[0]) + '&destination=' + p(l[l.length - 1]) + (l.length > 2 ? '&waypoints=' + l.slice(1, -1).map(p).join('%7C') : ''); };
+/* Ce qu'on envoie à un pote ou à un proche : les étapes, et de quoi les ouvrir dans son téléphone */
+function vyTexte(v, i) {
+  const sans = t => t.replace(/ → /g, ', '), tout = i < 0, un = e => vyLien(e.p.map(p => [p[0], p[1]]));
+  if (!tout) return `${v.n}, étape ${i + 1} : ${v.e[i].km} km\n${sans(v.e[i].n)}\n${un(v.e[i])}`;
+  const tete = `${v.n} : ${fmt(v.km)} km, ${v.d}\n`;
+  return tete + (v.r ? v.e.map((e, k) => (k + 1) + '. ' + sans(e.n)).join('\n') + '\n' + vyLien(v.r.split(' ').map(q => v.e[+q[0]].p[+q[1]])) : v.e.map((e, k) => `${k + 1}. ${sans(e.n)}, ${e.km} km\n${un(e)}`).join('\n'));
+}
+/* ----- L'essence : on part le réservoir plein, et on s'arrête avant les derniers 15 % ----- */
+function vyPlein(km) { const c = avgConso(); if (!c || !(S.tank > 0)) return null; const f = costKm().fu; return { n: Math.max(0, Math.ceil(km / (S.tank / c * 85)) - 1), l: Math.max(1, Math.round(km * c / 100)), e: f ? Math.round(f * km) : 0 }; }
+
+/* ----- La feuille ----- */
+/* Les étapes d'un trajet : une petite flèche entre deux lieux, et jamais un nom ou une altitude coupés en deux */
+const vyFl = t => esc(t).replace(/(\d) (\d{3}) m/g, '$1\u202f$2\u00a0m').replace(/[^\s]+-[^\s,]+/g, '<i class="nw">$&</i>').replace(/ → /g, `\u00a0<i class="vyf">${ic(I.vers, 13, 2.8)}</i> `);
+/* La forme de la route, en petit : c'est elle qu'on reconnaît */
+function vyForme(v, W, H) {
+  if (v.svg) return v.svg;
+  const l = vyEt(v).flatMap(vyU), [[x0, y0], [x1, y1]] = vyCadreDe(l), s = Math.min((W - 12) / (x1 - x0), (H - 12) / (y1 - y0)), ox = (W - (x1 - x0) * s) / 2, oy = (H - (y1 - y0) * s) / 2; let d = '', ax = -9, ay = -9;
+  l.forEach((p, i) => { const X = ox + (p[0] - x0) * s, Y = oy + (p[1] - y0) * s; if (i && i < l.length - 1 && Math.hypot(X - ax, Y - ay) < 1.5) return; d += (d ? 'L' : 'M') + X.toFixed(1) + ' ' + Y.toFixed(1); ax = X; ay = Y; });
+  const [a, b] = [vyDep(v)].map(p => [ox + (p[0] - x0) * s, oy + (p[1] - y0) * s])[0];
+  return v.svg = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true"><path d="${d}"/><circle cx="${a.toFixed(1)}" cy="${b.toFixed(1)}" r="4"/></svg>`;
+}
+const vyTot = AVANT.reduce((n, g) => n + g[1].length, 0);
+const vyAvant = () => { const n = S.map.prep.length; return `<button class="vyp" data-act="vyPrep"><i class="vyj" style="--p:${Math.round(n / vyTot * 100)}"></i><span class="ntx"><b>Avant de partir</b><span>${!n ? 'La moto, la route, les affaires' : n < vyTot ? n + ' sur ' + vyTot + ' prêts' : 'Tout est prêt, bonne route'}</span></span>${ic(I.chv, 20, 2.4)}</button>`; };
+function plTrips() { const v = voy(S.map.vy); return !v ? vyListe() : vyClos(v) ? vyVitrine(v) : vyFiche(v); }
+function vyListe() {
+  const d = new Map(VOYAGES.map(v => [v, vyLoin(v)])), l = VOYAGES.slice().sort((a, b) => (d.get(a) || 0) - (d.get(b) || 0)), clos = l.filter(vyClos), ok = l.filter(v => v.e && vyOk(v)), non = l.filter(v => v.e && !vyOk(v));
+  const une = v => { const k = d.get(v), bon = vyOk(v), c = vyClos(v); return `<button class="vyc${c ? ' clef' : bon ? '' : ' plus'}" data-act="vy" data-arg="${v.id}">${vyForme(v, 132, 78)}<b>${fmt(v.km)}<small>km</small></b><span>${esc(v.n)}</span><em>${bon ? v.dc : 'Dès ' + MOIS[v.m[0] - 1]}${k === null ? '' : ' · à ' + kmTx(k)}</em>${c ? `<i class="vyk">${ic(I.cadenas, 15, 2.6)}</i>` : ''}</button>`; };
+  const bloc = (t, q) => q.length ? `<h3 class="vyh">${t}</h3><div class="vyg">${q.map(une).join('')}</div>` : '';
+  return bloc(non.length ? 'À faire en ce moment' : clos.length ? 'À faire toute l\'année' : 'Neuf routes à faire', ok) + bloc('À garder pour les beaux jours', non) + bloc('Dans le guide Thermoride', clos) + vyAvant() + '<p class="fine">Les itinéraires du guide « Road trips moto en France » de Thermoride. Distances et tracés calculés avec OSRM et OpenStreetMap.</p>';
+}
+/* Un trajet du guide, pas encore ouvert : ce qu'on en dit, et comment l'avoir */
+const vySaison = v => vyOk(v) ? '' : `<p class="vya">${ic(I.flocon, 20, 2)}<span><b>Hors saison.</b> ${v.f ? 'L\'hiver, ' + v.f + ' : attends ' + MOIS[v.m[0] - 1] + '.' : 'Attends plutôt ' + MOIS[v.m[0] - 1] + '.'}</span></p>`;
+const vyTete = (v, s) => `<div class="pld"><div><h2>${esc(v.n)}</h2><p>${s}</p></div><button class="rb sm" data-act="vy" data-arg="" aria-label="Revenir aux road trips">${ic(I.close, 18, 2.6)}</button></div>`;
+const vyCases = l => `<div class="plx vyz">${l.map(c => `<div><span>${c[0]}</span><b>${c[1]}${c[2] ? `<small>${c[2]}</small>` : ''}</b></div>`).join('')}</div>`;
+function vyVitrine(v) {
+  return vyTete(v, esc(v.s) + '\u00a0· ' + v.v) + vyCases([['Distance', fmt(v.km), 'km'], ['Durée', v.dc], ['Étapes', String(v.ne)]])
+    + `<p class="vyt">${esc(v.t)}</p>` + vySaison(v)
+    + `<h3 class="vyh">Dans le guide</h3><ul class="plo enc"><li><i>${ic(I.check, 20, 3)}</i>Les ${v.ne} étapes et leurs distances</li><li><i>${ic(I.check, 20, 3)}</i>Le départ dans Google Maps, en une touche</li><li><i>${ic(I.check, 20, 3)}</i>Le bon moment et le conseil pour ce trajet</li></ul>`
+    + '<p class="fine">Guide « Road trips moto en France », en vente sur thermo-ride.com. Son code ouvre les six trajets ici.</p>';
+}
+function vyFiche(v) {
+  const i = S.map.ve, e = v.e[i], r = vyRoute(v, i), p = vyPlein(e ? e.km : v.km), cases = [['Distance', fmt(e ? e.km : v.km), 'km'], e ? ['Étape', (i + 1) + '<small>/' + v.e.length + '</small>', ''] : ['Durée', v.dc, ''], p ? ['Pleins', p.n ? String(p.n) : 'Aucun', ''] : ['Étapes', String(v.e.length), '']];
+  return vyTete(v, e ? vyFl(e.n) : esc(v.s) + '\u00a0· ' + v.v) + vyCases(cases) + vySaison(v)
+    + `<p class="vyn">${r.sur ? 'Tu es déjà sur la route : Google Maps repart d\'ici. Il reste ' + fmt(r.km) + ' km.' : 'Départ : ' + esc(r.dep) + (r.loin === null ? '' : r.loin < .95 ? ', tout près' : ', à ' + kmTx(r.loin) + ' à vol d\'oiseau') + '. Google Maps t\'y emmène, puis te guide ' + (v.r ? 'jusqu\'au bout.' : 'sur l\'étape ' + (Math.max(0, i) + 1) + '.')}</p>`
+    + `<p class="vyt">${esc(v.t)}</p><h3 class="vyh">Les étapes</h3><div class="vyl">${v.e.map((q, k) => `<button class="plr" data-act="vyE" data-arg="${k}" aria-pressed="${k === i}"><i class="vye">${k + 1}</i><span class="ntx"><b>${vyFl(q.n)}</b></span><em>${q.km} km</em></button>`).join('')}</div>`
+    + `<h3 class="vyh">Le bon moment</h3><p class="vyt">${v.m ? v.q : 'Toute l\'année'}. ${esc(v.c)}</p>`
+    + (p ? `<h3 class="vyh">Avec ta moto</h3><p class="vyt">Environ ${fmt(p.l)} L d'essence${p.e ? ', soit ' + eur(p.e) : ''}, en partant le réservoir plein.</p>` : '')
+    + vyAvant() + '<p class="fine">Itinéraire du guide Thermoride. La route, les panneaux et les fermetures passent avant ce qui est écrit ici.</p>';
+}
+R.plBas = () => {
+  const v = S.map.seg === 'road' && voy(S.map.vy); if (!v) return '';
+  if (vyClos(v)) return `<button class="btn pri" data-act="vyGuide">Voir le guide</button><button class="btn vyo" data-act="vyCode">J'ai le code</button>`;
+  const i = S.map.ve, r = vyRoute(v, i), t = r.sur ? 'Continuer' : !v.r ? 'Partir : étape ' + (Math.max(0, i) + 1) : i > 0 ? 'Partir de l\'étape ' + (i + 1) : 'Partir';
+  return `<button class="btn pri" data-act="vyGo">${ic(I.nav, 19, 2.2)}<span>${t}</span></button><button class="btn vys" data-act="vyEnvoie" aria-label="Envoyer l'itinéraire">${ic(I.share, 21, 2.2)}</button>`;
+};
+/* ----- Le coffre : les trajets du guide, chiffrés (AES-GCM) avec le code qui y est imprimé -----
+   Sans ce code, rien n'en est lisible, ni ici ni dans le code source. Une fois ouverts, ils restent sur le téléphone. */
+const VKEY = 'motoproto.guide', vyB64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+async function coffre(code) {
+  const c = window.crypto && crypto.subtle; if (!c || !window.DecompressionStream) throw 'sans';
+  const k = await c.importKey('raw', new TextEncoder().encode(code), 'PBKDF2', false, ['deriveKey']), cle = await c.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: vyB64(COFFRE.s), iterations: COFFRE.n }, k, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  const z = await c.decrypt({ name: 'AES-GCM', iv: vyB64(COFFRE.i) }, cle, vyB64(COFFRE.d));   /* un mauvais code s'arrête ici */
+  return JSON.parse(await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+}
+function vyMele(l) { for (const v of l) { const i = VOYAGES.findIndex(q => q.id === v.id); if (i >= 0 && !VOYAGES[i].e && Array.isArray(v.e)) VOYAGES[i] = v; } vyFrance = null; }
+function vyOuvert(code, l) { vyMele(l); S.map.cle = code; store.set(VKEY, JSON.stringify({ c: code, i: COFFRE.i, l })); if (plan) { marques(); tri(); plan.refais(); } refresh(); }
+/* Au démarrage : ce qui est ouvert le reste. */
+function vyRelit() { let o = null; try { o = JSON.parse(store.get(VKEY) || 'null'); } catch (e) {} if (o && o.i === COFFRE.i && Array.isArray(o.l)) vyMele(o.l); }
+/* Un guide plus récent dans l'appli, ou la mémoire de la page vidée par Android : le code, gardé avec les réglages, rouvre tout seul. */
+function vyRouvre() { const c = S.map.cle; if (c && VOYAGES.some(vyClos)) coffre(c).then(l => { vyOuvert(c, l); save(); }).catch(() => {}); }
+/* ----- Avant de partir : ce qu'il faut vérifier, et ce que Motiq sait déjà de la moto ----- */
+function vySait() {
+  const v = voy(S.map.vy), o = {}, m = {}; maint().items.forEach(x => m[x.id] = x);
+  const dit = (c, x, t) => { if (!x || x.unk) return; const n = Math.round(x.left), avant = x.km && v && n > 0 && n < v.km; o[c] = [t + (n <= 0 ? ' maintenant' : ' ' + x.txt + (avant ? ', donc avant l\'arrivée' : '')), n <= 0 || avant]; };
+  dit('pneus', m.tyre, 'Pression à revoir'); dit('chaine', m.chain, 'À graisser'); dit('revision', m.oil, 'Vidange à faire'); return o;
+}
+function vyFeuille() {
+  const o = vySait(), n = S.map.prep.length;
+  return `<h2>Avant de partir</h2><div class="vyb"><span><i id="vyw" style="transform:scaleX(${n / vyTot})"></i></span><b id="vyk">${n} sur ${vyTot}</b></div>${AVANT.map(g => `<div><h3 class="lbl">${g[0]}</h3>${g[1].map(x => { const s = o[x[0]]; return `<button class="vyx" data-act="vyC" data-arg="${x[0]}" aria-pressed="${S.map.prep.indexOf(x[0]) >= 0}"><span class="ck">${ic(I.check, 16, 3.5)}</span><span class="mtl"><b>${esc(x[1])}</b>${s ? `<small class="${s[1] ? 'warn' : ''}">${s[0]}</small>` : x[2] ? `<small>${esc(x[2])}</small>` : ''}</span></button>`; }).join('')}</div>`).join('')}<button class="btn ghost" id="vyv" data-act="vyVide"${n ? '' : ' hidden'}>Tout décocher</button>`;
+}
+function vyCompte() { const n = S.map.prep.length; $('#vyw').style.transform = `scaleX(${n / vyTot})`; $('#vyk').textContent = n + ' sur ' + vyTot; $('#vyv').hidden = !n; refresh(); save(); }
+Object.assign(A, {
+  vy(id) {
+    if (id && !voy(id)) return; const de = S.map.vy, c = $('.pl-co', plh);
+    if (id && !de) T.vyr = [T.pf, c.scrollTop];   /* pour retrouver la liste où on l'a laissée */
+    S.map.vy = id; S.map.ve = -1; T.suit = T.vyl = false; marques(); refresh(); save(); plan.refais();
+    if (id) { feuille('petit', true); c.scrollTop = 0; } else { const r = T.vyr || ['petit', 0]; feuille(r[0], true); c.scrollTop = r[1]; }
+    vyCadre(900); tri();
+  },
+  vyE(k) { const v = voy(S.map.vy), i = +k; if (!v || vyClos(v) || !v.e[i]) return; S.map.ve = S.map.ve === i ? -1 : i; T.suit = T.vyl = false; marques(); refresh(); save(); plan.refais(); if (T.pf === 'grand') feuille('moyen', true); vyCadre(700); tri(); },
+  vyGo() {
+    const v = voy(S.map.vy); if (!v || vyClos(v)) return; const r = vyRoute(v, S.map.ve);
+    if (NATIVE && NATIVE.goRoute) nat('goRoute', JSON.stringify(r.pts)); else toast(NATIVE ? 'Mets Motiq à jour pour lancer un road trip' : 'Dans la vraie appli : Google Maps s\'ouvre avec tout le trajet');
+  },
+  vyEnvoie() { const v = voy(S.map.vy); if (!v || vyClos(v)) return; const t = vyTexte(v, S.map.ve); if (NATIVE && NATIVE.envoie) nat('envoie', t); else toast('Dans la vraie appli : l\'itinéraire part par message'); },
+  vyGuide() { if (NATIVE && NATIVE.guide) nat('guide'); else toast('Le guide est en vente sur thermo-ride.com'); },
+  vyCode() { sheet(`<h2>Le code du guide</h2><p class="sub" style="margin:0">Il est à la dernière page du guide. Il ouvre les six trajets, une fois pour toutes.</p><input class="inp code" id="vyi" data-enter="vyOuvre" maxlength="18" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-EFGH-JKMN" aria-label="Le code du guide"><p class="sherr" id="vyz" role="alert"></p><button class="btn pri" id="vyg" data-act="vyOuvre"><span>Ouvrir les six trajets</span></button>`); },
+  async vyOuvre() {
+    const e = $('#vyi'), b = $('#vyg'), z = $('#vyz'), c = e.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (b.disabled) return;
+    if (c.length !== 12) { z.textContent = 'Le code compte douze lettres et chiffres.'; e.focus(); return; }
+    z.textContent = ''; b.disabled = true; b.classList.add('busy'); b.firstChild.textContent = 'J\'ouvre…';
+    let l = null, pq = ''; try { l = await coffre(c); } catch (x) { pq = x === 'sans' ? 'Ce téléphone est trop ancien pour ouvrir le guide ici.' : 'Ce code ne marche pas. Vérifie chaque lettre.'; }
+    if (l) { vyOuvert(c, l); save(); if ($('#vyi')) A.sheetx(); if (S.map.seg === 'road') vyCadre(700); toast('Les six trajets sont ouverts'); return; }
+    if (!$('#vyi')) return; b.disabled = false; b.classList.remove('busy'); b.firstChild.textContent = 'Ouvrir les six trajets'; z.textContent = pq; e.focus();
+  },
+  vyPrep() { sheet(vyFeuille(), 1); },
+  vyC(c, el) { const p = S.map.prep, i = p.indexOf(c); if (i < 0) p.push(c); else p.splice(i, 1); el.setAttribute('aria-pressed', i < 0); vyCompte(); },
+  vyVide() { S.map.prep = []; $$('#sheet .vyx').forEach(b => b.setAttribute('aria-pressed', 'false')); vyCompte(); }
+});
 window.__tdbGoKo = () => toast('Il faut Waze ou Google Maps sur ce téléphone');
 SC.carte = () => '<div data-slot="plan"></div>';
 /* Appelé quand l'onglet s'ouvre, puis quand la position change */
 function plOuvre() {
   $('#screen').classList.add('plein'); creePlan(); $('[data-slot="plan"]').replaceWith(plh);
-  peinsPlan(); marques(); demandeFuel(); requestAnimationFrame(() => { feuille(T.pf || 'petit'); tri(); });
+  peinsPlan(); marques(); demandeFuel(); requestAnimationFrame(() => { feuille(T.pf || 'petit'); if (S.map.seg === 'road' && !T.vyVu) { T.suit = false; vyCadre(0); } T.vyVu = 1; tri(); });
 }
-function plSuit() { if (!plan || S.tab !== 'carte') return; if (T.suit && !plan.occupe) { const c = moiU(); if (c && kmU(c, [plan.v.x, plan.v.y]) > .02) plan.vers(c[0], c[1], null, 900); } marques(); demandeFuel(); }
+function plSuit() { if (!plan || S.tab !== 'carte') return; if (T.suit && !plan.occupe) { const c = moiU(); if (c && kmU(c, [plan.v.x, plan.v.y]) > .02) plan.vers(c[0], c[1], null, 900); } marques(); demandeFuel(); if (S.map.seg === 'road' && S.map.vy && Date.now() - (T.vyAt || 0) > 5e3) { T.vyAt = Date.now(); refresh(); } }
 Object.assign(A, {
-  plSeg(k) { if (S.map.seg === k) { feuille(T.pf === 'petit' ? 'moyen' : 'petit', true); return; } S.map.seg = k; T.psel = ''; marques(); tri(); plan.refais(); refresh(); save(); feuille('petit', true); plLoin(); const l = autres(); if (l.length) { const m = moiU(); plan.montre(l.map(r => r.u).concat(m ? [m] : []), 700, 14, 84); } },
+  plSeg(k) { if (S.map.seg === k) { if (k === 'road' && S.map.vy) { A.vy(''); return; } feuille(T.pf === 'petit' ? 'moyen' : 'petit', true); return; } const de = S.map.seg; S.map.seg = k; T.psel = ''; marques(); tri(); plan.refais(); refresh(); save(); feuille('petit', true); plLoin(); if (k === 'road') { T.suit = T.vyl = false; vyCadre(800); return; } if (de === 'road') A.plChez(); const l = autres(); if (l.length) { const m = moiU(); plan.montre(l.map(r => r.u).concat(m ? [m] : []), 700, 14, 84); } },
   plTrouve() { trouve($('#plq').value); }, plEncore(i) { trouve(dernieres()[+i]); }, plOubli() { S.map.q = []; save(); $('#plq').blur(); T.plq = 0; refresh(); toast('Recherches effacées'); },
   plVir() { S.map.vir = S.map.vir === false; plan.refais(); update(); if (S.map.vir && !S.map.virVu) { S.map.virVu = 1; save(); } toast(S.map.vir ? 'En couleur : les routes qui tournent' : 'Routes à virages cachées'); },
   plMoi() { const c = moiU(); if (!c) { nat('askPerm', 'loc'); toast('Autorise la position pour te voir sur la carte'); return; } T.suit = true; plan.vers(c[0], c[1], Math.max(plan.v.zo, 13), 700); },
-  plZoom(d) { plan.zoome(+d); },
+  plZoom(d) { T.vyl = true; plan.zoome(+d); },
+  /* En sortant des road trips : la carte revient chez le pilote */
+  plChez() { const c = moiU(); if (c) { T.suit = true; plan.vers(c[0], c[1], 12.6, 800); } },
   plPres() { const c = moiU() || [plan.v.x, plan.v.y]; T.suit = !!S.pos; plan.vers(c[0], c[1], Z14 + .1, 900); },
   plIci() { demandeFuel(true); T.loin = false; refresh(); },
   plCarb(k) { S.map.fuel = k; T.psel = ''; marques(); tri(); plan.refais(); refresh(); save(); },
@@ -5331,6 +5644,7 @@ window.__tdbBack = () => {
   if (k === 'priv') { A.tab('prefs'); return true; }
   if (k === 'carte' && T.psel) { A.plSt(''); return true; }
   if (k === 'carte' && T.pf !== 'petit') { feuille('petit', true); return true; }
+  if (k === 'carte' && S.map.seg === 'road' && S.map.vy) { if (S.map.ve >= 0) A.vyE(S.map.ve); else A.vy(''); return true; }
   if (k === 'ride') { A.tab('trips'); return true; }
   if (k !== 'home') { A.tab('home'); return true; }   /* comme partout sur Android : Retour ramène à l'accueil, puis quitte */
   return false;
@@ -5355,7 +5669,9 @@ function start(hotData) {
   if (ONBIKE) { startDash(); return; }
   textScale(parseFloat((/[?&]fs=([\d.]+)/.exec(location.search) || [])[1]));
   if (NATIVE) document.documentElement.classList.add('native');
+  if (!ONBIKE) vyRelit();
   load(hotData);
+  if (!ONBIKE) vyRouvre();
   syncTrips();
   setOwn();
   if (NATIVE) { const x = NATIVE.exemple; if (x) { T.exemple = true; T.planLim = x.limite; T.planMin = x.zoom; } T.serveur = !!x || nat('serveur') === true; if (S.map.visible) dis(); }

@@ -51,7 +51,7 @@ object TdbTiles {
     /** "Nothing for this square": believed for half a day, the file may come later. */
     private const val NO_LIMITS_FRESH_MS = DAY_MS / 2
     /** 14 for the map around the rider (the finest there is), less for the map behind a whole ride. */
-    private val VECTOR_ZOOMS = 6..14
+    private val VECTOR_ZOOMS = 5..14
 
     private const val MAX_VECTOR_PACKED = 2_000_000
     private const val MAX_VECTOR = 8_000_000
@@ -103,7 +103,7 @@ object TdbTiles {
     private fun missing() =
         WebResourceResponse("text/plain", "utf-8", 404, "Not Found", HEADERS, ByteArrayInputStream(ByteArray(0)))
 
-    /** Vector tiles from zoom 6 to 14, pictures from 3 to 17, and only tiles that exist: the page cannot make us ask for anything else. */
+    /** Vector tiles from zoom 5 to 14, pictures from 3 to 17, and only tiles that exist: the page cannot make us ask for anything else. */
     internal fun parse(address: String): Tile? {
         val m = PATH.matchEntire(address.removePrefix(PREFIX)) ?: return null
         val (z, x, y) = m.destructured.toList().take(3).map { it.toInt() }

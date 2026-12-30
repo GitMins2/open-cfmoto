@@ -696,6 +696,54 @@ class TdbHome(
             if (q.isNotEmpty()) openNavigation("geo:0,0?q=${Uri.encode(q)}")
         }
 
+        /** A road trip: a list of [lat, lon], opened in Google Maps with every stop. Waze takes one place only. */
+        @JavascriptInterface
+        fun goRoute(points: String) {
+            val url = tripAddress(points) ?: return
+            main.post {
+                val view = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+                try {
+                    activity.startActivity(Intent(view).setPackage(TdbNav.MAPS))
+                } catch (e: android.content.ActivityNotFoundException) {
+                    try {
+                        activity.startActivity(view)
+                    } catch (e: Exception) {
+                        log("[TDB] road trip: ${e.javaClass.simpleName}")
+                        send("__tdbGoKo", "1")
+                    }
+                } catch (e: Exception) {
+                    log("[TDB] road trip: ${e.javaClass.simpleName}")
+                    send("__tdbGoKo", "1")
+                }
+            }
+        }
+
+        /** The stages of a road trip, sent with the app the rider picks. */
+        @JavascriptInterface
+        fun envoie(text: String) {
+            val body = text.trim().take(4000)
+            if (body.isEmpty()) return
+            main.post {
+                try {
+                    activity.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, body), null))
+                } catch (e: Exception) {
+                    log("[TDB] send the road trip: ${e.javaClass.simpleName}")
+                }
+            }
+        }
+
+        /** The page of the Thermoride guide, in the browser. */
+        @JavascriptInterface
+        fun guide() {
+            main.post {
+                try {
+                    activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(GUIDE)))
+                } catch (e: Exception) {
+                    log("[TDB] guide: ${e.javaClass.simpleName}")
+                }
+            }
+        }
+
         private fun openNavigation(geo: String) {
             main.post {
                 try {
@@ -758,6 +806,32 @@ class TdbHome(
     companion object {
         const val ASSET_PREFIX = "file:///android_asset/tdb/"
         private const val POLL_MS = 1000L
+        private const val GUIDE = "https://thermo-ride.com/products/guide-road-trips-moto-en-france"
+
+        /** Google Maps takes a destination and nine stops before it. */
+        private const val TRIP_POINTS = 10
+
+        /**
+         * The Google Maps address of a road trip, from `[[lat,lon],…]`: from where the rider is, through every point,
+         * to the last one. Null when the page sent anything else.
+         */
+        internal fun tripAddress(points: String): String? {
+            val at = try {
+                val list = org.json.JSONArray(points)
+                if (list.length() !in 1..TRIP_POINTS) return null
+                List(list.length()) { i ->
+                    val p = list.getJSONArray(i)
+                    val lat = p.getDouble(0)
+                    val lon = p.getDouble(1)
+                    if (p.length() != 2 || lat !in -90.0..90.0 || lon !in -180.0..180.0) return null
+                    String.format(java.util.Locale.US, "%.5f,%.5f", lat, lon)
+                }
+            } catch (e: org.json.JSONException) {
+                return null
+            }
+            val stops = if (at.size > 1) "&waypoints=" + at.dropLast(1).joinToString("%7C") else ""
+            return "https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=${at.last()}$stops&dir_action=navigate"
+        }
 
         /** A fix from the GPS is worth more than a newer one guessed from Wi-Fi and phone masts, unless it is getting old. */
         internal fun best(gps: Location?, network: Location?): Location? = when {
