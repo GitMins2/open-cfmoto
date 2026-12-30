@@ -1,16 +1,19 @@
 #!/usr/bin/env bash
-# "Tableau de bord moto" (modified version of OpenCfMoto): tries the app on a virtual phone (Android 15) with a fake
-# bike at the other end. Does the optimised version install and open? Does the link hold when the bike is parked?
-# Run by .github/workflows/apk-test.yml, after the builds. Everything ends up in the log, pictures included (base64).
+# "Tableau de bord moto" (modified version of OpenCfMoto): tries the app on a virtual phone with a fake bike at the
+# other end. Does the optimised version install and open? Does the link hold when the bike is parked?
+# Run by .github/workflows/apk-test.yml after the build: essai-telephone.sh <Android API level>. Everything ends up in
+# the log, pictures included (base64).
 set -uo pipefail
 
+API=${1:-35}
 ID=app.tableaudebordmoto.provisoire
 APK=app/build/outputs/apk
-IMAGE="system-images;android-35;google_apis;x86_64"
+IMAGE="system-images;android-$API;google_apis;x86_64"
 TOOLS="$ANDROID_HOME/cmdline-tools/latest/bin"
 export ANDROID_USER_HOME="$HOME/.android" ANDROID_AVD_HOME="$HOME/.android/avd"
 export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
 mkdir -p "$ANDROID_AVD_HOME"
+TELEPHONE=
 
 titre() { echo; echo "======== $*"; }
 
@@ -26,51 +29,113 @@ joindre() { # name, file
 }
 
 capture() { # name
-  adb exec-out screencap -p > "$1.png"
+  timeout 30 adb exec-out screencap -p > "$1.png"
   if convert "$1.png" -resize 540x -quality 78 "$1.jpg" 2> /dev/null; then joindre "$1.jpg" "$1.jpg"; else joindre "$1.png" "$1.png"; fi
 }
 
-titre "Téléphone virtuel"
-"$TOOLS/sdkmanager" --install emulator platform-tools "$IMAGE" < /dev/null | tail -3
-echo no | "$TOOLS/avdmanager" create avd --name essai --package "$IMAGE" --device pixel_6 --force | tail -2
-emulator -avd essai -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect \
-  -camera-back none -camera-front none -memory 4096 -cores 4 > emulateur.log 2>&1 &
-TELEPHONE=$!
-trap 'adb emu kill > /dev/null 2>&1; kill "$TELEPHONE" 2> /dev/null' EXIT
+vivant() { [ -n "$TELEPHONE" ] && kill -0 "$TELEPHONE" 2> /dev/null && [ "$(timeout 20 adb get-state 2> /dev/null | tr -d '\r')" = device ]; }
 
-pret=non
-for _ in $(seq 1 200); do
-  if [ "$(adb shell getprop sys.boot_completed 2> /dev/null | tr -d '\r')" = 1 ]; then pret=oui; break; fi
-  kill -0 "$TELEPHONE" 2> /dev/null || break
+constat() { # what happened, when the virtual phone itself dies
+  titre "Le téléphone virtuel est tombé"
+  free -m
+  sudo dmesg 2> /dev/null | grep -i -E "out of memory|oom|killed process|segfault|qemu" | tail -8
+  echo "---- mémoire au fil du temps"; tail -12 memoire.txt 2> /dev/null
+  echo "---- fin de son journal"; tail -40 emulateur.log | cut -c1-300
+}
+
+arreter() {
+  [ -n "$TELEPHONE" ] || return 0
+  timeout 20 adb emu kill > /dev/null 2>&1
   sleep 3
+  kill -9 "$TELEPHONE" 2> /dev/null
+  wait "$TELEPHONE" 2> /dev/null
+  timeout 20 adb kill-server > /dev/null 2>&1
+  TELEPHONE=
+}
+trap arreter EXIT
+
+demarrer() { # graphics mode
+  titre "Téléphone virtuel, Android API $API, dessin : $1"
+  echo no | "$TOOLS/avdmanager" create avd --name essai --package "$IMAGE" --device pixel_6 --force > /dev/null 2>&1
+  emulator -avd essai -no-window -no-audio -no-boot-anim -no-snapshot -no-metrics -gpu "$1" \
+    -camera-back none -camera-front none -memory 3584 -cores 4 > emulateur.log 2>&1 &
+  TELEPHONE=$!
+  (while kill -0 "$TELEPHONE" 2> /dev/null; do
+    echo "$(date +%T) utilisée $(free -m | awk '/^Mem/{print $3 " sur " $2}') Mo, téléphone $(ps -o rss= -p "$TELEPHONE" | awk '{print int($1/1024)}') Mo"
+    sleep 10
+  done) > memoire.txt &
+  for _ in $(seq 1 150); do
+    if [ "$(timeout 10 adb shell getprop sys.boot_completed 2> /dev/null | tr -d '\r')" = 1 ]; then
+      echo "Android $(adb shell getprop ro.build.version.release | tr -d '\r'), $(adb shell getprop ro.product.cpu.abilist | tr -d '\r')"
+      adb shell dumpsys package com.google.android.webview > webview.txt 2>&1
+      grep -m1 versionName webview.txt | sed 's/^ */WebView /'
+      adb shell svc power stayon true
+      adb shell wm dismiss-keyguard
+      adb logcat -G 16M
+      sleep 15
+      return 0
+    fi
+    kill -0 "$TELEPHONE" 2> /dev/null || break
+    sleep 3
+  done
+  constat
+  return 1
+}
+
+echo "Installation du téléphone virtuel"
+"$TOOLS/sdkmanager" --install emulator platform-tools "$IMAGE" < /dev/null > sdk.txt 2>&1 || { grep -v "%" sdk.txt | tail -20; exit 1; }
+emulator -version 2> /dev/null | head -1
+
+essai() { # graphics mode -> 0 passed, 1 not passed, 2 the virtual phone died
+  demarrer "$1" || return 2
+
+  titre "Version optimisée : installation et premier lancement"
+  adb install "$APK/release/app-release.apk" || return 1
+  adb shell cmd locale set-app-locales "$ID" --user 0 --locales fr-FR > /dev/null 2>&1
+  adb logcat -c
+  adb shell monkey -p "$ID" -c android.intent.category.LAUNCHER 1 > /dev/null 2>&1
+  sleep 25
+  vivant || { constat; return 2; }
+  if [ -n "$(adb shell pidof "$ID")" ]; then echo "L'appli est ouverte"; else
+    echo "L'APPLI S'EST ARRÊTÉE"
+    adb logcat -d -b crash | tail -60
+    return 1
+  fi
+  capture "premier-lancement-$API"
+
+  titre "La liaison avec une moto à l'arrêt"
+  adb install -r -t -g "$APK/debug/app-debug.apk" || return 1
+  adb install -r -t -g "$APK/androidTest/debug/app-debug-androidTest.apk" || return 1
+  adb logcat -c
+  adb logcat -v time > journal.txt 2>&1 &
+  local journal=$! bilan=0 nom
+  for nom in parkedDashboardKeepsTheLink withoutThePulseTheLinkDrops lockedPhoneKeepsTheLink; do
+    timeout 600 adb shell am instrument -w -e class "dev.zanderp.opencfmoto.TdbLinkTest#$nom" \
+      "$ID.test/androidx.test.runner.AndroidJUnitRunner" > "$nom.txt" 2>&1
+    vivant || { bilan=2; break; }
+    if grep -q "^OK (" "$nom.txt"; then echo "$nom : réussi"; else echo "$nom : RATÉ"; cut -c1-400 "$nom.txt" | head -30; bilan=1; fi
+    [ "$nom" = parkedDashboardKeepsTheLink ] && capture "liaison-$API"
+  done
+  kill "$journal" 2> /dev/null
+  titre "Journal de l'essai"
+  grep -E "TdbLink|AndroidRuntime|FATAL EXCEPTION|F/DEBUG|lowmemorykiller|lmkd" journal.txt | cut -c1-420 | tail -420
+  [ "$bilan" = 2 ] && { constat; return 2; }
+  adb exec-out run-as "$ID" cat files/bike.h264 > moto.h264
+  joindre "moto-$API.h264" moto.h264
+  return "$bilan"
+}
+
+for dessin in swiftshader_indirect swiftshader lavapipe; do
+  essai "$dessin"
+  resultat=$?
+  [ "$resultat" = 2 ] || break
+  arreter
 done
-if [ "$pret" = non ]; then echo "Le téléphone virtuel n'a pas démarré"; tail -60 emulateur.log; exit 1; fi
-adb shell getprop ro.build.version.release | sed 's/^/Android /'
-adb shell dumpsys package com.google.android.webview | grep -m1 versionName | sed 's/^ */WebView /'
-adb shell svc power stayon true
-adb shell wm dismiss-keyguard
-sleep 15
-
-titre "Version optimisée : installation et premier lancement"
-adb install "$APK/release/app-release.apk" || exit 1
-adb logcat -c
-adb shell monkey -p "$ID" -c android.intent.category.LAUNCHER 1 > /dev/null 2>&1
-sleep 25
-if [ -n "$(adb shell pidof "$ID")" ]; then echo "L'appli est ouverte"; else echo "L'APPLI S'EST ARRÊTÉE"; adb logcat -d -b crash | tail -60; exit 1; fi
-capture telephone-premier-lancement
-
-titre "La liaison avec une moto à l'arrêt"
-adb install -r -t -g "$APK/debug/app-debug.apk" || exit 1
-adb install -r -t -g "$APK/androidTest/debug/app-debug-androidTest.apk" || exit 1
-adb logcat -G 16M
-adb logcat -c
-adb shell am instrument -w -e class dev.zanderp.opencfmoto.TdbLinkTest \
-  "$ID.test/androidx.test.runner.AndroidJUnitRunner" | tee resultat.txt
-titre "Journal de l'essai"
-adb logcat -d -v time -s TdbLink:I AndroidRuntime:E | cut -c1-420
-capture telephone-fin
-adb exec-out run-as "$ID" cat files/bike.h264 > moto.h264
-joindre moto.h264 moto.h264
 
 titre "Résultat"
-if grep -q "^OK (" resultat.txt; then echo "L'essai est passé"; else echo "L'essai n'est pas passé"; exit 1; fi
+case "$resultat" in
+  0) echo "L'essai est passé" ;;
+  1) echo "L'essai n'est pas passé" ;;
+  *) echo "Le téléphone virtuel n'a jamais tenu : essai impossible" ;;
+esac
+exit "$resultat"

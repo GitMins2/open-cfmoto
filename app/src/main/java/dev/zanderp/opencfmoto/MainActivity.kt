@@ -62,6 +62,7 @@ class MainActivity : AppCompatActivity() {
     private var pendingDashboardStart = false
     /** "Tableau de bord moto" home screen (web UI) shown on top of this original screen. */
     private var tdbHome: TdbHome? = null
+    private var askedForAa = false // the rider tapped Waze or Maps: a retry must start Android Auto again
     private var tdbPickCallback: ((Uri?) -> Unit)? = null
     /** File picker for the web UI (wallpaper photo, backup to restore). */
     private val tdbPickImage = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
@@ -506,7 +507,8 @@ class MainActivity : AppCompatActivity() {
         }
         maybeShowCrashRecovery()
         // Soft dep check after auto-connect has had time to start — never race Connect.
-        logView.postDelayed({ DependencyPrompt.showOnLaunchIfNeeded(this) }, 2500)
+        // Not over our own home screen: it works without Android Auto, and says so when Waze is asked for.
+        logView.postDelayed({ if (tdbHome == null) DependencyPrompt.showOnLaunchIfNeeded(this) }, 2500)
         // Opening the home screen must not resume a killed NAV_TO (looks like "Arrived at X").
         val startingGpx = intent?.getBooleanExtra(EXTRA_START_GPX, false) == true
         val projecting = ConnectionState.phase == Phase.STREAMING ||
@@ -683,9 +685,10 @@ class MainActivity : AppCompatActivity() {
 
         log("Ready. Tap Connect to project Android Auto to your dash.")
 
-        // First launch: walk the user through the one-time prerequisites.
+        // First launch: walk the user through the one-time prerequisites. Our own home screen has its
+        // own welcome: the original setup page must not open on top of it.
         try {
-            if (!SetupActivity.hasSeen(this)) SetupActivity.start(this)
+            if (tdbHome == null && !SetupActivity.hasSeen(this)) SetupActivity.start(this)
             else maybeAutoConnect()
             maybeResumeFromParked(intent)
             maybeStartFromBtTrigger(intent)
@@ -721,7 +724,7 @@ class MainActivity : AppCompatActivity() {
         if (WifiGate.isWifiEnabled(this)) WifiGate.cancelNotification(this)
         // Retry auto-connect on resume: after finishing first-run setup, or once the bike's Wi-Fi
         // comes into range shortly after launch. Guarded so it only ever starts one attempt.
-        if (SetupActivity.hasSeen(this)) maybeAutoConnect()
+        if (tdbHome != null || SetupActivity.hasSeen(this)) maybeAutoConnect()
         maybeCheckUpdate()
         maybeResumeFromParked(intent)
     }
@@ -761,7 +764,15 @@ class MainActivity : AppCompatActivity() {
         autoConnectStarted = true
         ProjectionHolder.projection = null
         ensureLocationPermission()
-        startAaFlow(saved)
+        startSavedBike(saved)
+    }
+
+    /**
+     * What starts without a choice (launch near the bike, Bluetooth trigger, retry): our dashboard, and
+     * Android Auto only when the rider had just asked for it.
+     */
+    private fun startSavedBike(saved: QrData) {
+        if (tdbHome != null && !askedForAa) startDashboardOnBike(saved) else startAaFlow(saved)
     }
 
     /**
@@ -783,13 +794,15 @@ class MainActivity : AppCompatActivity() {
             logAutoConnectSkipOnce("no bike paired")
             return
         }
-        if (!SetupHelper.isAndroidAutoInstalled(this)) {
+        val ours = tdbHome != null // our dashboard, see [startSavedBike]
+        if (!ours && !SetupHelper.isAndroidAutoInstalled(this)) {
             logAutoConnectSkipOnce("Android Auto not installed")
             return
         }
         if (!WifiGate.isWifiEnabled(this)) {
             // Don't latch autoConnectStarted — retry once the rider turns Wi‑Fi back on.
-            WifiGate.ensureEnabledOrPrompt(this)
+            // Our app is also opened far from the bike (upkeep, trips): no question about Wi‑Fi then.
+            if (!ours) WifiGate.ensureEnabledOrPrompt(this)
             logAutoConnectSkipOnce("phone Wi‑Fi is off — turn it on to connect")
             return
         }
@@ -797,6 +810,11 @@ class MainActivity : AppCompatActivity() {
         val inRange = BikeWifi.isSsidInRange(this, saved.ssid)
         if (inRange == false) {
             logAutoConnectSkipOnce("'${BikeMemory.lastBikeName(this)}' not in range — will retry when its Wi-Fi appears")
+            return
+        }
+
+        if (ours && inRange == null) {
+            logAutoConnectSkipOnce("can't tell whether the bike is near — waiting for a tap on Connect")
             return
         }
 
@@ -816,9 +834,9 @@ class MainActivity : AppCompatActivity() {
                     autoConnectStarted = false
                     return@postDelayed
                 }
-                if (!AndroidAutoService.isRunning && !ConnectionState.phase.busy) {
-                    activity.startAaFlow(saved)
-                }
+                val phase = ConnectionState.phase
+                val live = phase.busy || phase == Phase.STREAMING || phase == Phase.MIRRORING
+                if (!AndroidAutoService.isRunning && !live) activity.startSavedBike(saved)
             } catch (e: Exception) {
                 LogBus.log("auto-connect failed (app stays open): $e")
                 CrashGuard.persistSession(activity)
@@ -1038,7 +1056,7 @@ class MainActivity : AppCompatActivity() {
         val saved = BikeMemory.lastQr(this) ?: return
         ProjectionHolder.projection = null
         ensureLocationPermission()
-        startAaFlow(saved)
+        startSavedBike(saved)
     }
 
     private fun bikeLabelText(): String {
@@ -1875,6 +1893,7 @@ class MainActivity : AppCompatActivity() {
      * is on the bike: the current projection is stopped first, then Android Auto starts.
      */
     private fun tdbStartAndroidAuto() {
+        askedForAa = true
         val phase = ConnectionState.phase
         val live = phase.busy || phase == Phase.STREAMING || phase == Phase.MIRRORING
         val start = Runnable {
@@ -1924,6 +1943,7 @@ class MainActivity : AppCompatActivity() {
 
     /** Use the saved bike, or scan its QR first (the dashboard needs no Android Auto setup). */
     private fun startDashboardOnBikeOrScan() {
+        askedForAa = false
         val saved = BikeMemory.lastQr(this)
         if (saved != null) {
             startDashboardOnBike(saved)

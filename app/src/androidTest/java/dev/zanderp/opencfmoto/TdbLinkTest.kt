@@ -72,6 +72,19 @@ class TdbLinkTest {
         assertTrue("only ${bike.images} images", bike.images > 150)
     }
 
+    /** The phone in a pocket: locked, screen off, for a minute and a half. */
+    @Test
+    fun lockedPhoneKeepsTheLink() {
+        shell("input keyevent 223") // KEYCODE_SLEEP
+        repeat(9) {
+            Thread.sleep(10_000)
+            say("screen off ${(it + 1) * 10} s: ${bike.images} images, longest wait ${bike.longestWaitMs} ms, drops ${bike.drops}")
+        }
+        shell("input keyevent 224") // KEYCODE_WAKEUP
+        assertEquals("drops: ${bike.drops}", 0, bike.drops.size)
+        assertTrue("longest wait ${bike.longestWaitMs} ms", bike.longestWaitMs < 3_000)
+    }
+
     /** The same without the pulse of [TdbDashWeb]: proof that this test sees the fault, and that the pulse is what cures it. */
     @Test
     fun withoutThePulseTheLinkDrops() {
@@ -83,6 +96,10 @@ class TdbLinkTest {
             say("no pulse ${(it + 1) * 10} s: ${bike.images} images, longest wait ${bike.longestWaitMs} ms, drops ${bike.drops}")
         }
         assertTrue("the link held without the pulse: something else moves on this screen", bike.drops.isNotEmpty())
+    }
+
+    private fun shell(command: String) {
+        InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand(command).close()
     }
 
     private fun pulseView(): View {
