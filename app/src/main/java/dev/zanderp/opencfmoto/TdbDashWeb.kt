@@ -42,6 +42,25 @@ class TdbDashWeb(
     @Volatile private var ready = false
     private var released = false
 
+    /**
+     * Two pixels in a corner, almost clear, that change once a second. The encoder only gives an image when the screen
+     * changes, and Android repeats the last one ten times at most (kRepeatLastFrameCount in its GraphicBufferSource):
+     * about nine seconds for us. With the bike parked our page only changes with the clock, once a minute. The bike,
+     * left without an image, hung up, and the link came back with the next minute.
+     *
+     * A plain view and not something in the page: Android can freeze the timers of a page, never this one.
+     */
+    private val pulse = View(displayContext)
+    private var lit = false
+    private val beat = object : Runnable {
+        override fun run() {
+            if (released) return
+            lit = !lit
+            pulse.setBackgroundColor(if (lit) PULSE_ON else PULSE_OFF)
+            main.postDelayed(this, PULSE_MS)
+        }
+    }
+
     private val keySink: (Int) -> Unit = { code -> buttonName(code)?.let { TdbState.input(it) } }
     private val scrollSink: (Int) -> Unit = { delta -> TdbState.input(if (delta > 0) "next" else "prev") }
 
@@ -79,6 +98,7 @@ class TdbDashWeb(
             web,
             FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT),
         )
+        root.addView(pulse, FrameLayout.LayoutParams(PULSE_PX, PULSE_PX))
     }
 
     /**
@@ -86,6 +106,7 @@ class TdbDashWeb(
      * (blank WebView on this virtual display, missing WebView…), so the caller can fall back.
      */
     fun start(onNotReady: () -> Unit) {
+        main.postDelayed(beat, PULSE_MS) // before the page is there: its first seconds are a still black screen
         TdbState.load(appContext)
         TdbState.dashListener = { json -> main.post { apply(json) } }
         TdbState.sayListener = { msg ->
@@ -122,6 +143,7 @@ class TdbDashWeb(
     fun release() {
         if (released) return
         released = true
+        main.removeCallbacks(beat)
         TdbNav.listener = null
         TdbState.dashListener = null
         TdbState.sayListener = null
@@ -153,6 +175,12 @@ class TdbDashWeb(
 
     internal companion object {
         private const val READY_TIMEOUT_MS = 6000L
+
+        /** See [pulse]. Well under the ten repeats of the encoder (ten times [VideoPipeline.IDLE_ENCODER_REPEAT_US]). */
+        const val PULSE_MS = 1000L
+        private const val PULSE_PX = 2
+        private const val PULSE_ON = 0x06000000 // black, 2 % and 1 %: not seen on any theme
+        private const val PULSE_OFF = 0x03000000
 
         /** Handlebar key (see [dev.zanderp.opencfmoto.aa.AaInput]) → the names the page knows. */
         fun buttonName(code: Int): String? = when (code) {

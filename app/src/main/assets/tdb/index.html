@@ -4072,7 +4072,7 @@ const P = {
     return `<div class="g dc d-stats up"><div class="d-head"><b>${live ? 'Trajet en cours' : 'Dernier trajet'}</b><i>${ic(I.route, 30)}</i></div><div class="d-huge"><b>${fmt(c.km >= 100 ? Math.round(c.km) : c.km)}</b><small>km</small></div><div class="d-mets"><div><b>${c.min < 100 ? c.min : Math.floor(c.min / 60) + ':' + String(c.min % 60).padStart(2, '0')}</b><small>${c.min < 100 ? 'min' : 'h'}</small><span>Durée</span></div><div><b>${c.avg}</b><small>km/h</small><span>Moyenne</span></div></div>${graph ? `<svg class="d-graph" role="img" aria-label="Courbe de vitesse du trajet" width="504" height="112" viewBox="0 0 456 200" preserveAspectRatio="none" fill="none" stroke-linecap="round" stroke-linejoin="round">${graph}</svg>` : ''}</div>`;
   },
   applis() {
-    return `<div class="d-apps">${APPS.map((a, i) => `<button class="g dc d-app up${T.ring && T.foc === i ? ' foc' : ''}" style="animation-delay:${(i * 0.04).toFixed(2)}s" data-act="app" data-arg="${i}"><i style="background:${a.bg}">${ic(a.d, 48, 2, a.fill || 'none')}</i><span><b>${a.n}</b><span>${a.s}</span></span></button>`).join('')}</div>`;
+    return `<div class="d-apps">${APPS.map((x, i) => appli(i)).map((a, i) => `<button class="g dc d-app up${T.ring && T.foc === i ? ' foc' : ''}" style="animation-delay:${(i * 0.04).toFixed(2)}s" data-act="app" data-arg="${i}"><i style="background:${a.bg}">${ic(a.d, 48, 2, a.fill || 'none')}</i><span><b>${a.n}</b><span>${a.s}</span></span></button>`).join('')}</div>`;
   },
   moto() {
     const m = maint(), n = m.next, f = fuelInfo(), known = m.items.some(x => !x.unk);
@@ -4776,13 +4776,14 @@ function giveFile(name, mime, text) {
 /* ---------- Actions ---------- */
 /* Message sur le téléphone et sur l'écran de la moto (en grand ou sur ordinateur) */
 function say(msg) { toast(msg); dashes.forEach(d => { if (d !== mini) d.say(msg); }); if (!ONBIKE) nat('say', String(msg)); }
+const appli = i => (muNon() && APPS[i].k === 'music' ? Object.assign({}, APPS[i], { k: 'aa', s: 'Avec Android Auto', dit: 'Android Auto arrive…' }) : APPS[i]);
 function openApp(i) {
-  const a = APPS[i];
+  const a = appli(i);
   T.ring = false;
   if (a.k === 'music') { S.mode = 'balade'; return; }
   if (!NATIVE) { say(a.k === 'aa' ? 'Dans la vraie appli : Waze ou Google Maps, avec Android Auto' : a.k === 'map' ? 'Dans la vraie appli : carte et itinéraire' : "Dans la vraie appli : l'écran du téléphone, à l'arrêt"); return; }
   if (a.k === 'mirror' && S.kmh > 5) { say("Miroir : seulement à l'arrêt"); return; }
-  say(a.k === 'aa' ? 'Waze ou Maps arrive…' : a.k === 'map' ? 'Choisis ta route sur le téléphone' : 'Accepte sur le téléphone');
+  say(a.dit || (a.k === 'aa' ? 'Waze ou Maps arrive…' : a.k === 'map' ? 'Choisis ta route sur le téléphone' : 'Accepte sur le téléphone'));
   setTimeout(() => nat(a.k), 900);   /* le temps de lire le message : l'affichage est remplacé ensuite */
 }
 const A = {
