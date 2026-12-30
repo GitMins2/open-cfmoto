@@ -77,7 +77,9 @@ complete record):
                 shape of the roads, fuel stations with their official prices (TdbFuel.kt). Rides
                 with friends and riders around are written (TdbRiders.kt, serveur/motiq.sql) but
                 switched off until a server is plugged in (assets/tdb/serveur.json). New look for
-                the phone, light by day and dark by night. The bike screen has not changed.
+                the phone, light by day and dark by night. Same figures and same gauge on the
+                bike: taller, easier to read; low fuel comes first and says where the station is;
+                at a junction the line enters the right street, read from the arrow of Google Maps.
 
 Weather data: MET Norway (https://api.met.no), licensed under CC BY 4.0.
 Vector map: OpenFreeMap (https://openfreemap.org), (c) OpenMapTiles (https://openmaptiles.org),

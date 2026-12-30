@@ -1132,6 +1132,8 @@ html #phone .dash{--card:rgba(24,24,28,.8)}
 .ckm b{font-size:33px;line-height:1}
 .ent .cad>b{font-size:54px;top:36.500%}.ent .cad.lg>b{font-size:43px;top:41.500%}.ent .cad>span{top:79%}
 .row>b{font-weight:600}
+.gros .row b{white-space:normal;min-width:0}.gros .row.nv>b{flex:1 1 0}.gros .nv>.rv{flex:none;max-width:45%}
+.gros #tabs button{font-size:10.500px;letter-spacing:-.02em}.gros #tabs button span{white-space:nowrap}
 .row.two .amt{font:600 22px/1.1 var(--fd)}.row.two .amt small{font:500 13px/1.2 var(--f)}
 
 /* ----- Chiffres qui roulent : une colonne de 0 à 9 par chiffre. Le vrai nombre reste écrit, pour les lecteurs d'écran. ----- */
@@ -1473,16 +1475,18 @@ html #phone .dash,html.dashonly .dash,.dash{--okf:#30D158;--waf:#FF9F0A;--baf:#F
 .d-demo{top:138px}
 /* le bandeau du bas : la vitesse, la route, l'arrivée */
 .d-bas{height:92px}
+.d-bas .d-eta{padding:0 15px 0 20px}
 html.native .d-eta b,.d-eta b{font-size:82px;line-height:.8}
 .d-bas .d-etat{font-size:24px}.d-bas .d-etat small{font-size:18px}
-.d-rue,.d-arr{height:60px}
+.d-rue{height:76px}.d-arr{height:60px}
+.d-eta:not([hidden])+.d-rue{border-left:0;position:relative}.d-eta:not([hidden])+.d-rue::before{content:'';position:absolute;left:0;top:10px;bottom:10px;width:2px;background:rgba(255,255,255,.2)}
 .d-rue i{font-size:38px;line-height:.9;padding:6px 11px 8px;border-radius:10px}
-.d-rue b{font-size:42px;line-height:.98}
+.d-rue b{font-size:42px;line-height:1.1}
 .m-stats .d-rue i{font-size:30px;padding:5px 9px 6px}
 .d-arr b{font-size:40px;line-height:.9}
 .d-arr span{font-size:28px;font-weight:600;line-height:.95}
-.d-arr.ligne b{font-size:52px}
-.d-arr.ligne span{font-size:36px}
+.d-arr.ligne b{font-size:46px}
+.d-arr.ligne span{font-size:32px}
 .d-real.vec .d-att{bottom:111px}
 .d-real.vec.nob .d-att{bottom:14px}
 /* la colonne de droite */
@@ -3457,7 +3461,7 @@ function rue(d, n, run) {
     b.hidden = !!nv && !!r; d.rue.hidden = false; d.arr.classList.remove('ligne');
     const w = (d.mapW || 524) - 24 - (nv ? d.arr.offsetWidth : 0) - (run ? $('.d-eta', d.bas).offsetWidth : 0) - (r ? i.offsetWidth + 12 : 0) - 42, g = d.cv.getContext('2d');
     const taille = x => {
-      for (let t = 42; t > 24; t -= 2) {
+      for (let t = 42; t > 20; t -= 2) {
         g.font = '700 ' + t + "px 'Barlow Condensed', Inter, system-ui, sans-serif";
         const m = x.split(/(?<=[ -])/).map(q => g.measureText(q).width * 1.01);
         let l = 1, c = 0;
@@ -3470,7 +3474,7 @@ function rue(d, n, run) {
     /* trop long pour être lu d'un coup d'œil : on abrège comme sur les panneaux */
     if (t < 32) { const c = n.n.replace(/^Avenue /, 'Av. ').replace(/^Boulevard /, 'Bd ').replace(/^Route départementale /i, 'Rte dép. ').replace(/^Route nationale /i, 'Rte nat. ').replace(/^Route /, 'Rte ').replace(/^Chemin /, 'Ch. ').replace(/^Faubourg /, 'Fg ').replace(/ (de|du|des) (Maréchal|Général|Président) /i, ' $1 $2 ').replace(/Général/i, 'Gal').replace(/Maréchal/i, 'Mal').replace(/Saint(e?)[- ]/g, 'St$1-'), u = taille(c); if (u > t) { t = u; x = c; } }
     b.textContent = x;
-    b.style.fontSize = (t || 26) + 'px';
+    b.style.fontSize = (t || 22) + 'px';
     d.rue.hidden = !!nv && !r && t < 32;
   }
   d.arr.classList.toggle('ligne', d.rue.hidden && a.length < 13);   /* « 18:42 · 23 km » sur une ligne quand il y a la place */
@@ -3561,7 +3565,8 @@ function routeTiles() {
   /* Musique : deux vrais boutons, pause et suivant. Avec trois tuiles dessous, le titre laisse sa place. */
   const mu = w.musique && hasTrack();
   const mus = mu ? `<div class="g dc d-mini up${l.length > 2 || bas ? ' court' : ''}"><div class="d-row">${art()}<div class="d-tt"><b>${esc(t.t)}</b><span>${esc(t.a || t.app)}</span></div></div><div class="d-mb"><button data-act="play" aria-label="Lecture ou pause">${ppIcons(36)}</button><button data-act="trk" data-arg="1" aria-label="Morceau suivant">${ic(I.next, 38, 2, 'currentColor')}</button></div></div>` : '';
-  /* il faut s'arrêter : l'essence passe devant la musique */
+  /* il faut s'arrêter : l'essence passe devant la musique, et il reste moins de choses à lire */
+  if (bas) l.length = Math.min(l.length, mu ? 1 : 2);
   return { n: l.length, h: bas ? bas + l.join('') + mus : mus + l.join('') };
 }
 /* Où est la station, en toutes lettres : une flèche seule se lirait « tourne ici » */
