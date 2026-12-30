@@ -39,6 +39,11 @@ internal class FakeBike(
     @Volatile var longestWaitMs = 0L
         private set
 
+    /** Forget the waits so far: the first image is slow to come on a virtual phone, and that is another question. */
+    fun startTheClock() {
+        longestWaitMs = 0
+    }
+
     /** What the bike received, as is (H.264), to look at it afterwards. */
     private val received = ByteArrayOutputStream()
     fun film(): ByteArray = synchronized(received) { received.toByteArray() }

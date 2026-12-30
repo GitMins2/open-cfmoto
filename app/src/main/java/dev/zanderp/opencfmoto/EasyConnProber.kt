@@ -678,7 +678,7 @@ class EasyConnProber(
                 }
             } else {
                 log("[$tag] framing=ReqBase (media plane) profile=${handshake.profile.name}")
-                mediaLoop(tag, input, socket.getOutputStream())
+                mediaLoop(tag, input, socket.getOutputStream()) { TdbPull.hungUp(socket, input) }
             }
         } catch (e: IOException) {
             log("[$tag] read error: ${e.message}")
@@ -689,7 +689,7 @@ class EasyConnProber(
 
     // ---- Media plane: Protocol.ReqBase framing (8-byte LE header + body) ----
     // header: cmdType(s16) | cmdLen(s16) | token(i32); reply uses the same header.
-    private fun mediaLoop(tag: String, input: java.io.InputStream, out: OutputStream) {
+    private fun mediaLoop(tag: String, input: java.io.InputStream, out: OutputStream, hungUp: () -> Boolean) {
         val header = ByteArray(8)
         while (running) {
             if (!PxcFrame.readFully(input, header, 8)) { log("[$tag] media closed"); return }
@@ -699,7 +699,7 @@ class EasyConnProber(
             val token = b.getInt(4)
             val body = ByteArray(cmdLen)
             if (cmdLen > 0 && !PxcFrame.readFully(input, body, cmdLen)) { log("[$tag] media body short"); return }
-            handleMediaReq(tag, cmdType, token, body, out)
+            handleMediaReq(tag, cmdType, token, body, out, hungUp)
         }
     }
 
@@ -727,7 +727,14 @@ class EasyConnProber(
         }
     }
 
-    private fun handleMediaReq(tag: String, cmdType: Int, token: Int, body: ByteArray, out: OutputStream) {
+    private fun handleMediaReq(
+        tag: String,
+        cmdType: Int,
+        token: Int,
+        body: ByteArray,
+        out: OutputStream,
+        hungUp: () -> Boolean,
+    ) {
         when (cmdType) {
             16 -> { // REQ_RV_CONFIG_CAPTURE
                 val cfg = ByteBuffer.wrap(body).order(ByteOrder.LITTLE_ENDIAN)
@@ -804,9 +811,15 @@ class EasyConnProber(
                 sendReqBase(out, 113, null)
             }
             114 -> { // REQ_RV_DATA_NEXT — bike pulling a frame (data socket); send one access unit raw
-                val frame = video?.pollFrame(1500)
+                // Never leave the request without an answer: the bike would wait for it, then hang up. See [TdbPull].
+                val frame = TdbPull.next(
+                    poll = { ms -> video.let { if (it != null) it.pollFrame(ms) else { Thread.sleep(ms); null } } },
+                    hungUp = hungUp,
+                    going = { running },
+                    late = { log("[$tag] REQ_RV_DATA_NEXT(114): no frame ready, still looking") },
+                )
                 if (frame == null) {
-                    log("[$tag] REQ_RV_DATA_NEXT(114): no frame ready")
+                    log("[$tag] REQ_RV_DATA_NEXT(114): the link ended before an image came")
                 } else {
                     sendFrameRaw(out, frame)
                     framesSent++

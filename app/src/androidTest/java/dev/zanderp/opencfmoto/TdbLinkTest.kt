@@ -24,7 +24,8 @@ import java.net.InetAddress
 /**
  * The whole link with a parked bike, on a real Android: our page, its encoder, the protocol, and [FakeBike] at the
  * other end. Seen on a real 800NK on 27 December: after a while the link dropped and came back every minute. A
- * dashboard that does not move gives no image, and the bike hangs up after nine seconds without one.
+ * dashboard that does not move gives no image, and the bike hangs up after nine seconds without one ([TdbDashWeb]).
+ * And one image late by a second and a half was enough to lose the link ([TdbPull]).
  */
 @RunWith(AndroidJUnit4::class)
 class TdbLinkTest {
@@ -105,6 +106,8 @@ class TdbLinkTest {
     }
 
     private fun watch(what: String, tens: Int) {
+        say("first images: longest wait ${bike.longestWaitMs} ms")
+        bike.startTheClock()
         repeat(tens) {
             Thread.sleep(10_000)
             say("$what ${(it + 1) * 10} s: ${bike.images} images, longest wait ${bike.longestWaitMs} ms, $news news, drops ${bike.drops}")
