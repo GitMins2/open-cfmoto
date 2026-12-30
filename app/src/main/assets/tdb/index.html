@@ -1141,9 +1141,11 @@ html #phone .dash{--card:rgba(24,24,28,.8)}
 .rou>span{display:inline-block;width:0;overflow:hidden;opacity:0;white-space:nowrap}
 .rou>s{text-decoration:none}
 .rou>i{display:block;height:1em;width:var(--l);overflow:hidden;font-style:normal;transition:width .5s cubic-bezier(.2,.8,.2,1)}
-.rou>i::before{content:'0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9';display:block;white-space:pre;transform:translateY(calc(var(--d)*-1em));transition:transform .8s cubic-bezier(.2,.85,.25,1);animation:roule .9s cubic-bezier(.16,.84,.3,1) backwards}
-.rou>i:nth-of-type(2)::before{animation-duration:1.02s}.rou>i:nth-of-type(n+3)::before{animation-duration:1.14s}
-@keyframes roule{from{transform:translateY(0)}}
+.rou>i::before{content:'0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9';display:block;white-space:pre;transform:translateY(calc(var(--d)*-1em));transition:transform .8s cubic-bezier(.2,.85,.25,1);}
+/* À l'ouverture de l'appli, les chiffres arrivent en roulant, vite et de tout près. Ensuite ils ne bougent que si la valeur change. */
+.first .rou>i::before{animation:roule .5s cubic-bezier(.16,.84,.3,1) backwards}
+.first .rou>i:nth-of-type(2)::before{animation-duration:.58s}.first .rou>i:nth-of-type(n+3)::before{animation-duration:.66s}
+@keyframes roule{from{transform:translateY(calc(var(--d)*-1em + 2em))}}
 
 /* ----- La route devant : une jauge. Le point à gauche, c'est maintenant. La route allumée, c'est ce qu'il reste. ----- */
 .rtj{display:block;width:100%;height:auto;overflow:visible;fill:none;stroke-linecap:round}
@@ -1168,6 +1170,8 @@ html #phone .dash{--card:rgba(24,24,28,.8)}
 .nuit .rb{background:rgba(255,255,255,.16);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .btn{min-height:58px;border-radius:29px;background:var(--su2);box-shadow:none;font-weight:600}
 .sh .btn:not(.pri):not(.danger){background:var(--card2)}
+.sh>.shx{position:absolute;right:14px;top:14px;z-index:1;background:var(--card2)}
+.sh>.shx+h2,.sh>.shx+.lbl{padding-right:48px}
 .btn.pri{background:var(--tx);color:var(--inv);font:700 24px/1 var(--fd);letter-spacing:.005em}
 .btn.pri.busy{background:var(--su2);color:var(--tx)}
 .btn.danger{background:#C3201A;color:#FFFFFF;font:700 24px/1 var(--fd);box-shadow:none}
@@ -1210,7 +1214,7 @@ html:not(.clair) .seg::before{background:#3A3E47;box-shadow:none}
 .stick.on{background:color-mix(in srgb,var(--fo) 94%,transparent);box-shadow:0 1px 0 rgba(var(--en),.08)}
 .foot{background:linear-gradient(to bottom,transparent,var(--fo) 34px)}
 .dots i{background:rgba(var(--en),.2)}.dots i.on{background:var(--tx)}
-#phone.tabbed::after{height:36px;bottom:calc(var(--tb) - 15px);background:linear-gradient(to top,var(--fd2,var(--fo)) 26%,transparent)}
+#phone.tabbed::after{height:50px;bottom:calc(var(--tb) - 15px);background:linear-gradient(to top,var(--fd2,var(--fo)) 54%,transparent)}
 #phone.encarte{--fd2:var(--su)}
 
 /* ----- Barre d'onglets : une route, avec un virage là où tu es ----- */
@@ -1340,6 +1344,10 @@ html:not(.clair) .seg::before{background:#3A3E47;box-shadow:none}
 .shp{box-shadow:0 14px 34px rgba(0,0,0,.25)}
 .mtl b{color:var(--tx)}
 
+/* ----- Le détail d'un trajet : les deux boutons tiennent au-dessus de la barre ----- */
+[data-r="rdSt"] .row{min-height:50px}
+[data-r="rdMap"]{aspect-ratio:350/224}[data-r="rdMap"]>svg{height:100%}
+
 /* ----- Un bloc touché s'ouvre en grand : la feuille part de lui ----- */
 .sh.de{animation:none}
 @media (prefers-reduced-motion:reduce){.rou>i::before,.rtj .c1,.rjr .c1{animation:none;transition:none}}
@@ -1462,7 +1470,7 @@ html #phone .dash,html.dashonly .dash,.dash{--okf:#30D158;--waf:#FF9F0A;--baf:#F
 .d-time{height:40px;line-height:40px;font-size:40px}
 /* le panneau du haut */
 .d-vir{height:116px;gap:14px;padding-right:26px}
-.d-vir b{font-size:78px;line-height:.8}
+.d-vir b{font-size:84px;line-height:.78}
 .d-vir small{font-size:.48em;margin-left:4px}
 .d-vir span{font-size:26px;margin-top:8px}
 .d-vir .fl{width:94px;height:94px;border-radius:21px}
@@ -1476,7 +1484,7 @@ html #phone .dash,html.dashonly .dash,.dash{--okf:#30D158;--waf:#FF9F0A;--baf:#F
 /* le bandeau du bas : la vitesse, la route, l'arrivée */
 .d-bas{height:92px}
 .d-bas .d-eta{padding:0 15px 0 20px}
-html.native .d-eta b,.d-eta b{font-size:82px;line-height:.8}
+html.native .d-eta b,.d-eta b{font-size:88px;line-height:.88;margin-top:-.07em}
 .d-bas .d-etat{font-size:24px}.d-bas .d-etat small{font-size:18px}
 .d-rue{height:76px}.d-arr{height:60px}
 .d-eta:not([hidden])+.d-rue{border-left:0;position:relative}.d-eta:not([hidden])+.d-rue::before{content:'';position:absolute;left:0;top:10px;bottom:10px;width:2px;background:rgba(255,255,255,.2)}
@@ -1485,16 +1493,25 @@ html.native .d-eta b,.d-eta b{font-size:82px;line-height:.8}
 .m-stats .d-rue i{font-size:30px;padding:5px 9px 6px}
 .d-arr b{font-size:40px;line-height:.9}
 .d-arr span{font-size:28px;font-weight:600;line-height:.95}
-.d-arr.ligne b{font-size:46px}
-.d-arr.ligne span{font-size:32px}
+.d-arr.ligne b{font-size:44px}
+.d-arr.ligne span{font-size:30px}
 .d-real.vec .d-att{bottom:111px}
 .d-real.vec.nob .d-att{bottom:14px}
+/* Quand ça presse : le panneau grandit, ce qui peut attendre s'efface */
+.presse .d-map>.d-vir{height:142px;border-radius:30px}
+.presse .d-vir b{font-size:112px}
+.presse .d-vir span{font-size:29px;margin-top:9px}
+.presse .d-vir.nav span{font-size:38px;margin-top:7px}.presse .d-vir.nav span.long{font-size:30px}
+.presse .d-vir .fl{width:118px;height:118px;border-radius:25px}.presse .d-vir .fl img{width:94px;height:94px}
+.presse .d-vir>svg{width:auto;height:112px}
+.presse .d-col>*:not(.d-ess),.presse .d-rail{opacity:.32}
+.presse .d-alert.sous{top:166px}
 /* la colonne de droite */
 .d-val{gap:6px}
-.d-val b{font-size:74px;line-height:.78}
+.d-val b{font-size:64px;line-height:.8}
 .d-val small{font-size:.44em;font-weight:600}
 .d-val span{font-size:23px;margin-top:2px}
-.d-col.q3 .d-val b{font-size:58px}
+.d-col.q3 .d-val b{font-size:54px}
 .d-band .rtj{margin:4px 0 0}
 .dash .rtj .c0,.dash .rtj .c1{stroke-width:19;animation:none;transition:none}
 .dash .rtj .c0{stroke:rgba(255,255,255,.2)}
@@ -1505,15 +1522,17 @@ html.native .d-eta b,.d-eta b{font-size:82px;line-height:.8}
 .al1 .rtj .c0{stroke:rgba(0,0,0,.2)}.al1 .rtj .c1,.al1 .rtj .pt{stroke:#000000}
 .al2 .rtj .c0{stroke:rgba(255,255,255,.3)}.al2 .rtj .c1,.al2 .rtj .pt{stroke:#FFFFFF}.al2 .rtj .pt{fill:#D70015}
 /* Essence basse : la carte monte tout en haut et dit où aller, avec le même poids que ce qu'il reste */
-.d-ess{flex:none;height:204px;padding:0 20px;display:flex;flex-direction:column;justify-content:center;gap:13px}
+.d-ess{flex:none;height:216px;padding:0 20px;display:flex;flex-direction:column;justify-content:center;gap:11px}
 .d-ess>div{display:flex;align-items:center;gap:14px}
-.d-ess i{width:58px;flex:none;display:flex;align-items:center;justify-content:center;font-style:normal}
+.d-ess i{width:52px;flex:none;display:flex;align-items:center;justify-content:center;font-style:normal}
 .d-ess b{display:block;font:700 80px/.76 var(--fd);white-space:nowrap}
 .d-ess b small{font:600 34px/1 var(--fd);margin-left:4px}
-.d-ess span{display:block;font-size:23px;font-weight:600;line-height:1.1;margin-top:9px;white-space:nowrap;color:#E4E4EA}
-.d-ess .d-ou{border-top:2px solid rgba(255,255,255,.2);padding-top:15px}
+.d-ess span{display:block;font:700 27px/1 var(--fd);margin-top:9px;white-space:nowrap;color:#FFFFFF}
+.d-ess .d-sp{font-size:20px;font-weight:600;line-height:1;gap:12px;color:#CFCFD6}
+.d-ess .d-sp::after{content:'';flex:1;height:2px;background:rgba(255,255,255,.2)}
+.al1.d-ess .d-sp,.al1.d-ess span{color:#000000}.al2.d-ess .d-sp,.al2.d-ess span{color:#FFFFFF}
+.al1.d-ess .d-sp::after{background:rgba(0,0,0,.25)}.al2.d-ess .d-sp::after{background:rgba(255,255,255,.35)}
 .d-ess .d-ou b{font-size:62px}.d-ess .d-ou b small{font-size:30px}
-.al1.d-ess .d-ou{border-color:rgba(0,0,0,.25)}.al2.d-ess .d-ou{border-color:rgba(255,255,255,.35)}
 .cal.d-ess .d-ou b{color:#FFFFFF}
 .d-ess.seule{height:auto;flex:1 1 auto}
 /* l'exemple du premier lancement */
@@ -3223,6 +3242,8 @@ function arrive() {
 }
 /* La météo de l'écran de la moto : ce qui presse maintenant, sinon ce qui arrive, sinon l'état du ciel */
 const meteo = () => { const m = wx(), a = m.w || m.c === '–' ? null : arrive(); return a ? Object.assign({}, m, a, { l: a.l.replace(/ h$/, '\u00a0h').replace('vers ', 'vers\u00a0'), av: 1 }) : m; };   /* l'heure ne se coupe pas en deux lignes */
+/* Jusqu'à quand il fait sec, heure après heure, douze heures au plus : la même chose que la ligne des heures */
+const sec = () => { const w = S.wx, t = Date.now(); let fin = 0; for (const x of wxHours(w, 12)) { if ((fin && x[0] > fin) || x[2] >= .2 || /rain|snow|storm/.test(x[4])) break; fin = x[0] + 36e5; } return fin - t > 36e5 ? fin : 0; };
 /* Conseil avant de partir, tiré des huit heures à venir : ce qui gêne un motard, du plus grave au moins grave. lv donne la couleur. */
 function advice() {
   if (!S.real) return { lv: 'ok', t: 'Route sèche', s: 'Pas de pluie prévue avant 21 h' };
@@ -3237,7 +3258,7 @@ function advice() {
   if (wet) return { lv: 'rain', t: w.k === 'snow' ? 'Il neige' : 'Il pleut', s: dry ? 'Accalmie vers ' + hh(dry) + '.' : 'Elle dure encore plusieurs heures.' };
   if (r) return { lv: 'rain', t: 'Pluie vers ' + hh(r), s: r - Date.now() < 54e5 ? 'Prends ta tenue de pluie.' : 'Encore ' + (q => q > 3.4 ? Math.round(q) + ' h' : Math.floor(Math.round(q * 2) / 2) + ' h' + (Math.round(q * 2) % 2 ? ' 30' : ''))((r - Date.now()) / 36e5) + ' au sec environ.' };
   if (wind) return { lv: 'warn', t: 'Vent fort' + at(wind), s: 'Attention aux rafales sur les ponts et en doublant.' };
-  return { lv: 'ok', t: 'Route sèche', s: end ? 'Pas de pluie avant ' + hh(end + 36e5) + '.' : 'Pas de pluie en ce moment.' };
+  return { lv: 'ok', t: 'Route sèche', s: sec() ? 'Pas de pluie avant ' + hh(sec()) + '.' : 'Pas de pluie en ce moment.' };
 }
 function wxIcon(o, s) {
   if (o.k === 'clear' && !o.n) return sun(s);
@@ -3427,7 +3448,7 @@ function drawVec(d, W, run) {
   d.vm = mise; d.ve = etat; d.vt = now;
   const cw = Math.round(W * k), ch = Math.round(H * k);
   if (d.cv.width !== cw || d.cv.height !== ch) { d.cv.width = cw; d.cv.height = ch; d.cv.style.width = W + 'px'; d.cv.style.height = H + 'px'; }
-  const haut = d.vir.hidden ? null : [12, 12, Math.max(310, d.vir.offsetWidth), 116], bas = d.bas.hidden ? null : [0, H - 116, W, 116];
+  const haut = d.vir.hidden ? null : [12, 12, Math.max(310, d.vir.offsetWidth), d.vir.offsetHeight || 116], bas = d.bas.hidden ? null : [0, H - 116, W, 116];
   VC.peindre(d.cv.getContext('2d'), v, S.virage !== false && run ? vu : Object.assign(vu, { vir: null }), VC.palette(day, acc, day ? null : tint(th)), { la: +p.la, sens: NV.h !== null, vieux: !(Date.now() - p.at < 3e5), trace: trail.map(q => [q[0] * 8, q[1] * 8]), mem: d.mem, pompes: NV.st, max: W < 400 ? 1 : 3, libre: [haut, bas, [c.nav ? 0 : W - 250, H - 132, 250, 24]].filter(Boolean) });
   d.real.classList.toggle('gui', c.nav);   /* la moto est à droite : la source de la carte passe à gauche */
   if (off !== d.voff) { d.voff = off; d.real.classList.toggle('offl', off); }
@@ -3440,6 +3461,7 @@ const guide = () => T.nv && !T.demo && S.gmaps !== false && S.mode === 'route' &
 /* Le carrefour passe devant le virage à moins de 300 m, ou s'il est plus près que lui. Un virage serré qui presse, avant le carrefour, garde sa place. */
 const carrefour = v => { const g = guide(); return g && g.i && (!v || g.m < v.d || (g.m <= 300 && !v.u)) ? g : null; };
 /* Vrai tant qu'un virage presse, et quatre secondes de plus : le temps de le passer, ou d'enchaîner le suivant. Pendant ce temps, rien d'autre ne crie. */
+const presse = () => criant() || (S.mode === 'route' && !!NATIVE && (g => !!g && !!g.i && g.m <= 300)(guide()));
 const criant = () => !!NATIVE && !T.demo && S.mode === 'route' && S.rec && T.fix !== false && S.kmh >= 0 && S.virage !== false && VT.plan === 'v' && NV.at - VT.cri < 4500;
 /* Prochain virage : rien au moindre doute. Aucun conseil de vitesse. */
 function virage(d, n) {
@@ -3489,7 +3511,7 @@ function drawMap(d, W) {
   box.classList.toggle('none', !p);
   const run = S.rec && T.fix !== false && S.kmh >= 0 && S.mode === 'route';
   d.eta.hidden = !run || !p;
-  if (run) { d.nav.textContent = Math.round(S.kmh); d.etat.innerHTML = 'km/h <small>GPS</small>'; }
+  if (run) { d.nav.textContent = Math.round(S.kmh); d.etat.innerHTML = 'km/h'; }
   if (!p) { d.bas.hidden = d.vir.hidden = true; d.virh = d.rueh = d.ruep = d.arrh = ''; const s = $('.d-wait span', box), h = ic(I.pin, 26, 2.2) + `<em style="font-style:normal">${waitTxt()}</em>`; if (s._h !== h) { s._h = h; s.innerHTML = h; } $('.d-wait b', box).textContent = clock(); return; }
   if (!W || (!ONBIKE && (document.hidden || !d.host.getClientRects().length))) return;   /* carte pas à l'écran : aucune image demandée */
   if (VT.plan === 'r' && Date.now() - VT.depuis > 6e5) { VT.plan = 'v'; VT.st.clear(); }
@@ -3540,7 +3562,7 @@ const P = {
   moto() {
     const m = maint(), n = m.next, f = fuelInfo(), known = m.items.some(x => !x.unk);
     const fuel = f.unk ? msg(I.drop, S.fuelKm === null ? 'Note ton premier plein' : 'Encore un plein à noter', 'Sur le téléphone. Ton autonomie s\'affichera ici.', 1)
-      : `<div class="g dc d-fuel up${f.lv ? ' al' + f.lv : ''}"><div class="d-head"><b>${f.lv ? 'Fais le plein' : 'Autonomie'}</b><i>${ic(I.drop, 32)}</i></div><div class="d-huge"><b>${fmt(f.range)}</b><small>km</small></div>${routeJ(f.pct, f.lv)}<p>${(s => s ? `<em>${pompeFl({ a: pompeCap(s) }, 32)}${pompeOu(s)}, ${pompeTxt(s)}</em>` : `Plein il y a ${fmt(S.sinceFuel)} km · ${fmt(f.c)} L/100`)(f.lv && pompeLa())}</p></div>`;
+      : `<div class="g dc d-fuel up${f.lv ? ' al' + f.lv : ''}"><div class="d-head"><b>${f.lv ? 'Fais le plein' : 'Autonomie'}</b><i>${ic(I.drop, 32)}</i></div><div class="d-huge"><b>${fmt(f.range)}</b><small>km</small></div>${routeJ(f.pct, f.lv)}<p>${(s => s ? `<em>${flecheT(pompeCap(s), 28)}Station à ${pompeTxt(s)}, ${pompeOu(s).replace(/^./, x => x.toLowerCase())}</em>` : `Plein il y a ${fmt(S.sinceFuel)} km · ${fmt(f.c)} L/100`)(f.lv && pompeLa())}</p></div>`;
     const autres = m.items.filter(x => x !== n).map(x => `<div><span>${x.short}</span><b class="${NIV[x.lv]}">${x.unk ? '–' : x.col.replace('dans ', '')}</b></div>`).join('');
     const ent = !known ? msg(I.wrench, 'Entretien à renseigner', 'Deux minutes sur le téléphone, une fois pour toutes.', 1)
       : `<div class="g dc d-ent up d1"><div class="d-head"><b>${n.court || n.title}</b></div>${cadran(n)}<div class="d-aut">${autres}</div></div>`;
@@ -3572,11 +3594,12 @@ function routeTiles() {
   return { n: l.length, h: bas ? bas + l.join('') + mus : mus + l.join('') };
 }
 /* Où est la station, en toutes lettres : une flèche seule se lirait « tourne ici » */
-const pompeCap = s => s.a === null ? null : Math.abs(s.a) <= 45 ? 0 : Math.abs(s.a) >= 135 ? 180 : s.a > 0 ? 90 : -90;   /* quatre directions : la flèche et les mots disent la même chose */
-const pompeOu = s => ({ 0: 'Station devant toi', 180: 'Station derrière toi', 90: 'Station à droite', '-90': 'Station à gauche' })[pompeCap(s)] || 'Station proche';
+const pompeCap = s => s.a === null ? null : Math.round(s.a / 45) * 45;   /* huit directions : la flèche et les mots disent la même chose */
+const pompeOu = s => { const c = pompeCap(s), k = c === null ? 0 : Math.abs(c), q = c > 0 ? 'à droite' : 'à gauche'; return c === null ? 'La plus proche' : k === 0 ? 'Devant toi' : k === 45 ? 'Devant, ' + q : k === 90 ? q.replace('à', 'À') : k === 135 ? 'Derrière, ' + q : 'Derrière toi'; };
+const flecheT = (a, z) => a === null ? '' : `<svg aria-hidden="true" width="${z}" height="${z}" viewBox="0 0 24 24" fill="currentColor" style="overflow:visible;transform:rotate(${a}deg)"><path d="M12 .8L21.500 11H15.400V23H8.600V11H2.500z"/></svg>`;
 function essence(f) {
   const s = pompeLa(), d = s && pompeTxt(s).split(' ');
-  return `<div class="g dc d-ess up d1${criant() ? ' cal' : ' al' + f.lv}"><div><i>${ic(I.drop, 50, 2.2)}</i><div><b>${fmt(f.range)}<small> km</small></b>${s ? '' : '<span>Fais le plein</span>'}</div></div>${s ? `<div class="d-ou"><i>${pompeFl({ a: pompeCap(s) }, 46) || ic(I.pin, 44, 2.2)}</i><div><b>${d[0]}<small> ${d[1]}</small></b><span>${pompeOu(s)}</span></div></div>` : ''}</div>`;
+  return `<div class="g dc d-ess up d1${criant() ? ' cal' : ' al' + f.lv}"><div><i>${ic(I.drop, 50, 2.2)}</i><div><b>${fmt(f.range)}<small> km</small></b>${s ? '' : '<span>Fais le plein</span>'}</div></div>${s ? `<div class="d-sp">Station</div><div class="d-ou"><i>${flecheT(pompeCap(s), 46) || ic(I.pin, 44, 2.2)}</i><div><b>${d[0]}<small> ${d[1]}</small></b><span>${pompeOu(s)}</span></div></div>` : ''}</div>`;
 }
 
 /* Change un fond en fondu : le calque du dessus apparaît, puis le calque de base prend le relais */
@@ -3619,6 +3642,7 @@ function makeDash(host, interactive) {
     d.time.textContent = clock();
     d.time.style.opacity = m === 'balade' || (NATIVE && !T.demo && !S.pos && (m === 'route' || m === 'stats')) ? 0 : 1;   /* l'heure est déjà en grand */
     root.classList.toggle('m-stats', m === 'stats');
+    root.classList.toggle('presse', presse());
     d.ind.style.transform = `translateY(${idx * 82}px)`;
     d.btns.forEach((b, i) => b.setAttribute('aria-pressed', i === idx));
     const hasW = m !== 'route' || routeTiles().h !== '';
@@ -4029,14 +4053,14 @@ function ouvreDe(sh) {
   const x = a.left + a.width / 2 - b.left - b.width / 2, y = a.top + a.height / 2 - b.top - b.height / 2, ix = Math.max(0, (b.width - a.width) / 2), iy = Math.max(0, (b.height - a.height) / 2), k = [{ transform: `translate(${x}px,${y}px)`, clipPath: `inset(${iy}px ${ix}px round 22px)` }, { transform: 'none', clipPath: 'inset(0px 0px round 30px)' }];
   sh.classList.add('de');
   try { sh.animate(k, { duration: 520, easing: RESSORT }); } catch (e) { sh.animate(k, { duration: 380, easing: 'cubic-bezier(.2,.85,.25,1)' }); }
-  Array.from(sh.children).forEach((c, i) => c.animate([{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: 280, delay: 110 + Math.min(i, 6) * 30, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }));
+  Array.from(sh.children).forEach((c, i) => c.animate([{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: 220, delay: 20 + Math.min(i, 6) * 22, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }));
 }
 /* calm : ne pas ouvrir le clavier tout de suite (feuille où l'on choisit d'abord) */
 function sheet(html, calm) {
   const s = $('#sheet');
   clearTimeout(sheetTm);
   s.classList.remove('out');
-  s.innerHTML = `<button class="shbg" data-act="sheetx" aria-label="Fermer"></button><div class="sh" role="dialog" aria-modal="true" tabindex="-1">${html}</div>`;
+  s.innerHTML = `<button class="shbg" data-act="sheetx" aria-label="Fermer"></button><div class="sh" role="dialog" aria-modal="true" tabindex="-1">${/data-act="sheetx" aria-label="Fermer"/.test(html) ? '' : `<button class="rb sm shx" data-act="sheetx" aria-label="Fermer">${ic(I.close, 20, 2.4)}</button>`}${html}</div>`;
   s.hidden = false;
   ouvreDe($('.sh', s));
   const i = calm ? null : $('input', s);
