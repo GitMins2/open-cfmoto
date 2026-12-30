@@ -636,11 +636,23 @@ class TdbHome(
         fun goTo(lat: Double, lon: Double, name: String) {
             if (lat !in -90.0..90.0 || lon !in -180.0..180.0) return
             val at = String.format(java.util.Locale.US, "%.6f,%.6f", lat, lon)
+            openNavigation("geo:$at?q=$at(${Uri.encode(name.take(60))})")
+        }
+
+        /** Look for what the rider typed (a town, an address, a place) in that same navigation app. */
+        @JavascriptInterface
+        fun goFind(text: String) {
+            val q = text.trim().take(80)
+            if (q.isNotEmpty()) openNavigation("geo:0,0?q=${Uri.encode(q)}")
+        }
+
+        private fun openNavigation(geo: String) {
             main.post {
                 try {
-                    activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("geo:$at?q=$at(${Uri.encode(name.take(60))})")))
+                    activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(geo)))
                 } catch (e: Exception) {
-                    log("[TDB] go to: $e")
+                    log("[TDB] navigation app: ${e.javaClass.simpleName}")
+                    send("__tdbGoKo", "1")
                 }
             }
         }

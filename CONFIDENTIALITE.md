@@ -45,6 +45,7 @@ Rien ne part sans que tu touches le bouton et que tu choisisses où l'envoyer.
 | Overpass | Lieux proches, routes sinueuses | La zone de recherche |
 | MET Norway (météo) | Toutes les 30 minutes environ, appli ouverte ou trajet en cours | Ta position arrondie à 1 km environ |
 | Prix des carburants (data.economie.gouv.fr, ministère de l'Économie) | Quand tu ouvres l'onglet Carte, ou que tu touches « Chercher ici » | L'endroit cherché, arrondi à 1 km environ |
+| Waze, Google Maps ou l'appli de navigation que tu as choisie | Quand tu cherches une destination dans l'onglet Carte, ou que tu touches « Y aller » | Le texte cherché, ou l'endroit de la station. Motiq les donne à cette appli, sur ton téléphone ; ensuite, ce sont ses règles à elle. Tes quatre dernières recherches restent sur ton téléphone ; tu peux les effacer |
 | Android Auto (Google) | Waze ou Google Maps sur la moto | Géré par Google et ces applis, selon leurs propres règles |
 
 Comme pour tout site web, ces services voient aussi ton adresse IP. Motiq ne reçoit rien de tout cela.

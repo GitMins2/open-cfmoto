@@ -1397,8 +1397,28 @@ html:not(.clair) .seg::before{background:#3A3E47;box-shadow:none}
 .pl-mo.flou button{border-radius:50%;opacity:.96}
 .pl-mo.flou::before{content:'';position:absolute;left:-46px;top:-46px;width:92px;height:92px;border-radius:50%;background:var(--c);opacity:.2}
 /* Ce qui flotte au-dessus du plan */
-.pl-h{position:absolute;left:12px;right:12px;top:12px;z-index:5;display:flex;align-items:center;gap:8px;pointer-events:none}
-.pl-h>*{pointer-events:auto}
+.pl-h{position:absolute;left:12px;right:12px;top:12px;z-index:5;pointer-events:none}
+.pl-q,.pl-d,.pl-h2>*{pointer-events:auto}
+.pl-q{display:flex;align-items:center;height:50px;padding-left:17px;border-radius:25px;background:var(--su);color:var(--tx);box-shadow:0 2px 12px rgba(0,0,0,.2)}
+.pl-q>svg{flex:none;color:var(--tx2)}
+.pl-q input{flex:1;min-width:0;height:100%;padding:0 10px 0 11px;border:0;border-radius:0;background:none;outline:0;-webkit-appearance:none;appearance:none;color:var(--tx);font:inherit;font-size:17px;font-weight:600}
+.pl-q input::placeholder{color:var(--tx2);opacity:1}
+.pl-q:focus-within{box-shadow:0 0 0 2.500px var(--tx),0 2px 12px rgba(0,0,0,.2)}
+.pl-q button{flex:none;width:44px;height:44px;margin-right:3px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--tx);color:var(--inv)}
+.pl-q input:placeholder-shown+button{visibility:hidden}
+.pl-h2{display:flex;align-items:center;gap:8px;margin-top:8px;pointer-events:none}
+/* Tant qu'on écrit : la barre et ses recherches, rien d'autre. Le clavier prend déjà la moitié de l'écran. */
+.plan.ecrit .pl-h{z-index:8}
+.pl-f,.pl-r{transition:opacity .16s}
+.plan.ecrit .pl-f,.plan.ecrit .pl-r,.plan.ecrit .pl-h2{opacity:0;pointer-events:none}.plan.ecrit .pl-h2>*{pointer-events:none}
+/* les dernières recherches */
+.pl-d{position:absolute;left:0;right:0;top:58px;z-index:1;padding:12px 0 4px;border-radius:24px;background:var(--su);color:var(--tx);box-shadow:0 8px 30px rgba(0,0,0,.24);overflow:hidden;animation:fdin .16s both}
+.pl-d span{display:block;padding:0 18px 4px;font-size:14px;font-weight:600;color:var(--tx2)}
+.pl-d button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:50px;padding:0 18px;color:var(--tx);text-align:left}
+.pl-d button+button{border-top:1px solid rgba(var(--en),.09)}
+.pl-d button b{min-width:0;font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl-d button svg{flex:none;color:var(--tx3)}
+.pl-d .ou{justify-content:center;font-size:15px;font-weight:600;color:var(--tx2)}
 .pl-ch{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px 0 12px;border-radius:22px;background:var(--su);color:var(--tx);font-size:15px;font-weight:600;box-shadow:0 2px 12px rgba(0,0,0,.18);white-space:nowrap}
 .pl-ch svg{color:var(--tx3);transition:color .2s}
 .pl-ch[aria-pressed="true"]{background:var(--vir,#7A2FE0);color:#FFFFFF}.pl-ch[aria-pressed="true"] svg{color:#FFFFFF}
@@ -1411,11 +1431,11 @@ html:not(.clair) .seg::before{background:#3A3E47;box-shadow:none}
 .pl-z button+button{border-top:1px solid rgba(var(--en),.09)}
 .pl-att{position:absolute;left:12px;z-index:4;bottom:calc(var(--fb,0px) + 8px);font-size:10.500px;font-weight:500;color:#4C525C;text-shadow:0 0 3px #FFFFFF,0 0 3px #FFFFFF;pointer-events:none}
 html:not(.clair) .pl-ex{box-shadow:0 0 0 1px rgba(255,255,255,.16)}
-html:not(.clair) .pl-r>button,html:not(.clair) .pl-z,html:not(.clair) .pl-ch{box-shadow:0 0 0 1px rgba(255,255,255,.12),0 2px 12px rgba(0,0,0,.4)}
+html:not(.clair) .pl-r>button,html:not(.clair) .pl-z,html:not(.clair) .pl-ch,html:not(.clair) .pl-q:not(:focus-within),html:not(.clair) .pl-d{box-shadow:0 0 0 1px rgba(255,255,255,.12),0 2px 12px rgba(0,0,0,.4)}
 html:not(.clair) .pl-att{color:#A0A6B1;text-shadow:0 0 3px #0B0D11,0 0 3px #0B0D11}
 /* La feuille du bas */
 .pl-f{position:absolute;left:0;right:0;bottom:0;z-index:6;display:flex;flex-direction:column;height:var(--fh,200px);background:var(--su);border-radius:28px 28px 0 0;box-shadow:0 -6px 30px rgba(0,0,0,.16);touch-action:none}
-.pl-f.va{transition:height .5s var(--res2)}
+.pl-f.va{transition:height .5s var(--res2),opacity .16s}
 .pl-po{flex:none;padding:9px 16px 8px;touch-action:none;cursor:grab}
 .pl-po::before{content:'';display:block;width:40px;height:5px;margin:0 auto 9px;border-radius:3px;background:rgba(var(--en),.18)}
 .pl-co{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 16px 26px;scrollbar-width:none;touch-action:pan-y}
@@ -1429,7 +1449,7 @@ html:not(.clair) .pl-att{color:#A0A6B1;text-shadow:0 0 3px #0B0D11,0 0 3px #0B0D
 .pl2 .fa>b small{font-size:20px}
 .pl2 .fa>em{color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pl2 .fa.v{background:#0B7443;color:#FFFFFF}.pl2 .fa.v>span,.pl2 .fa.v>em,.pl2 .fa.v>b small{color:rgba(255,255,255,.9)}
-.pl-ca{display:flex;gap:8px;margin:14px -16px 4px;padding:0 16px;overflow-x:auto;scrollbar-width:none;touch-action:pan-x}
+.pl-ca{display:flex;gap:8px;margin:24px -16px 4px;padding:0 16px;overflow-x:auto;scrollbar-width:none;touch-action:pan-x}
 .pl-ca::-webkit-scrollbar{display:none}
 .pl-ca .chip{flex:none}
 .plr{display:flex;align-items:center;gap:14px;width:100%;min-height:66px;padding:8px 0;border-bottom:1px solid rgba(var(--en),.09)}
@@ -1497,14 +1517,18 @@ html.native .d-eta b,.d-eta b{font-size:88px;line-height:.88;margin-top:-.07em}
 .d-arr.ligne span{font-size:30px}
 .d-real.vec .d-att{bottom:111px}
 .d-real.vec.nob .d-att{bottom:14px}
-/* Quand ça presse : le panneau grandit, ce qui peut attendre s'efface */
+/* Quand ça presse : le panneau grandit, la musique et la météo s'éteignent à moitié. L'heure et l'essence restent. La station perd sa flèche : deux flèches en même temps, on peut lire le mauvais côté. */
 .presse .d-map>.d-vir{height:142px;border-radius:30px}
 .presse .d-vir b{font-size:112px}
 .presse .d-vir span{font-size:29px;margin-top:9px}
 .presse .d-vir.nav span{font-size:38px;margin-top:7px}.presse .d-vir.nav span.long{font-size:30px}
 .presse .d-vir .fl{width:118px;height:118px;border-radius:25px}.presse .d-vir .fl img{width:94px;height:94px}
 .presse .d-vir>svg{width:auto;height:112px}
-.presse .d-col>*:not(.d-ess),.presse .d-rail{opacity:.32}
+.presse .d-col>*:not(.d-ess):not(.d-aut1),.presse .d-slots{opacity:.5}
+.d-ess .d-ou i+i{display:none}
+.presse .d-ess .d-ou i:first-child{display:none}.presse .d-ess .d-ou i+i{display:flex}
+.presse .d-ess .d-ou span{visibility:hidden}
+.presse .d-ess .d-ou,.presse .d-ess .d-sp{opacity:.55}
 .presse .d-alert.sous{top:166px}
 /* la colonne de droite */
 .d-val{gap:6px}
@@ -2621,6 +2645,8 @@ const ict = (d, k, s = 20) => `<i class="ict" style="--k:${k}" aria-hidden="true
 I.map = 'M9 4L3.500 6v14L9 18l6 2 5.500-2V4L15 6zM9 4v14M15 6v14';
 I.cible = 'M12 7.500a4.500 4.500 0 1 0 0 9 4.500 4.500 0 0 0 0-9zM12 2.500v3M12 18.500v3M2.500 12h3M18.500 12h3';
 I.virage = 'M7 20.500c0-5 3-6 5.500-7.500s4.500-3 3.500-6-5-2.500-5-3.500';
+I.loupe = 'M10.500 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13zM15.200 15.200L20.500 20.500';
+I.vers = 'M4.500 12h14.500M12.500 5.500L19 12l-6.500 6.500';
 I.potes = 'M9 11.200a3.600 3.600 0 1 0 0-7.200 3.600 3.600 0 0 0 0 7.200zM2.500 20c.6-3.600 3.200-5.400 6.500-5.400s5.900 1.800 6.500 5.400M15.800 4.300a3.600 3.600 0 0 1 0 6.600M18 14.900c1.900.8 3.100 2.500 3.500 5.100';
 I.pompe = 'M5 20V5.500A1.500 1.500 0 0 1 6.500 4h6A1.500 1.500 0 0 1 14 5.500V20M3.500 20h12M7.500 7.500h4v3.500h-4zM14 11h1.500a1.500 1.500 0 0 1 1.500 1.500V16a1.500 1.500 0 0 0 3 0V9.500L17 6.500';
 const TABS = [['home', 'Accueil', I.home], ['carte', 'Carte', I.map], ['moto', 'Ma moto', I.wrench], ['trips', 'Trajets', I.bars]];
@@ -3428,7 +3454,7 @@ const pompeLa = () => NV.st && NV.st[0] && Date.now() - VT.vu < 12e4 ? NV.st[0] 
 function cadrage(W, H) {
   const g = guide(), nav = !!g && !!g.i, milieu = W > 400 && W < 700, py = H * (nav ? .7 : .66), base = VC.PALIERS[VT.ech][1] * (W < 400 ? 1.25 : 1);
   VT.large = nav && g.m <= (VT.large ? 520 : 450);
-  return { nav, mpp: VT.large ? Math.max(base, (Math.min(g.m, 300) + 8) / (py - 218)) : base, px: milieu ? W * (nav ? .68 : .6) : W / 2, py };
+  return { nav, mpp: VT.large ? Math.max(base, (Math.min(g.m, 300) + 8) / (py - 218)) : base, px: milieu ? W * .74 : W / 2, py };
 }
 function drawVec(d, W, run) {
   const p = S.pos, H = 456, day = mapDay(), th = effTh(), acc = accent(), k = Math.max(.4, (d.host.clientWidth || 960) / 960 * (window.devicePixelRatio || 1));
@@ -3449,8 +3475,8 @@ function drawVec(d, W, run) {
   const cw = Math.round(W * k), ch = Math.round(H * k);
   if (d.cv.width !== cw || d.cv.height !== ch) { d.cv.width = cw; d.cv.height = ch; d.cv.style.width = W + 'px'; d.cv.style.height = H + 'px'; }
   const haut = d.vir.hidden ? null : [12, 12, Math.max(310, d.vir.offsetWidth), d.vir.offsetHeight || 116], bas = d.bas.hidden ? null : [0, H - 116, W, 116];
-  VC.peindre(d.cv.getContext('2d'), v, S.virage !== false && run ? vu : Object.assign(vu, { vir: null }), VC.palette(day, acc, day ? null : tint(th)), { la: +p.la, sens: NV.h !== null, vieux: !(Date.now() - p.at < 3e5), trace: trail.map(q => [q[0] * 8, q[1] * 8]), mem: d.mem, pompes: NV.st, max: W < 400 ? 1 : 3, libre: [haut, bas, [c.nav ? 0 : W - 250, H - 132, 250, 24]].filter(Boolean) });
-  d.real.classList.toggle('gui', c.nav);   /* la moto est à droite : la source de la carte passe à gauche */
+  VC.peindre(d.cv.getContext('2d'), v, S.virage !== false && run ? vu : Object.assign(vu, { vir: null }), VC.palette(day, acc, day ? null : tint(th)), { la: +p.la, sens: NV.h !== null, vieux: !(Date.now() - p.at < 3e5), trace: trail.map(q => [q[0] * 8, q[1] * 8]), mem: d.mem, pompes: NV.st, max: W < 400 ? 1 : 3, libre: [haut, bas, [c.nav || c.px > W * .6 ? 0 : W - 250, H - 132, 250, 24]].filter(Boolean) });
+  d.real.classList.toggle('gui', c.nav || c.px > W * .6);   /* la moto est à droite : la source de la carte passe à gauche */
   if (off !== d.voff) { d.voff = off; d.real.classList.toggle('offl', off); }
   const at = off ? 'Carte hors ligne' : W < 400 ? '© OpenStreetMap' : '© OpenMapTiles © OpenStreetMap', e = $('.d-att', d.real);
   if (e.textContent !== at) e.textContent = at;
@@ -3577,14 +3603,14 @@ const P = {
 const msg = (ico, t, s, half) => `<div class="g dc d-msg up"${half === 1 ? ' style="flex:1;min-width:0"' : ''}><i>${ic(ico, 46, 2)}</i><b>${t}</b><span>${s}</span></div>`;
 const hasTrack = () => !S.real || !!(S.mu && S.mu.t);
 /* Tuile du mode Route. al : 0 normal, 1 orange, 2 rouge ; bar : jauge de 0 à 1. Une seule chose crie à la fois : un virage qui presse assombrit les autres alertes. */
-const band = (ico, val, lab, o = {}) => `<div class="g dc d-band up d1${!o.al ? '' : criant() ? ' cal' : ' al' + o.al}"><i class="d-ico"${o.k ? ` style="color:${o.k}"` : ''}>${ico}</i><div class="d-val"><b>${val}</b>${o.bar === undefined ? '' : routeJ(o.bar, o.al)}<span>${String(lab).replace(/(\d) h\b/g, '$1\u00a0h')}</span></div></div>`;
+const band = (ico, val, lab, o = {}) => `<div class="g dc d-band up d1${o.cl || ''}${!o.al ? '' : criant() ? ' cal' : ' al' + o.al}"><i class="d-ico"${o.k ? ` style="color:${o.k}"` : ''}>${ico}</i><div class="d-val"><b>${val}</b>${o.bar === undefined ? '' : routeJ(o.bar, o.al)}<span>${String(lab).replace(/(\d) h\b/g, '$1\u00a0h')}</span></div></div>`;
 /* Colonne de droite du mode Route : seulement ce qui est connu. Une alerte météo passe avant le widget du thème. */
 function routeTiles() {
   const w = S.widgets, t = track(), m = meteo(), f = fuelInfo(), tw = m.w || m.fort ? null : thWid(), l = [];
   if (tw && tw.val !== '–') l.push(band(ic(tw.ico, 36), tw.val, tw.lab, { k: 'var(--a)' }));
   else if ((w.meteo || m.w || m.fort) && m.c !== '–') l.push(band(wxIcon(m, 42), m.c, m.av ? `<strong>${m.l}</strong>` : m.l, { al: m.w ? 1 : 0 }));
   const bas = w.autonomie && !f.unk && f.lv ? essence(f) : '';
-  if (w.autonomie && !f.unk && !f.lv) l.push(band(ic(I.drop, 36), fmt(f.range) + '<small> km</small>', 'Autonomie', { bar: f.pct }));
+  if (w.autonomie && !f.unk && !f.lv) l.push(band(ic(I.drop, 36), fmt(f.range) + '<small> km</small>', 'Autonomie', { bar: f.pct, cl: ' d-aut1' }));
   if ((w.parcouru || (w.autonomie && f.unk)) && (!S.real || S.rec || S.count)) l.push(band(ic(I.route, 36), fmt(S.cur.km) + '<small> km</small>', S.real && !S.rec ? 'Dernier trajet' : 'Parcouru'));
   /* Musique : deux vrais boutons, pause et suivant. Avec trois tuiles dessous, le titre laisse sa place. */
   const mu = w.musique && hasTrack();
@@ -3599,7 +3625,7 @@ const pompeOu = s => { const c = pompeCap(s), k = c === null ? 0 : Math.abs(c), 
 const flecheT = (a, z) => a === null ? '' : `<svg aria-hidden="true" width="${z}" height="${z}" viewBox="0 0 24 24" fill="currentColor" style="overflow:visible;transform:rotate(${a}deg)"><path d="M12 .8L21.500 11H15.400V23H8.600V11H2.500z"/></svg>`;
 function essence(f) {
   const s = pompeLa(), d = s && pompeTxt(s).split(' ');
-  return `<div class="g dc d-ess up d1${criant() ? ' cal' : ' al' + f.lv}"><div><i>${ic(I.drop, 50, 2.2)}</i><div><b>${fmt(f.range)}<small> km</small></b>${s ? '' : '<span>Fais le plein</span>'}</div></div>${s ? `<div class="d-sp">Station</div><div class="d-ou"><i>${flecheT(pompeCap(s), 46) || ic(I.pin, 44, 2.2)}</i><div><b>${d[0]}<small> ${d[1]}</small></b><span>${pompeOu(s)}</span></div></div>` : ''}</div>`;
+  return `<div class="g dc d-ess up d1${criant() ? ' cal' : ' al' + f.lv}"><div><i>${ic(I.drop, 50, 2.2)}</i><div><b>${fmt(f.range)}<small> km</small></b>${s ? '' : '<span>Fais le plein</span>'}</div></div>${s ? `<div class="d-sp">Station</div><div class="d-ou"><i>${flecheT(pompeCap(s), 46) || ic(I.pin, 44, 2.2)}</i><i>${ic(I.pompe, 44, 2.2)}</i><div><b>${d[0]}<small> ${d[1]}</small></b><span>${pompeOu(s)}</span></div></div>` : ''}</div>`;
 }
 
 /* Change un fond en fondu : le calque du dessus apparaît, puis le calque de base prend le relais */
@@ -3864,7 +3890,7 @@ const SC = {
   trips: () => `<div class="col"><div class="fd"><h1 class="h1">Trajets</h1></div><div class="fd" data-r="tripBot"></div><div class="card wk fd" data-r="week"></div><div class="card tri3 fd" data-r="tot"></div><div class="lbl fd">Derniers trajets</div><div class="card pad fd" data-r="rides"></div></div>`,
   ride: () => `<div class="col"><div class="hd rdh fd" data-r="rdHd"></div><div class="card trc fd" data-r="rdMap"></div><div class="card pad fd" data-r="rdSt"></div><div class="grp fd"><button class="btn pri" data-act="rdShare">${ic(I.share, 20, 2.2)}<span>Partager en image</span></button>${NATIVE ? `<button class="btn" data-act="rdOsm">${ic(I.pin, 20, 2.2)}<span>Voir sur la carte</span></button>` : ''}<button class="btn ghost del" data-act="rdDel">Supprimer ce trajet</button></div></div>`,
   prefs: () => `<div class="col"><div class="hd fd" style="align-items:center"><h1 class="h1">Réglages</h1><button class="chipb pri" data-act="prefsOk">Terminé</button></div><div class="card pad fd" data-r="prof"></div><div class="lbl fd">Rappels</div><div class="card pad fd" data-r="notif"></div><div class="lbl fd">Réservoir et entretien</div><div class="card pad fd" data-r="setFuel"></div>${NATIVE ? (S.dash ? '<div class="lbl fd">Connexion à la moto</div><div class="card pad fd" data-r="natRows"></div>' : '') + '<div class="lbl fd">Mes données</div><div class="card pad fd" data-r="dataRows"></div><div class="lbl fd">À propos</div><div class="card pad fd" data-r="aboutRows"></div>' : ''}<div class="grp fd">${NATIVE ? '' : `<button class="btn" data-act="notifDemo">${ic(I.bell, 22)}<span>Voir un exemple de rappel</span></button>`}<button class="btn${NATIVE ? ' danger' : ' ghost'}" data-act="reset">${NATIVE ? 'Tout réinitialiser' : 'Réinitialiser le prototype'}</button></div></div>`,
-  priv: () => { const it = (i, k, t, s) => `<div class="pvr">${ict(i, k, 19)}<span><b>${t}</b><span>${s}</span></span></div>`; return `<div class="col"><div class="hd rdh fd"><button class="rb sm" data-act="tab" data-arg="prefs" aria-label="Revenir aux réglages">${ic(I.left, 22, 2.4)}</button><div><h1 class="h1">Confidentialité</h1></div></div><p class="sub fd" style="margin:0">Pas de compte, pas de publicité, pas de statistiques.${T.serveur ? '' : ' Motiq ne reçoit rien.'}</p><div class="lbl fd">Reste sur ton téléphone</div><div class="card pad fd">${it(I.route, COL.trip, 'Tes trajets', 'Tracés, vitesses et dates. Tu les effaces un par un dans Trajets.')}${it(I.wrench, COL.ent, 'Ton carnet et tes pleins', 'Ils sortent seulement si tu touches Partager ou Sauvegarder.')}${it(I.nav, COL.eur, 'Le guidage de Google Maps', 'Lu dans sa notification, pour l\'écran de la moto. Rien n\'est gardé, rien n\'est envoyé. Tes autres notifications ne sont pas lues.')}${it(I.lock, COL.grey, 'Le Wi-Fi de ta moto', 'Son mot de passe reste ici, même dans la sauvegarde Google.')}</div><div class="lbl fd">Sort de ton téléphone</div><div class="card pad fd">${it(I.map, COL.fuel, 'La zone de carte affichée', 'Demandée à OpenFreeMap par carrés de 1,7 km ou plus, quand une carte est à l\'écran.')}${it(I.pompe, COL.ent, 'Ta position, arrondie à 1 km', 'Envoyée au site des prix des carburants de l\'État, quand tu ouvres l\'onglet Carte.')}${it(I.drop, COL.fuel, 'Ta position, arrondie à 1 km', 'Envoyée à MET Norway pour la météo, toutes les 30 minutes environ.')}${it(I.nav, COL.eur, 'Tes recherches d\'adresse', 'Seulement si tu te sers de la carte intégrée : Photon, Nominatim, OSRM.')}</div>${T.serveur ? `<div class="lbl fd">Seulement si tu le demandes</div><div class="card pad fd">${it(I.potes, COL.trip, 'Mes potes', 'Ta position exacte, chiffrée avec le code de la balade : seuls ceux qui l\'ont la lisent. Elle s\'efface deux heures après la dernière, ou dès que tu quittes.')}${it(I.pin, COL.fuel, 'Autour de toi', 'Ton pseudo, ta moto et ta position à 500 m près, pour les motards qui se montrent aussi. Rien à moins de 1 km de chez toi, une fois le point noté. Effacés quinze minutes après l\'arrêt.')}</div>` : ''}<p class="fine fd">Comme tout site, ces services voient aussi ton adresse IP. Waze et Google Maps suivent leurs propres règles. Météo : MET Norway (CC BY 4.0). Prix : ministère de l\'Économie (Licence Ouverte 2.0). Carte : OpenFreeMap, © OpenMapTiles, données © contributeurs OpenStreetMap. Le texte complet est livré avec le code source.</p></div>`; },
+  priv: () => { const it = (i, k, t, s) => `<div class="pvr">${ict(i, k, 19)}<span><b>${t}</b><span>${s}</span></span></div>`; return `<div class="col"><div class="hd rdh fd"><button class="rb sm" data-act="tab" data-arg="prefs" aria-label="Revenir aux réglages">${ic(I.left, 22, 2.4)}</button><div><h1 class="h1">Confidentialité</h1></div></div><p class="sub fd" style="margin:0">Pas de compte, pas de publicité, pas de statistiques.${T.serveur ? '' : ' Motiq ne reçoit rien.'}</p><div class="lbl fd">Reste sur ton téléphone</div><div class="card pad fd">${it(I.route, COL.trip, 'Tes trajets', 'Tracés, vitesses et dates. Tu les effaces un par un dans Trajets.')}${it(I.wrench, COL.ent, 'Ton carnet et tes pleins', 'Ils sortent seulement si tu touches Partager ou Sauvegarder.')}${it(I.nav, COL.eur, 'Le guidage de Google Maps', 'Lu dans sa notification, pour l\'écran de la moto. Rien n\'est gardé, rien n\'est envoyé. Tes autres notifications ne sont pas lues.')}${it(I.lock, COL.grey, 'Le Wi-Fi de ta moto', 'Son mot de passe reste ici, même dans la sauvegarde Google.')}</div><div class="lbl fd">Sort de ton téléphone</div><div class="card pad fd">${it(I.map, COL.fuel, 'La zone de carte affichée', 'Demandée à OpenFreeMap par carrés de 1,7 km ou plus, quand une carte est à l\'écran.')}${it(I.pompe, COL.ent, 'Ta position, arrondie à 1 km', 'Envoyée au site des prix des carburants de l\'État, quand tu ouvres l\'onglet Carte.')}${it(I.drop, COL.fuel, 'Ta position, arrondie à 1 km', 'Envoyée à MET Norway pour la météo, toutes les 30 minutes environ.')}${it(I.nav, COL.eur, 'Tes recherches d\'adresse', 'Données à Waze ou Google Maps, l\'appli que tu as choisie. Tes quatre dernières restent ici. Avec l\'ancienne carte intégrée : Photon, Nominatim, OSRM.')}</div>${T.serveur ? `<div class="lbl fd">Seulement si tu le demandes</div><div class="card pad fd">${it(I.potes, COL.trip, 'Mes potes', 'Ta position exacte, chiffrée avec le code de la balade : seuls ceux qui l\'ont la lisent. Elle s\'efface deux heures après la dernière, ou dès que tu quittes.')}${it(I.pin, COL.fuel, 'Autour de toi', 'Ton pseudo, ta moto et ta position à 500 m près, pour les motards qui se montrent aussi. Rien à moins de 1 km de chez toi, une fois le point noté. Effacés quinze minutes après l\'arrêt.')}</div>` : ''}<p class="fine fd">Comme tout site, ces services voient aussi ton adresse IP. Waze et Google Maps suivent leurs propres règles. Météo : MET Norway (CC BY 4.0). Prix : ministère de l\'Économie (Licence Ouverte 2.0). Carte : OpenFreeMap, © OpenMapTiles, données © contributeurs OpenStreetMap. Le texte complet est livré avec le code source.</p></div>`; },
   themes: () => `<div class="col"><div class="hd fd" style="align-items:flex-end"><div><h1 class="h1">Thèmes</h1><p class="sub">Un décor animé, une couleur, une ambiance.</p></div><div class="tmn" data-r="thNow"></div></div><div class="seg full fd" role="group" aria-label="Filtrer les thèmes" data-r="thSeg"></div><div class="tmg fd" data-r="thGrid"></div><div class="lbl fd">Options</div><div class="card pad tmo fd" data-r="thOpt"></div><div class="card tmx fd" data-r="thCustom"></div><p class="fine fd">Sur l'écran de la moto, le décor reste fixe pour ne pas distraire. Pour régler le fond et la couleur à la main : icône en haut à droite de l'accueil.</p></div>`,
   settings: () => `<div class="col"><div class="hd fd" style="align-items:center"><h1 class="h1">Écran de la moto</h1><button class="chipb pri" data-act="tab" data-arg="home">Terminé</button></div><div class="stick fd">${pv()}</div><div class="lbl fd">Fond d'écran</div><div class="walls fd" data-r="walls"></div><div class="card pad fd" data-r="look"></div><div class="lbl fd">Affichage</div><div class="card pad fd" data-r="prefs"></div><div class="lbl fd">Widgets du mode Route</div><div class="card pad fd" data-r="wid"></div>${NATIVE ? '<p class="fine fd">Carte : OpenFreeMap, © OpenMapTiles, données © contributeurs OpenStreetMap. Météo : MET Norway (CC BY 4.0).</p>' : '<div class="grp fd"><div class="cl"><claude-comment></claude-comment><claude-share></claude-share></div></div>'}</div>`
 };
@@ -4513,12 +4539,13 @@ const A = {
   expPdf() { T.xp = $('#xp').getAttribute('aria-checked') === 'true'; $('#print').innerHTML = carnetDoc(T.xp); A.sheetx(); const n = 'Carnet ' + bikeFull() + ' ' + iso(0); if (NATIVE) nat('print', n); else setTimeout(() => window.print(), 250); },
   expCsv() { T.xp = $('#xp').getAttribute('aria-checked') === 'true'; A.sheetx(); giveFile('carnet-' + slug(bikeFull()) + '-' + iso(0) + '.csv', 'text/csv', carnetCsv(T.xp)); },
   /* Sauvegarde : tout sauf les trajets GPS, qui restent dans l'appli */
-  bak() { const s = clone(S); for (const k of ['pos', 'mu', 'wx', 'perm', 'cur', 'conn', 'rec', 'kmh']) delete s[k]; giveFile('motiq-sauvegarde-' + iso(0) + '.json', 'application/json', JSON.stringify({ app: 'motiq', v: 1, at: new Date().toISOString(), s })); },
+  bak() { const s = clone(S); for (const k of ['pos', 'mu', 'wx', 'perm', 'cur', 'conn', 'rec', 'kmh']) delete s[k]; if (s.map) for (const k of ['home', 'q', 'vue', 'visible']) delete s.map[k]; giveFile('motiq-sauvegarde-' + iso(0) + '.json', 'application/json', JSON.stringify({ app: 'motiq', v: 1, at: new Date().toISOString(), s })); },
   bakIn() { $('#bakIn').click(); },
   bakOk() {
     const s = T.bak; T.bak = null; A.sheetx(); if (!s) return;
-    const keep = { mu: S.mu, wx: S.wx, pos: S.pos, perm: S.perm, conn: S.conn };
-    store.set(KEY, JSON.stringify(Object.assign({}, s, { v: 1, tab: 'home' }))); load(); Object.assign(S, keep); syncTrips(); nav(); toast('Données restaurées');
+    const keep = { mu: S.mu, wx: S.wx, pos: S.pos, perm: S.perm, conn: S.conn }, map = Object.assign({}, DEF.map, s.map, { home: S.map.home, q: S.map.q || [], vue: S.map.vue, visible: false });
+    if (!Array.isArray(map.hidden)) map.hidden = [];
+    store.set(KEY, JSON.stringify(Object.assign({}, s, { v: 1, tab: 'home', map }))); load(); Object.assign(S, keep); syncTrips(); if (NATIVE) dis(); nav(); toast('Données restaurées');
   },
   kmEdit() { sheet(`<h2>Kilométrage</h2><p class="sub" style="margin:0">Recopie le compteur de ta moto. L'appli ajoutera ensuite tes trajets.</p><div class="grp"><label class="lbl" for="kmin">Kilomètres au compteur</label><input id="kmin" class="inp" data-enter="kmOk" inputmode="numeric" autocomplete="off" value="${S.km === null ? '' : Math.round(S.km)}"><button class="btn pri" data-act="kmOk">Enregistrer</button></div>`); },
   kmOk() {
@@ -4598,7 +4625,9 @@ const enDeux = c => c.replace(/(.{4})(?=.)/, '$1\u00a0');
 const mBike = r => [r.b, r.m].filter(Boolean).join(' ');
 
 /* ----- La feuille du bas : trois hauteurs. On la tire par le haut. ----- */
-const plHaut = k => { const h = plh.clientHeight || 700; return Math.round(k === 'grand' ? h - 74 : k === 'moyen' ? Math.min(h * .56, 440) : S.map.seg === 'st' && !T.psel ? 236 : Math.min(h * .55, S.map.seg === 'st' ? 404 : 324)); };
+/* En bas : les deux prix entiers, même en grand texte */
+const plPrix = () => { const c = $('.pl2', plh); return c ? c.offsetTop + c.offsetHeight + 49 : 0; };
+const plHaut = k => { const h = plh.clientHeight || 700; return Math.round(k === 'grand' ? h - 74 : k === 'moyen' ? Math.min(h * .56, 440) : S.map.seg === 'st' && !T.psel ? Math.min(h * .55, Math.max(246, plPrix())) : Math.min(h * .55, S.map.seg === 'st' ? 404 : 324)); };
 function feuille(k, doux) {
   if (!plh) return; T.pf = k; const f = $('.pl-f', plh), h = plHaut(k);
   f.classList.toggle('va', !!doux); f.classList.toggle('petit', k === 'petit'); f.style.setProperty('--fh', h + 'px');
@@ -4625,10 +4654,15 @@ function tireFeuille() {
 function creePlan() {
   if (plan) return;
   plh = document.createElement('div'); plh.className = 'plan'; plh.id = 'plan';
-  plh.innerHTML = `<div class="pl-h pl-non" data-r="plHaut"></div><div class="pl-r pl-non"><button data-act="plMoi" aria-label="Revenir à ma position">${ic(I.cible, 24, 2.1)}</button><span class="pl-z"><button data-act="plZoom" data-arg="1" aria-label="Zoomer">${ic(I.plus, 22, 2.4)}</button><button data-act="plZoom" data-arg="-1" aria-label="Dézoomer">${ic(I.minus, 22, 2.4)}</button></span></div><span class="pl-att">© OpenMapTiles © OpenStreetMap</span><div class="pl-f pl-non petit"><div class="pl-po"><div class="seg full" role="group" aria-label="Ce que montre la carte" data-r="plSeg"></div></div><div class="pl-co" data-r="plCo"></div></div>`;
+  plh.innerHTML = `<div class="pl-h pl-non"><div class="pl-q">${ic(I.loupe, 21, 2.4)}<input id="plq" type="text" inputmode="search" enterkeyhint="search" data-enter="plTrouve" maxlength="80" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Où vas-tu ?" aria-label="Où vas-tu ? Une ville, une adresse, un lieu"><button data-act="plTrouve" aria-label="Chercher dans Waze ou Google Maps">${ic(I.vers, 22, 2.6)}</button></div><div class="pl-d" data-r="plDern"></div><div class="pl-h2" data-r="plHaut"></div></div><div class="pl-r pl-non"><button data-act="plMoi" aria-label="Revenir à ma position">${ic(I.cible, 24, 2.1)}</button><span class="pl-z"><button data-act="plZoom" data-arg="1" aria-label="Zoomer">${ic(I.plus, 22, 2.4)}</button><button data-act="plZoom" data-arg="-1" aria-label="Dézoomer">${ic(I.minus, 22, 2.4)}</button></span></div><span class="pl-att">© OpenMapTiles © OpenStreetMap</span><div class="pl-f pl-non petit"><div class="pl-po"><div class="seg full" role="group" aria-label="Ce que montre la carte" data-r="plSeg"></div></div><div class="pl-co" data-r="plCo"></div></div>`;
   document.body.append(plh);   /* le temps d'avoir une taille */
+  /* La recherche s'ouvre dans Waze ou Google Maps, l'appli de navigation du téléphone. Ici : le texte, et les quatre dernières recherches. */
+  const q = $('#plq', plh), dern = $('.pl-d', plh);
+  q.addEventListener('focus', () => { clearTimeout(T.plqt); T.plq = 1; plh.classList.add('ecrit'); refresh(); }); q.addEventListener('input', () => refresh());
+  q.addEventListener('blur', () => { T.plqt = setTimeout(() => { T.plq = 0; plh.classList.remove('ecrit'); refresh(); }, 180); });
+  dern.addEventListener('mousedown', e => e.preventDefault());   /* toucher la liste ne ferme pas le clavier avant le choix */
   plan = PLAN.cree(plh, { calme: () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches), virages: () => S.map.vir !== false,
-    pris: () => { plh.classList.add('bouge'); T.suit = false; T.main = true; }, touche: () => { if (T.psel) A.plSt(''); else if (T.pf !== 'petit') feuille('petit', true); },
+    pris: () => { q.blur(); plh.classList.add('bouge'); T.suit = false; T.main = true; }, touche: () => { if (document.activeElement === q) { q.blur(); return; } if (T.psel) A.plSt(''); else if (T.pf !== 'petit') feuille('petit', true); },
     dessin: () => { if (S.map.seg === 'st' && !(T.fuel && T.fuel.l.length)) { marques(); refresh(); } tri(); garde(); },
     evite: () => { tri(); const l = []; for (const [id, p] of plan ? plan.points : []) { const c = id.charAt(0); if (id === 'moi') l.push([p.x, p.y, 12, 12, 12, 12]); else if (c === 's' && !p.el.classList.contains('pt')) l.push(p.el.classList.contains('muet') ? [p.x, p.y, 14, 14, 14, 14] : [p.x, p.y, 31, 40, 31, 1]); else if (c === 'm') { const n = p.el.querySelector('s'), w = Math.max(26, n ? n.offsetWidth / 2 : 0), sud = p.el.classList.contains('sud'); l.push([p.x, p.y, w, sud ? 54 : 26, w, sud ? 26 : 50]); } } return l; }, limite: T.planLim || null, zoMin: T.planMin || 0 });
   const c = moiU(), v = S.map.vue;
@@ -4659,9 +4693,17 @@ function tri() {
 
 Object.assign(R, {
   plHaut: () => `<button class="pl-ch" data-act="plVir" aria-pressed="${S.map.vir !== false}">${ic(I.virage, 22, 2.8)}<span>Virages</span></button>${T.exemple ? '<span class="pl-ex">Exemple</span>' : ''}${T.loin ? '<button class="pl-ch pl-ici" data-act="plIci">Chercher ici</button>' : ''}`,
+  plDern: () => { const v = T.plq ? cherche($('#plq').value).toLowerCase() : '', l = T.plq ? dernieres().map((x, i) => [x, i]).filter(x => x[0].toLowerCase().includes(v)) : []; return l.length ? `<span>Dernières recherches</span>${l.map(x => `<button data-act="plEncore" data-arg="${x[1]}"><b>${esc(x[0])}</b>${ic(I.vers, 19, 2.4)}</button>`).join('')}<button class="ou" data-act="plOubli">Effacer la liste</button>` : ''; },
   plSeg: () => PLSEG.map(f => `<button data-act="plSeg" data-arg="${f[0]}" aria-pressed="${S.map.seg === f[0]}">${f[1]}</button>`).join(''),
   plCo: () => S.map.seg === 'st' ? plStations() : S.map.seg === 'potes' ? plPotes() : plAutour()
 });
+const cherche = v => String(v || '').replace(/\s+/g, ' ').trim().slice(0, 80), dernieres = () => Array.isArray(S.map.q) ? S.map.q.filter(x => typeof x === 'string').slice(0, 4) : [];
+/* Ouvre l'appli de navigation avec ce texte. C'est elle qui trouve le lieu et guide ; Motiq lit ensuite son guidage et l'affiche sur la moto. */
+function trouve(v) {
+  const x = cherche(v), e = $('#plq'); if (!x) { e.focus(); return; }
+  e.value = ''; e.blur(); T.plq = 0; S.map.q = [x].concat(dernieres().filter(y => y.toLowerCase() !== x.toLowerCase())).slice(0, 4); save(); refresh();
+  if (NATIVE) nat('goFind', x); else toast('Dans la vraie appli : Waze ou Google Maps s\'ouvre');
+}
 const chipsCarb = () => `<div class="pl-ca" role="group" aria-label="Carburant">${CARB.map(c => `<button class="chip" data-act="plCarb" data-arg="${c[0]}" aria-pressed="${S.map.fuel === c[0]}">${c[1]}</button>`).join('')}</div>`;
 function plStations() {
   if (!plan) return '';
@@ -4692,6 +4734,7 @@ function plAutour() {
   if (!m.visible) return `<div class="plt"><h2>Tu es invisible</h2><p>Entre motards, on se voit ou on ne se voit pas : apparais pour découvrir ceux qui roulent autour de toi.</p></div>${pret ? '<button class="btn pri" data-act="mapVis" data-arg="1">Apparaître sur la carte</button>' : '<button class="btn" disabled>Bientôt</button>'}<ul class="plo enc" style="margin-top:14px"><li><i>${ic(I.check, 20, 3)}</i>Position à 500 m près, jamais exacte</li><li><i>${ic(I.check, 20, 3)}</i>Invisible autour de chez toi</li><li><i>${ic(I.check, 20, 3)}</i>Effacée quinze minutes après l'arrêt</li></ul>${pret ? '' : '<p class="fine">Il manque encore le petit serveur qui relie les téléphones. Rien n\'est envoyé pour l\'instant.</p>'}`;
   return `<div class="pld"><div><h2>${muet ? muet[0] : l.length ? l.length + (l.length > 1 ? ' motards' : ' motard') + ' autour de toi' : 'Personne pour l\'instant'}</h2><p>${muet ? muet[1] : l.length ? 'Leur position est approximative, la tienne aussi.' : 'Tu es visible. Les motards proches apparaîtront ici.'}</p></div><button class="chipb" data-act="mapVis" data-arg="0">Me masquer</button></div><div style="margin-top:8px">${l.map(ligneMo).join('')}</div><div style="margin-top:10px">${sw('mapOpt', 'nearHome', m.nearHome && !!m.home, 'Invisible autour de chez moi', m.home ? 'À moins de 1 km du point noté sur ce téléphone' : 'Pas encore noté. Touche ici quand tu es chez toi')}${sw('mapOpt', 'onlyRiding', m.onlyRiding, 'Seulement quand je roule')}</div>${m.hidden.length ? `<button class="btn ghost" data-act="mapShowAll">Réafficher ${m.hidden.length > 1 ? 'les ' + m.hidden.length + ' motards masqués' : 'le motard masqué'}</button>` : ''}`;
 }
+window.__tdbGoKo = () => toast('Il faut Waze ou Google Maps sur ce téléphone');
 SC.carte = () => '<div data-slot="plan"></div>';
 /* Appelé quand l'onglet s'ouvre, puis quand la position change */
 function plOuvre() {
@@ -4701,6 +4744,7 @@ function plOuvre() {
 function plSuit() { if (!plan || S.tab !== 'carte') return; if (T.suit && !plan.occupe) { const c = moiU(); if (c && kmU(c, [plan.v.x, plan.v.y]) > .02) plan.vers(c[0], c[1], null, 900); } marques(); demandeFuel(); }
 Object.assign(A, {
   plSeg(k) { if (S.map.seg === k) { feuille(T.pf === 'petit' ? 'moyen' : 'petit', true); return; } S.map.seg = k; T.psel = ''; marques(); tri(); plan.refais(); refresh(); save(); feuille('petit', true); plLoin(); const l = autres(); if (l.length) { const m = moiU(); plan.montre(l.map(r => r.u).concat(m ? [m] : []), 700, 14, 84); } },
+  plTrouve() { trouve($('#plq').value); }, plEncore(i) { trouve(dernieres()[+i]); }, plOubli() { S.map.q = []; save(); $('#plq').blur(); T.plq = 0; refresh(); toast('Recherches effacées'); },
   plVir() { S.map.vir = S.map.vir === false; plan.refais(); update(); if (S.map.vir && !S.map.virVu) { S.map.virVu = 1; save(); } toast(S.map.vir ? 'En couleur : les routes qui tournent' : 'Routes à virages cachées'); },
   plMoi() { const c = moiU(); if (!c) { nat('askPerm', 'loc'); toast('Autorise la position pour te voir sur la carte'); return; } T.suit = true; plan.vers(c[0], c[1], Math.max(plan.v.zo, 13), 700); },
   plZoom(d) { plan.zoome(+d); },
@@ -4741,6 +4785,7 @@ window.__tdbFuel = o => {
   if (!NATIVE || ONBIKE || !o) return; T.fuelEt = o.err ? 'ko' : 'ok';
   if (!o.err && Array.isArray(o.l)) { T.fuel = { at: Date.now(), la: +o.la, lo: +o.lo, l: o.l.filter(s => s && nb(s.la, -85, 85) && nb(s.lo, -180, 180)).slice(0, 150).map(s => { const p = {}; for (const c of CARB) { const q = s.p && s.p[c[0]]; if (Array.isArray(q) && nb(q[0], .3, 6)) p[c[0]] = [q[0], +q[1] || 0]; } return { id: court(s.id, 20).replace(/[^\w-]/g, ''), la: s.la, lo: s.lo, a: court(s.a, 60), v: court(s.v, 40), n: court(s.n, 40), h24: !!s.h24, p }; }) }; }
   if (plan && S.tab === 'carte') { marques(); tri(); plan.refais(); } refresh();
+  if (plan && S.tab === 'carte' && T.pf === 'petit' && parseFloat($('.pl-f', plh).style.getPropertyValue('--fh')) !== plHaut('petit')) feuille('petit', true);   /* grand texte : les prix demandent plus de place */
 };
 const gens = l => (Array.isArray(l) ? l : []).filter(r => r && nb(r.la, -85, 85) && nb(r.lo, -180, 180)).slice(0, 60).map(r => ({ id: court(r.id, 40), n: court(r.n, 20) || 'Motard', b: court(r.b, 24), m: court(r.m, 30), c: /^#[0-9a-f]{6}$/i.test(r.c) ? r.c : '#0A84FF', u: VC.unit(r.la, r.lo), r: nb(r.br, 0, 360) ? r.br : -1, go: !!r.go, at: +r.at || 0 }));
 let nbMo = 0;   /* quand il en arrive ou qu'il en part, les noms de villes se replacent autour */
