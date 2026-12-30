@@ -4598,7 +4598,7 @@ const enDeux = c => c.replace(/(.{4})(?=.)/, '$1\u00a0');
 const mBike = r => [r.b, r.m].filter(Boolean).join(' ');
 
 /* ----- La feuille du bas : trois hauteurs. On la tire par le haut. ----- */
-const plHaut = k => { const h = plh.clientHeight || 700; return Math.round(k === 'grand' ? h - 74 : k === 'moyen' ? Math.min(h * .56, 440) : S.map.seg === 'st' && !T.psel ? 218 : Math.min(h * .54, S.map.seg === 'st' ? 396 : 312)); };
+const plHaut = k => { const h = plh.clientHeight || 700; return Math.round(k === 'grand' ? h - 74 : k === 'moyen' ? Math.min(h * .56, 440) : S.map.seg === 'st' && !T.psel ? 236 : Math.min(h * .55, S.map.seg === 'st' ? 404 : 324)); };
 function feuille(k, doux) {
   if (!plh) return; T.pf = k; const f = $('.pl-f', plh), h = plHaut(k);
   f.classList.toggle('va', !!doux); f.classList.toggle('petit', k === 'petit'); f.style.setProperty('--fh', h + 'px');
