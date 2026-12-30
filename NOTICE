@@ -82,6 +82,10 @@ complete record):
                 bike: taller, easier to read; low fuel comes first and says where the station is;
                 at a junction the line enters the right street, read from the arrow of Google Maps.
                 Backups no longer hold the home point nor the searches.
+  * 2026-12-30  Speed limit next to the speed on the bike, and the next lower one planted on the map
+                where it begins (LV in assets/tdb/index.html, TdbTiles.kt). Made from OpenStreetMap
+                by serveur/limites and .github/workflows/limites.yml. Nothing is guessed: no sign
+                when the limit is not written there.
 
 Weather data: MET Norway (https://api.met.no), licensed under CC BY 4.0.
 Vector map: OpenFreeMap (https://openfreemap.org), (c) OpenMapTiles (https://openmaptiles.org),
@@ -174,6 +178,9 @@ Third-party dependencies (fetched at build time, not vendored)
   * Google ML Kit — Barcode Scanning .................... Google APIs Terms of Service
   * Protocol Buffers (protobuf-java) .................... BSD-3-Clause
   * JUnit / Espresso (tests only) ....................... EPL-1.0 / Apache 2.0
+
+Speed limits (branch `limites`, made by serveur/limites from Geofabrik extracts) are a derivative
+database of OpenStreetMap, © OpenStreetMap contributors, under the same licence, ODbL 1.0.
 
 OpenStreetMap data used for Map / GPX (and via OpenFreeMap / OSRM / Overpass /
 Nominatim / Valhalla when online) is © OpenStreetMap contributors, available under the

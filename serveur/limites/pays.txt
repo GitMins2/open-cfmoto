@@ -1,0 +1,8 @@
+# Un extrait d'OpenStreetMap par ligne, tel qu'il est rangé sur https://download.geofabrik.de
+# Pour ajouter un pays : une ligne ici, et ses mots (« XX:urban »...) dans fabrique.py s'ils n'y sont pas.
+europe/france/france
+europe/switzerland/switzerland
+europe/belgium/belgium
+europe/luxembourg/luxembourg
+europe/monaco/monaco
+europe/andorra/andorra

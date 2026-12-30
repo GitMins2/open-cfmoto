@@ -13,6 +13,9 @@
 >
 > **Fuel prices (Motiq only):** opening the Map tab sends the place, rounded to about 1 km, to the open data site of
 > the French Ministry for the Economy (data.economie.gouv.fr).
+>
+> **Speed limits (Motiq only):** when the Route screen first enters a square 55 km wide, the app downloads our own file for
+> that square from GitHub, and keeps it for two months. GitHub sees the number of the square, nothing finer.
 
 # OpenCfMoto — Privacy & Permissions
 

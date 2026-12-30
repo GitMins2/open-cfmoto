@@ -1,0 +1,91 @@
+# "Tableau de bord moto" (modified version of OpenCfMoto) — makes the speed limits shown by the app.
+#
+# Downloads the countries listed in serveur/limites/pays.txt from Geofabrik (OpenStreetMap data, about
+# 6 GB), keeps the roads whose speed limit is written there, cuts them into small squares, checks them,
+# and puts them on the branch `limites`. The app reads them from there, one square at a time.
+# Free: public repository. Count about half an hour.
+#
+# It runs when something changes in serveur/limites. To refresh the data, change the date below, twice
+# a year or so:
+#   données demandées le 30 décembre 2026
+name: Limitations de vitesse
+
+on:
+  push:
+    branches:
+      - tableau-de-bord
+    paths:
+      - "serveur/limites/**"
+      - ".github/workflows/limites.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: limites
+  cancel-in-progress: true
+
+jobs:
+  limites:
+    name: Fabriquer les limitations
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    permissions:
+      contents: write # pushes the branch `limites`, nothing else
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Installer les outils
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq osmium-tool
+          python3 -m venv /tmp/py
+          /tmp/py/bin/pip install --quiet osmium==4.4.0
+          osmium --version | head -1
+          df -h . | tail -1
+
+      # One country at a time: the raw file is big, and is deleted before the next one.
+      - name: Télécharger et trier
+        run: |
+          mkdir -p /tmp/tri
+          grep -v -e '^#' -e '^$' serveur/limites/pays.txt | while read -r pays; do
+            echo "::group::$pays"
+            curl --fail --silent --show-error --location --retry 6 --retry-delay 30 --retry-all-errors \
+              --user-agent "Motiq (moto dash map; +https://github.com/$GITHUB_REPOSITORY)" \
+              --output /tmp/brut.osm.pbf "https://download.geofabrik.de/$pays-latest.osm.pbf"
+            ls -lh /tmp/brut.osm.pbf
+            osmium tags-filter --no-progress --overwrite --output "/tmp/tri/$(basename "$pays").osm.pbf" /tmp/brut.osm.pbf \
+              w/maxspeed w/maxspeed:forward w/maxspeed:backward w/maxspeed:motorcycle w/maxspeed:type \
+              w/source:maxspeed w/zone:maxspeed w/zone:traffic w/highway=living_street
+            rm /tmp/brut.osm.pbf
+            ls -lh "/tmp/tri/$(basename "$pays").osm.pbf"
+            echo "::endgroup::"
+          done
+          test "$(ls /tmp/tri/*.osm.pbf | wc -l)" = "$(grep -c -v -e '^#' -e '^$' serveur/limites/pays.txt)"
+
+      - name: Fabriquer
+        run: /tmp/py/bin/python serveur/limites/fabrique.py /tmp/limites "$(date +%Y%m%d)" /tmp/tri/*.osm.pbf
+
+      - name: Contrôler
+        run: python3 serveur/limites/controle.py /tmp/limites
+
+      - name: Déposer sur la branche « limites »
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp serveur/limites/BRANCHE.md /tmp/limites/README.md
+          cd /tmp/limites
+          git init -q -b limites
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "Limitations de vitesse, OpenStreetMap, $(date +%Y-%m-%d)"
+          git push --quiet --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" limites
+          {
+            echo "### Limitations de vitesse"
+            echo ""
+            echo "$(ls ./*.bin.gz | wc -l) carrés, $(du -sh --exclude=.git . | cut -f1), sur la branche \`limites\`."
+          } >> "$GITHUB_STEP_SUMMARY"

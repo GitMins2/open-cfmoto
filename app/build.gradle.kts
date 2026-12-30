@@ -32,7 +32,7 @@ android {
         versionCode = 78
         versionName = "2.0.18"
         // Marks every build as the modified version (About screen, logs, problem reports).
-        versionNameSuffix = "-tdb13"
+        versionNameSuffix = "-tdb14"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 

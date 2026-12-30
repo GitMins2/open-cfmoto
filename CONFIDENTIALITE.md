@@ -32,8 +32,8 @@ Rien ne part sans que tu touches le bouton et que tu choisisses où l'envoyer.
 - **L'image d'un trajet.** Elle montre la distance, la durée, la moyenne et la forme du parcours, sans adresse.
   La carte n'y est que si tu la demandes. Par défaut, 300 à 700 m sont coupés au départ et à l'arrivée, pour ne pas
   montrer où tu habites.
-- **Une sauvegarde** de tes notes et réglages. Elle ne contient ni tes tracés GPS, ni le Wi-Fi de ta moto. Le
-  fichier n'est pas chiffré : range-le dans un endroit à toi.
+- **Une sauvegarde** de tes notes et réglages. Elle ne contient ni tes tracés GPS, ni le Wi-Fi de ta moto, ni
+  le point de ta maison, ni tes recherches. Le fichier n'est pas chiffré : range-le dans un endroit à toi.
 
 ## Ce qui sort du téléphone
 
@@ -45,12 +45,14 @@ Rien ne part sans que tu touches le bouton et que tu choisisses où l'envoyer.
 | Overpass | Lieux proches, routes sinueuses | La zone de recherche |
 | MET Norway (météo) | Toutes les 30 minutes environ, appli ouverte ou trajet en cours | Ta position arrondie à 1 km environ |
 | Prix des carburants (data.economie.gouv.fr, ministère de l'Économie) | Quand tu ouvres l'onglet Carte, ou que tu touches « Chercher ici » | L'endroit cherché, arrondi à 1 km environ |
+| Limitations de vitesse (nos propres fichiers, rangés chez GitHub) | Quand tu roules avec l'écran Route, au premier passage dans un carré de 55 km | Le numéro de ce carré, rien de plus précis. Le fichier reste deux mois sur le téléphone |
 | Waze, Google Maps ou l'appli de navigation que tu as choisie | Quand tu cherches une destination dans l'onglet Carte, ou que tu touches « Y aller » | Le texte cherché, ou l'endroit de la station. Motiq les donne à cette appli, sur ton téléphone ; ensuite, ce sont ses règles à elle. Tes quatre dernières recherches restent sur ton téléphone ; tu peux les effacer |
 | Android Auto (Google) | Waze ou Google Maps sur la moto | Géré par Google et ces applis, selon leurs propres règles |
 
 Comme pour tout site web, ces services voient aussi ton adresse IP. Motiq ne reçoit rien de tout cela.
 
 Prix des carburants : ministère de l'Économie, « Prix des carburants en France, flux instantané », Licence Ouverte 2.0.
+Limitations de vitesse : fabriquées à partir d'OpenStreetMap, © ses contributeurs, licence ODbL 1.0.
 
 Le Wi-Fi de la moto n'a pas internet : pendant la connexion, l'appli demande à Android de garder les données
 mobiles actives pour la carte et la météo. Elle les rend quelques minutes après la fin de la connexion.
