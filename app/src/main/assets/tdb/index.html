@@ -4229,6 +4229,19 @@ function routeJour() {
 }
 /* Étape de la connexion, dite simplement : le code natif envoie le nom de la phase */
 const BUSY = { JOINING_WIFI: 'Je rejoins le Wi-Fi de la moto…', PXC_CONNECTING: "J'ouvre l'écran de la moto…", RECONNECTING: 'Liaison coupée, je réessaie…', WAITING_FOR_BIKE: "J'attends la moto…" };
+/* Ce que dit le code d'origine quand la liaison échoue, en clair. Une phrase qu'on ne connaît pas n'est pas montrée : elle est dans le journal. */
+const RAISONS = [
+  [/official CFMoto/i, "L'appli officielle CFMoto garde la liaison. Dans les réglages du téléphone, ouvre Applis, puis CFMoto, touche « Forcer l'arrêt », et réessaie."],
+  [/VPN/i, "Ton VPN bloque le Wi-Fi de la moto. Coupe-le le temps du trajet, puis réessaie."],
+  [/Fi is off/i, "Le Wi-Fi du téléphone est coupé. Allume-le, puis réessaie."],
+  [/head unit|didn.t attach/i, "Android Auto n'a pas démarré. Dans ses réglages, touche « Version » dix fois, puis le menu en haut à droite et « Démarrer le serveur de l'unité principale ». C'est à refaire après chaque redémarrage du téléphone."],
+  [/attached then dropped/i, "Android Auto s'est ouvert, puis refermé. Réessaie, et laisse sa fenêtre de connexion ouverte."],
+  [/Nearby/i, "Autorise « Appareils à proximité » à Motiq, puis réessaie."],
+  [/picker/i, "Android demande s'il peut rejoindre le Wi-Fi de la moto : accepte, puis réessaie."],
+  [/EasyConn is offline/i, "Le Wi-Fi de la moto marche, mais son écran n'attend pas le téléphone. Affiche la page avec le QR code sur la moto, puis réessaie."],
+  [/lost bike link/i, "La liaison s'est coupée et n'est pas revenue. Rapproche-toi de la moto, puis réessaie."],
+];
+const raison = t => { const r = RAISONS.find(x => x[0].test(t)); return r ? r[1] : ''; };
 const stTxt = () => NATIVE ? (S.conn === 'on' ? 'Écran connecté' + (T.cdet ? ' · ' + esc(T.cdet) : '') : S.conn === 'busy' ? BUSY[T.cdet] || 'Connexion…' : T.other ? 'Autre affichage en cours' : 'Écran de la moto déconnecté') : S.conn === 'on' ? 'Connectée · simulation' : S.conn === 'busy' ? 'Connexion…' : 'Déconnectée';
 /* Papiers à renouveler bientôt, le plus proche d'abord */
 const dueSoon = max => [['assur', 'Assurance'], ['ct', 'Contrôle technique']].filter(x => S.due[x[0]] && !(S.dueChk && S.dueChk[x[0]])).map(x => ({ k: x[0], n: x[1], d: Math.round((new Date(S.due[x[0]] + 'T12:00') - new Date(iso(0) + 'T12:00')) / 864e5) })).filter(x => x.d <= max).sort((a, b) => a.d - b.d)[0] || null;
@@ -4262,13 +4275,13 @@ const R = {
     const cur = l.findIndex(x => !x.ok);
     return `<div class="th"><b>Pour démarrer</b><span class="lbl">${n} sur ${l.length}</span></div><div class="fbar sm" aria-hidden="true"><i style="width:${Math.max(4, Math.round(n / l.length * 100))}%"></i></div>${l.map((x, i) => `<button class="stp${x.ok ? ' ok' : i === cur ? ' cur' : ''}" data-act="${x.act}" data-arg="${x.arg}"><i>${x.ok ? ic(I.check, 16, 3.4) : i + 1}</i><span class="ntx"><b>${x.t}</b><span>${x.ok ? 'C\'est noté' : x.s}</span></span>${x.ok ? '' : ic(I.chev, 18, 2.6)}</button>`).join('')}`;
   },
-  homeErr: () => !T.err || S.conn !== 'off' ? '' : `<div class="card errc"><span class="mico" aria-hidden="true">${ic(I.alert, 22, 2.2)}</span><span class="ntx"><b>La moto n'a pas répondu</b><span>${T.err === '1' ? '' : esc(T.err) + '. '}Vérifie : contact mis, écran de la moto sur la page de connexion (MotoPlay), Wi-Fi du téléphone allumé.</span></span><button class="rb sm" data-act="errx" aria-label="Fermer">${ic(I.close, 18, 2.6)}</button></div>`,
+  homeErr: () => !T.err || S.conn !== 'off' ? '' : `<div class="card errc"><span class="mico" aria-hidden="true">${ic(I.alert, 22, 2.2)}</span><span class="ntx"><b>${raison(T.err) ? 'Connexion impossible' : "La moto n'a pas répondu"}</b><span>${esc(raison(T.err)) || 'Vérifie : contact mis, écran de la moto sur la page de connexion (MotoPlay), Wi-Fi du téléphone allumé.'}</span></span><button class="rb sm" data-act="errx" aria-label="Fermer">${ic(I.close, 18, 2.6)}</button></div>`,
   homeLive: () => S.rec ? liveCard() : '',
   choix: () => !NATIVE || S.conn === 'on' ? '' : `<button class="chx" data-act="other"><i aria-hidden="true">${ic(I.ecran, 22, 2.1)}</i><span class="ntx"><b>Choisir l'affichage</b><span>Motiq, Waze, carte, téléphone</span></span>${ic(I.chev, 18, 2.6)}</button>`,
   cap: () => { const on = S.conn === 'on'; if (NATIVE && !on) return ''; return `<div><span>${on ? "Sur l'écran de la moto" : 'Aperçu'}</span><b>${on ? MODES.find(x => x.id === S.mode).label : "L'écran de ta moto"}</b></div><span class="capb">${on ? '<button class="stop" data-act="conn">Arrêter</button>' : ''}<button class="rb sm" data-act="full" aria-label="Voir l'écran de la moto en grand">${ic(I.expand, 20, 2.2)}</button></span>`; },
   modes: () => MODES.map(x => `<button data-act="mode" data-arg="${x.id}" aria-pressed="${S.mode === x.id}">${ic(x.d, 24)}<span>${x.label}</span></button>`).join(''),
   now: () => { if (S.conn !== 'on') return ''; const t = track(), lock = S.real && !(S.mu && S.mu.ok), n = topAlert(); return `${muNon() ? '' : `<div class="nrow"><span class="mart" aria-hidden="true">${ic(I.note, 22, 2.2)}${S.mu && S.mu.art ? `<img src="https://tuiles.motiq.invalid/pochette/${encodeURIComponent(S.mu.art)}.jpg" alt="" onerror="this.remove()">` : ''}</span><${lock ? 'button data-act="mediaAsk"' : 'div'} class="ntx"><b>${esc(t.t)}</b><span>${esc([t.a, t.app].filter(Boolean).join(' · '))}</span></${lock ? 'button' : 'div'}><button class="pp" data-act="play" aria-label="Lecture ou pause">${ppIcons(22)}</button></div>`}${n ? `${muNon() ? '' : '<div class="sep"></div>'}<button class="nrow" data-act="go" data-arg="${n.k === 'fuel' ? 'ess' : n.k === 'due' ? 'due' : 'ent'}"><span class="mico" aria-hidden="true">${ic(n.ico, 22)}</span><span class="ntx"><b>${n.title}</b><span>${n.txt}</span></span>${ic(I.chev, 18, 2.6)}</button>` : ''}`; },
-  natRows: () => [['buttons', 'Boutons du guidon', I.pad, COL.fuel], ['setup', 'Réglages de connexion', I.sliders, COL.trip], ['garage', 'Motos enregistrées', I.wrench, COL.ent]].map(x => navRow('natgo', x[0], x[1], x[2], x[3])).join(''),
+  natRows: () => `<button class="row" role="switch" aria-checked="${nat('autoco') !== false}" data-act="autocoT"><span class="mtl"><b>Connexion automatique</b><small>À l'ouverture, tout près de la moto.</small></span><span class="tg" aria-hidden="true"><i></i></span></button>` + [['buttons', 'Boutons du guidon', I.pad, COL.fuel], ['setup', 'Réglages de connexion', I.sliders, COL.trip], ['garage', 'Motos enregistrées', I.wrench, COL.ent]].map(x => navRow('natgo', x[0], x[1], x[2], x[3])).join(''),
   dataRows: () => navRow('bak', '', 'Sauvegarder mes données', I.save, COL.eur) + navRow('bakIn', '', 'Restaurer une sauvegarde', I.back, COL.fuel) + navRow('tab', 'priv', 'Confidentialité', I.shield, COL.due) + '<p class="fine">La sauvegarde contient ta moto, ton carnet, tes pleins et tes réglages. Les tracés GPS restent sur ce téléphone.</p>',
   aboutRows: () => navRow('natgo', 'source', 'Code source et licence', I.doc, COL.grey) + navRow('natgo', 'tech', 'Écran technique et journaux', I.gauge, COL.grey),
   homeBot: () => S.conn === 'on'
@@ -4819,6 +4832,7 @@ const A = {
     sheet(`<h2>Musique et Google Maps</h2><p class="sub" style="margin:0">Android range ça dans « Accès aux notifications ». Motiq y lit le titre en cours et le guidage de Google Maps. Jamais tes messages.</p><p class="sub" style="margin:0">Interrupteur gris ? Ouvre les réglages Android de l'appli, touche les trois points en haut à droite, puis « Autoriser les paramètres restreints ».</p><div class="grp"><button class="btn pri" data-act="natgo" data-arg="mediaAccess">Ouvrir le réglage</button><button class="btn" data-act="sheetx">Plus tard</button></div>`);
   },
   natstop() { nat('stop'); },
+  autocoT() { nat('autocoMet', nat('autoco') === false); update(); },
   virT() { S.virage = S.virage === false; update(); },
   limT() { S.limite = S.limite === false; if (!S.limite) { LM.m = LV.depart(); LM.trop = 0; } update(); },
   gmT() { S.gmaps = S.gmaps === false; nat('navOn', S.gmaps); update(); if (S.gmaps && !(S.mu && S.mu.ok)) A.mediaAsk(); },

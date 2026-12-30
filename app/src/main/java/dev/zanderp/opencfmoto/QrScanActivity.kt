@@ -45,7 +45,7 @@ class QrScanActivity : AppCompatActivity() {
         ActivityResultContracts.RequestPermission()
     ) { granted ->
         if (granted) startCamera() else {
-            Toast.makeText(this, "Camera permission required", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, R.string.tdb_camera_needed, Toast.LENGTH_LONG).show()
             finish()
         }
     }

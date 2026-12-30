@@ -745,6 +745,13 @@ class TdbHome(
             }
         }
 
+        /** Start our dashboard by itself when the app is opened next to the bike (see MainActivity.maybeAutoConnect). */
+        @JavascriptInterface
+        fun autoco(): Boolean = AppSettings.autoConnect(activity)
+
+        @JavascriptInterface
+        fun autocoMet(on: Boolean) = AppSettings.setAutoConnect(activity, on)
+
         /** The step by step sheet: the screen stays on while the rider has both hands on the bike. */
         @JavascriptInterface
         fun veille(on: Boolean) {

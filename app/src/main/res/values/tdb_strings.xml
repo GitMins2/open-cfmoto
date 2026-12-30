@@ -32,4 +32,58 @@
     <string name="tdb_reminders_channel">Maintenance reminders</string>
     <!-- Shared with friends, so that they can join the ride. %1$s is the code. -->
     <string name="tdb_ride_code">Join my ride on Motiq. Code: %1$s</string>
+
+    <!-- Before the bike is linked -->
+    <string name="tdb_close">Close</string>
+    <string name="tdb_later">Later</string>
+    <string name="tdb_wifi_off_title">Turn on Wi-Fi</string>
+    <string name="tdb_wifi_off_text">The bike is linked over Wi-Fi, and the one on this phone is off.\n\nTurn it on, then tap Connect.</string>
+    <string name="tdb_wifi_settings">Wi-Fi settings</string>
+    <string name="tdb_wifi_off_notice">The bike is out of reach. Tap to open the Wi-Fi settings.</string>
+    <string name="tdb_wifi_channel">Wi-Fi off</string>
+    <string name="tdb_wifi_channel_text">Tells you when the Wi-Fi of the phone is off while the bike is being linked</string>
+    <string name="tdb_need_title">Something is missing</string>
+    <string name="tdb_need_intro">Before the bike can be linked, this phone still needs:</string>
+    <string name="tdb_need_better">Better with:</string>
+    <string name="tdb_need_aa">Android Auto</string>
+    <string name="tdb_need_aa_text">It shows Waze and Google Maps on the bike. Install it from the Play Store.</string>
+    <string name="tdb_need_gms">Google Play services</string>
+    <string name="tdb_need_gms_text">Android Auto needs them. Install or update them from the Play Store.</string>
+    <string name="tdb_need_perms">Permissions</string>
+    <string name="tdb_need_perms_text">Still to allow: %1$s.</string>
+    <string name="tdb_need_wifi">The Wi-Fi of the phone is off</string>
+    <string name="tdb_need_wifi_text">The bike is linked over Wi-Fi. Turn it on first.</string>
+    <string name="tdb_need_mic">Microphone (optional)</string>
+    <string name="tdb_need_mic_text">To talk to the assistant. You can allow it later.</string>
+    <string name="tdb_need_overlay">Display over other apps (optional)</string>
+    <string name="tdb_need_overlay_text">Lets Android Auto start again by itself after a long stop.</string>
+    <string name="tdb_perm_camera">camera (for the QR code)</string>
+    <string name="tdb_perm_location">location (Android asks for it to join the Wi-Fi of the bike)</string>
+    <string name="tdb_perm_notifications">notifications</string>
+    <string name="tdb_perm_microphone">microphone</string>
+    <string name="tdb_do_install_aa">Install Android Auto</string>
+    <string name="tdb_do_install_gms">Install Play services</string>
+    <string name="tdb_do_allow">Allow</string>
+    <string name="tdb_do_setup">Connection settings</string>
+    <string name="tdb_no_play">The Play Store does not open</string>
+    <string name="tdb_no_app_settings">The settings of the app do not open</string>
+    <string name="tdb_no_overlay">This setting does not open</string>
+    <string name="tdb_camera_needed">Allow the camera to read the QR code</string>
+
+    <!-- When the link fails -->
+    <string name="tdb_rival_title">The CFMoto app keeps the link</string>
+    <string name="tdb_rival_text">The official CFMoto app is open and keeps the link for itself: the screen of the bike stays empty.\n\n“Close and retry” tries to stop it. If the screen stays empty, tap “App settings”, then “Force stop”.</string>
+    <string name="tdb_rival_unknown">Another app keeps the link with the bike (ports 10920 to 10922). Close any other CFMoto or EasyConnect app, then connect again.</string>
+    <string name="tdb_rival_retry">Close and retry</string>
+    <string name="tdb_app_settings">App settings</string>
+    <string name="tdb_vpn_title">A VPN blocks the bike</string>
+    <string name="tdb_vpn_text">The phone is ready, but your VPN keeps it from joining the Wi-Fi of the bike.\n\nOne of these is enough:\n• turn the VPN off for the ride\n• in the VPN settings, turn off “Block connections without VPN”\n• in the VPN app, allow the local network\n\nThen tap Connect.</string>
+    <string name="tdb_vpn_settings">VPN settings</string>
+    <string name="tdb_vpn_path">Open Settings, Network, VPN</string>
+    <string name="tdb_mirror_text">Whole screen: everything on the phone shows on the bike.\n\nOne app: it must stay open on the phone, or the picture stops.\n\nThe touchscreen of the bike does not drive the mirrored apps. “Continue” links the bike and puts this app in the background.</string>
+    <string name="tdb_continue">Continue</string>
+    <string name="tdb_crash_title">The app stopped last time</string>
+    <string name="tdb_crash_text">The log of what happened was kept on this phone. You can send it to whoever looks after the app.</string>
+    <string name="tdb_crash_send">Send the log</string>
+    <string name="tdb_crash_erase">Erase it</string>
 </resources>

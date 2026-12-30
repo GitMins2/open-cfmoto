@@ -26,4 +26,58 @@
     <string name="tdb_reminders_channel">Rappels d\'entretien</string>
     <!-- Shared with friends, so that they can join the ride. %1$s is the code. -->
     <string name="tdb_ride_code">Rejoins ma balade sur Motiq. Code : %1$s</string>
+
+    <!-- Avant de relier la moto -->
+    <string name="tdb_close">Fermer</string>
+    <string name="tdb_later">Plus tard</string>
+    <string name="tdb_wifi_off_title">Allume le Wi-Fi</string>
+    <string name="tdb_wifi_off_text">La moto se relie par le Wi-Fi, et celui du téléphone est coupé.\n\nAllume-le, puis touche « Connecter à la moto ».</string>
+    <string name="tdb_wifi_settings">Réglages du Wi-Fi</string>
+    <string name="tdb_wifi_off_notice">La moto n\'est pas joignable. Touche pour ouvrir les réglages du Wi-Fi.</string>
+    <string name="tdb_wifi_channel">Wi-Fi coupé</string>
+    <string name="tdb_wifi_channel_text">Prévient quand le Wi-Fi du téléphone est coupé au moment de relier la moto</string>
+    <string name="tdb_need_title">Il manque quelque chose</string>
+    <string name="tdb_need_intro">Avant de relier la moto, il faut encore :</string>
+    <string name="tdb_need_better">Conseillé :</string>
+    <string name="tdb_need_aa">Android Auto</string>
+    <string name="tdb_need_aa_text">Il affiche Waze et Google Maps sur la moto. Installe-le depuis le Play Store.</string>
+    <string name="tdb_need_gms">Services Google Play</string>
+    <string name="tdb_need_gms_text">Android Auto en a besoin. Installe-les ou mets-les à jour depuis le Play Store.</string>
+    <string name="tdb_need_perms">Autorisations</string>
+    <string name="tdb_need_perms_text">Encore à accepter : %1$s.</string>
+    <string name="tdb_need_wifi">Le Wi-Fi du téléphone est coupé</string>
+    <string name="tdb_need_wifi_text">La moto se relie par le Wi-Fi. Allume-le d\'abord.</string>
+    <string name="tdb_need_mic">Micro (facultatif)</string>
+    <string name="tdb_need_mic_text">Pour parler à l\'assistant. Tu peux l\'accepter plus tard.</string>
+    <string name="tdb_need_overlay">Affichage par-dessus les autres applis (facultatif)</string>
+    <string name="tdb_need_overlay_text">Android Auto redémarre alors tout seul après un long arrêt.</string>
+    <string name="tdb_perm_camera">appareil photo (pour le QR code)</string>
+    <string name="tdb_perm_location">position (Android la demande pour rejoindre le Wi-Fi de la moto)</string>
+    <string name="tdb_perm_notifications">notifications</string>
+    <string name="tdb_perm_microphone">micro</string>
+    <string name="tdb_do_install_aa">Installer Android Auto</string>
+    <string name="tdb_do_install_gms">Installer les services</string>
+    <string name="tdb_do_allow">Autoriser</string>
+    <string name="tdb_do_setup">Réglages de connexion</string>
+    <string name="tdb_no_play">Le Play Store ne s\'ouvre pas</string>
+    <string name="tdb_no_app_settings">Les réglages de l\'appli ne s\'ouvrent pas</string>
+    <string name="tdb_no_overlay">Ce réglage ne s\'ouvre pas</string>
+    <string name="tdb_camera_needed">Autorise l\'appareil photo pour lire le QR code</string>
+
+    <!-- Quand la liaison échoue -->
+    <string name="tdb_rival_title">L\'appli CFMoto garde la liaison</string>
+    <string name="tdb_rival_text">L\'appli officielle CFMoto est ouverte et garde la liaison pour elle : l\'écran de la moto reste vide.\n\n« Fermer et réessayer » essaie de l\'arrêter. Si l\'écran reste vide, touche « Réglages de l\'appli », puis « Forcer l\'arrêt ».</string>
+    <string name="tdb_rival_unknown">Une autre appli garde la liaison avec la moto (ports 10920 à 10922). Ferme toute autre appli CFMoto ou EasyConnect, puis reconnecte.</string>
+    <string name="tdb_rival_retry">Fermer et réessayer</string>
+    <string name="tdb_app_settings">Réglages de l\'appli</string>
+    <string name="tdb_vpn_title">Un VPN bloque la moto</string>
+    <string name="tdb_vpn_text">Le téléphone est prêt, mais ton VPN l\'empêche de rejoindre le Wi-Fi de la moto.\n\nUn seul de ces réglages suffit :\n• coupe le VPN le temps du trajet\n• dans les réglages du VPN, désactive « Bloquer les connexions sans VPN »\n• dans l\'appli du VPN, autorise le réseau local\n\nPuis touche « Connecter à la moto ».</string>
+    <string name="tdb_vpn_settings">Réglages du VPN</string>
+    <string name="tdb_vpn_path">Ouvre Réglages, Réseau, VPN</string>
+    <string name="tdb_mirror_text">Écran entier : tout ce que montre le téléphone s\'affiche sur la moto.\n\nUne seule appli : elle doit rester ouverte sur le téléphone, sinon l\'image s\'arrête.\n\nL\'écran tactile de la moto ne commande pas les applis recopiées. « Continuer » relie la moto et met Motiq en arrière-plan.</string>
+    <string name="tdb_continue">Continuer</string>
+    <string name="tdb_crash_title">L\'appli s\'est arrêtée la dernière fois</string>
+    <string name="tdb_crash_text">Le journal de ce qui s\'est passé est gardé sur ce téléphone. Tu peux l\'envoyer à la personne qui s\'occupe de l\'appli.</string>
+    <string name="tdb_crash_send">Envoyer le journal</string>
+    <string name="tdb_crash_erase">L\'effacer</string>
 </resources>
