@@ -3738,7 +3738,7 @@ const R = {
     const f = fuelInfo(), n = maint().next, du = dueSoon(45), v = ic(I.chev, 17, 2.6);
     const gros = (x, u) => `<b>${rou(x)}<small>${u}</small></b>`;
     return (f.unk ? '' : `<button class="fa l ${NIV[f.lv]}" data-act="go" data-arg="ess"><span>${f.lv ? 'Fais le plein' : 'Autonomie'}${v}</span>${gros(fmt(f.range), ' km')}${routeJ(f.pct, f.lv)}${f.lv && pompeLa() ? `<em class="gost">${pompeDit(pompeLa())}</em>` : ''}</button>`)
-      + (n.unk ? '' : `<button class="fa${du ? '' : ' l'} ${NIV[n.lv]}" data-act="go" data-arg="ent"><span>${du ? n.label : n.court || n.title}${v}</span>${n.left <= 0 ? '<b class="mo">Maintenant</b>' : gros(fmt(Math.round(n.left)), n.km ? ' km' : Math.round(n.left) > 1 ? ' jours' : ' jour')}<em>${avantN(n)}</em></button>`)
+      + (n.unk ? '' : `<button class="fa${du ? '' : ' l'} ${NIV[n.lv]}" data-act="go" data-arg="ent"><span>${du ? n.short || n.label : n.court || n.title}${v}</span>${n.left <= 0 ? '<b class="mo">Maintenant</b>' : gros(fmt(Math.round(n.left)), n.km ? ' km' : Math.round(n.left) > 1 ? ' jours' : ' jour')}<em>${avantN(n)}</em></button>`)
       + (du ? `<button class="fa${n.unk ? ' l' : ''} ${du.d < 0 ? 'bad' : du.d < 15 ? 'warn' : ''}" data-act="go" data-arg="due"><span>${du.n}${v}</span>${du.d < 0 ? '<b class="mo">Dépassée</b>' : du.d === 0 ? '<b class="mo">Aujourd\'hui</b>' : gros(String(du.d), du.d > 1 ? ' jours' : ' jour')}<em>${du.d > 0 ? (du.k === 'ct' ? 'avant le contrôle' : 'avant de renouveler') : du.d < 0 ? 'depuis ' + -du.d + (du.d < -1 ? ' jours' : ' jour') : du.k === 'ct' ? 'à passer' : 'à renouveler'}</em></button>` : '');
   },
   steps: () => {
